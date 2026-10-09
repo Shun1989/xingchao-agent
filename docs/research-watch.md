@@ -310,3 +310,29 @@ and 0 Stars. A fresh `git fetch origin` succeeded and the local branch had no di
 `origin/codex/xingchao-platform` before the delivery commit. Upstream's push URL remains `DISABLED`.
 Comparison-project Star counts were not refreshed; older benchmark values above remain dated snapshots.
 This check supports an ordinary project-origin code push only, not a Release or installer publication.
+
+## 2026-10-09 weekly desktop-agent scan
+
+Official repository metadata and README pages were checked on 2026-10-09 (Asia/Shanghai). No watched-project
+source was copied and no dependency was added. The local `gh` credential was invalid during this scan, so this
+research evidence does not authorize a write to origin.
+
+| Repository                                                    |  Stars | License    | Activity evidence                                                                | Adopted idea                                                                  | Not adopted                                                  |
+| ------------------------------------------------------------- | -----: | ---------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [OpenHands/OpenHands](https://github.com/OpenHands/OpenHands) | 90,300 | MIT        | GitHub metadata reports push on 2026-10-08                                       | Keep execution records and delegation outcomes auditable at the host boundary | Agent Server/cloud topology and provider-specific automation |
+| [aaif-goose/goose](https://github.com/aaif-goose/goose)       | 54,500 | Apache-2.0 | Official README describes a native desktop app, CLI, API, ACP and MCP extensions | Retain explicit extension governance and user-visible approval boundaries     | Rust runtime, provider catalog and extension implementations |
+| [agno-agi/agno](https://github.com/agno-agi/agno)             | 42,613 | Apache-2.0 | GitHub metadata reports push on 2026-10-08                                       | Keep the control-plane idea as a future reference for observable team state   | Python AgentOS/runtime and a second orchestration stack      |
+
+### Star benchmark refresh on 2026-10-09
+
+| Compared object   | Confirmed official public main repository                                 |   Stars | License    | Status                                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------- | ------: | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| origin            | [Shun1989/xingchao-agent](https://github.com/Shun1989/xingchao-agent)     |     N/A | Apache-2.0 | Current value could not be verified because the authenticated GitHub CLI token is invalid and the repository API was unavailable in this environment.                           |
+| WorkBuddy         | N/A                                                                       |     N/A | N/A        | Search still finds Tencent's product and unrelated guides, bridges and benchmarks, not an official public product-main repository.                                              |
+| Hermes Agent      | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | 252,031 | MIT        | GitHub metadata reports a 2026-10-08 update; this is the highest confirmed value.                                                                                               |
+| Deepseek Hareness | N/A                                                                       |     N/A | N/A        | Exact-name search did not establish an official public main repository; it is not replaced with similarly named projects.                                                       |
+| Alice Agent       | N/A                                                                       |     N/A | N/A        | A newly visible `Stuko0/alice-agent` claims an Alice Agent but its relationship to the requested comparator cannot be established from first-party evidence, so it is excluded. |
+
+The effective stop threshold is **252,031 Stars**. Origin's current Star count is **unverified**, not zero;
+therefore the stop decision cannot be completed this week. Reauthenticate `gh`, then rerun the origin permission,
+Star and divergence checks before any push or Release action.

@@ -32,3 +32,23 @@ A later CAD bridge will require a separately scoped execution task, one CAD writ
 A new observation starts as a project case. Preserve its trigger, failed version, repair, criterion, result, and applicability. Only generalize it after a scoped rerun supports the repair and an independent check or additional project establishes the claimed range. Keep contradictory cases and unresolved items.
 
 Promotion changes a method only within demonstrated bounds. It does not turn a kinematic example into strength/life approval, discrete clearance into continuous clearance, or a readable STEP into manufacturing release. Source methods: SRC-GEOMETRY-01, SRC-HAND-PATH-01, SRC-ACTUATOR-STEP-01, SRC-LIBRARY-GAPS-01.
+
+## 2026-10-09 source increment check
+
+The authorized `驱动Solidworks建模` task was read without messaging the task, changing its
+workspace, starting SOLIDWORKS, or reading private source PDFs. Its `engineering-knowledge/transmission/README.md`
+was inspected on 2026-10-09 and had SHA-256
+`00b2c361655bd5558ecf88707cb34d2d259041cbe3d8392f478f6a0e9885d644`. The source task reports a
+separate transmission-reference library covering input registration, evidence tiers, interface protection,
+assembly/BOM checks, relocation reopen checks, and STEP criteria. Its reported 44 checks concern the
+library's arithmetic/signal evidence, not this application's runtime and not a new CAD execution.
+
+Adopted as a **case observation**: Legion planning should keep a project input register, distinguish
+reference tiers, and split exchange-format readability from release acceptance. This clarifies the existing
+read-only planning boundary but does not alter the five runtime-bound knowledge files or claim a new
+capability. No original PDFs, models, commercial parameters, absolute paths, or source-task logs were copied.
+
+Verification level: **source-task reported reproducible checks; not rerun here**. SolidWorks native reopen,
+new model reconstruction, assembly checks, drawing/BOM validation, and manufacturing release remain not run.
+The next highest-value gap remains a bounded, observable read-only planning Skill bridge; it must establish
+actual tool availability and an evidence trail before any CAD writer is considered.
