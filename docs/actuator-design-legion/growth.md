@@ -52,3 +52,28 @@ Verification level: **source-task reported reproducible checks; not rerun here**
 new model reconstruction, assembly checks, drawing/BOM validation, and manufacturing release remain not run.
 The next highest-value gap remains a bounded, observable read-only planning Skill bridge; it must establish
 actual tool availability and an evidence trail before any CAD writer is considered.
+
+## 2026-10-16 source increment check
+
+The authorized source task was read again through its task record, without messaging the task, changing its
+workspace, starting SOLIDWORKS, or copying private source documents. Two changed source records were observed:
+the task's current execution-state record SHA-256 is
+`89d569cf8d4f7ef40d6e1b81d9aa4ee04d717b2144923ad05456bb953eacb672a`, and its run-state record SHA-256 is
+`1593083d58c4a1bfb92dbf5bba290b8ac82ea94ae38660acacf416e9fd15dbf3`.
+
+The task reports that it visually reviewed 23 original drawing sources, retained one partially read source with
+clipped supplier-table content, and completed eight independent recalculations. It also records unresolved
+questions about lubrication marking, limit-piece installation and some weight units. A desktop capture failed with
+an observed `error 5`/demux I/O condition and was excluded from public montage evidence. These are **case
+observations**, not a fresh model reconstruction or engineering approval.
+
+Adopted planning rule: preserve drawing/reference coverage separately from calculation evidence, record clipped or
+failed evidence explicitly, and keep unresolved drawing questions in the input/check plan instead of silently
+promoting them to accepted facts. This strengthens the target read-only planning evidence model; it does not alter
+the runtime knowledge binding, activate a Skill, add a CAD writer, or certify assembly, drawing/BOM, STEP,
+manufacturing, life, or NVH results.
+
+Verification level: **source-task reported visual review and independent checks; not rerun in this repository**.
+No SOLIDWORKS execution, native reopen, new model rebuild, assembly check, drawing/BOM verification, physical
+test, or manufacturing release was run here. Private drawings, PDFs, models, absolute paths, and task logs remain
+outside this repository.
