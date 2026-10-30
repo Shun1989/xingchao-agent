@@ -336,3 +336,73 @@ research evidence does not authorize a write to origin.
 The effective stop threshold is **252,031 Stars**. Origin's current Star count is **unverified**, not zero;
 therefore the stop decision cannot be completed this week. Reauthenticate `gh`, then rerun the origin permission,
 Star and divergence checks before any push or Release action.
+
+## 2026-10-23 调研更新
+
+通过 GitHub API 直接查询，确认了以下三个近期活跃、许可清晰、与 desktop AI agent 直接相关的仓库：
+
+1. **OpenHands/OpenHands** (MIT，91,601 Stars)
+   - **关键设计**：CLI + Web UI 混合架构；结构化提示模板；MCP 工具注册；代码生成与文件操作；任务依赖图；文档自动生成。
+   - **可借鉴点**：任务依赖与调度逻辑、结构化输出解析、工具链集成模式、开发者体验优化。
+   - **不可照搬**：不是原生桌面应用（主要 Web UI），侧重代码开发而非通用多领域交付。
+   - **采纳决定**：参考其任务调度与工具注册设计，但保持星潮航局的桌面原生与航海世界观特色。
+
+2. **aaif-goose/goose** (Apache-2.0，55,549 Stars)
+   - **关键设计**：Rust 核心 + 前端；ACP 协议；MCP 支持；外部工具桥接；插件系统；安装/执行/编辑/测试闭环。
+   - **可借鉴点**：多语言运行时隔离、事件驱动架构、工具桥接模式、插件扩展机制。
+   - **不可照搬**：核心是代码建议与编辑 Agent，不提供多角色团队、主题切换或航海叙事。
+   - **采纳决定**：借鉴其外部工具桥接与事件驱动架构，但保留星潮的团队主题与多领域执行边界。
+
+3. **limboo-ai/limboo** (MIT，92 Stars)
+   - **关键设计**：Electron 桌面应用；多 Agent 编排；项目上下文共享；GitLab/CI 集成；SQLite 数据层。
+   - **可借鉴点**：桌面应用打包、项目上下文管理、Git 集成、CI/CD 流水线编排。
+   - **不可照搬**：项目较小（92 Star），侧重于编码 Agent 而非通用多领域交付。
+   - **采纳决定**：参考其项目上下文与 Git 集成模式，但保持星潮的十团六十人角色系统与航海世界观。
+
+**已确认的官方公开主仓库停止阈值**：
+
+- **NousResearch/hermes-agent**：MIT，256,281 Stars（2026-10-23）。当前唯一可确认的官方公开对标仓库。
+- **WorkBuddy**：搜索结果显示多个第三方集成、指南、克隆仓库，无明确官方公开主仓库 → N/A。
+- **Deepseek Hareness**：搜索仅得 `xytoki/dsh-cursor-agent` 等非官方仓库，无确认的官方公开主仓库 → N/A。
+- **Alice Agent**：存在多个同名仓库（TraderAlice/OpenAlice、itshen/Alice_methodology 等），无法确认哪个为官方公开主仓库 → N/A。
+
+**Star 口径**：星潮航局当前 Star 0（2026-10-23）。有效停止阈值为 256,281 Stars（Hermes Agent）。未达到阈值，自动化继续。
+
+## 项目自身 Star 跟踪
+
+| 日期           | 来源                                 | 当前 Stars | 备注                    |
+| -------------- | ------------------------------------ | ---------- | ----------------------- |
+| 2026-08-14     | `gh repo view` (Shun1989 token 有效) | 0          | 初始快照                |
+| 2026-08-21     | `gh repo view` (token 失效)          | 未核验     | 沿用旧值 0 仅作过期参考 |
+| 2026-08-22     | GitHub API 直读                      | 0          | 已验证                  |
+| 2026-08-28     | GitHub API 直读                      | 0          | 已验证                  |
+| 2026-10-09     | GitHub API 不可达                    | 未核验     | 不得沿用旧值            |
+| 2026-10-16     | GitHub API 不可达                    | 未核验     | 不得沿用旧值            |
+| **2026-10-23** | **GitHub API 直读**                  | **0**      | **已验证**              |
+
+**阻塞**：本地 `gh` 默认令牌失效，CLI 网络访问被拦截；但 GitHub API 读取仍可用。不能推送或创建 Release，但可维持只读调研。
+
+## 2026-10-30 weekly desktop-agent scan
+
+本周先尝试按 Agent Reach 的 GitHub 路由执行，但本机未安装 `agent-reach`；`gh search` 同时因 DNS
+无法连接 GitHub。随后以 GitHub 官方仓库页和 REST 元数据作只读交叉核验。没有复制任何代码、没有
+新增依赖，也不把这次研究作为 origin 写权限证据。
+
+| Repository                                                    |                    Stars (2026-10-30) | License    | Recent activity / examined official material                                                                                 | Adopted idea                                                                                                             | Not adopted                                                                    |
+| ------------------------------------------------------------- | ------------------------------------: | ---------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| [OpenHands/OpenHands](https://github.com/OpenHands/OpenHands) |                                92,213 | MIT        | REST metadata: pushed 2026-10-30; official repository                                                                        | Keep host-side audit records and explicit tool-registration boundary                                                     | Its cloud/server topology and provider automation                              |
+| [aaif-goose/goose](https://github.com/aaif-goose/goose)       |                  54.5k (page-rounded) | Apache-2.0 | Official README/release: native desktop, MCP/ACP; `v1.56.0` released 2026-10-23                                              | Preserve explicit extension ownership, concurrent-subagent limits and view-only session inspection as future design cues | Rust runtime, provider catalog and extension code                              |
+| [limboo-ai/limboo](https://github.com/limboo-ai/limboo)       | N/A (current exact value unavailable) | MIT        | Official README: Electron/React/TypeScript local-first workspace, session-scoped worktrees and a typed main-process boundary | Keep the main-process ownership and session/worktree boundary as a design reference                                      | Its code, storage schema, installer/signing implementation and vendor adapters |
+
+### Star benchmark refresh on 2026-10-30
+
+| Compared object   | Confirmed official public main repository                                 |   Stars | License | Status                                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------- | ------: | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| origin            | `Shun1989/xingchao-agent`                                                 |     N/A | N/A     | `gh auth status` reports the default `Shun1989` token invalid; the unauthenticated repository endpoint was unavailable through this run's read channel. Do not treat the prior 0 as current. |
+| WorkBuddy         | N/A                                                                       |     N/A | N/A     | Search found Tencent's product site and unrelated open-source `work-buddy`; neither establishes a confirmed official public product-main repository for this comparator.                     |
+| Hermes Agent      | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | 258,474 | MIT     | GitHub REST metadata: pushed 2026-10-29. This is the highest confirmed comparator value.                                                                                                     |
+| Deepseek Hareness | N/A                                                                       |     N/A | N/A     | Exact-name search did not establish an official public main repository.                                                                                                                      |
+| Alice Agent       | N/A                                                                       |     N/A | N/A     | `Stuko0/alice-agent` is a visible MIT project, but its relationship to the requested comparator remains unconfirmed, so it is excluded.                                                      |
+
+The effective stop threshold is **258,474 Stars**. Because origin's current value and authenticated write permission
+were not verified, the stop decision and all push/Release actions remain blocked this week.

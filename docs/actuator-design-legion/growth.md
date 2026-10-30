@@ -77,3 +77,40 @@ Verification level: **source-task reported visual review and independent checks;
 No SOLIDWORKS execution, native reopen, new model rebuild, assembly check, drawing/BOM verification, physical
 test, or manufacturing release was run here. Private drawings, PDFs, models, absolute paths, and task logs remain
 outside this repository.
+
+## 2026-10-23 来源增量检查
+
+读取授权任务（01a0816a-3052-73d1-86e2-ea26b79c49de）的最新进展：
+
+**新增经验**：
+
+1. **行程全周期检查**：完成了 R02 三个变型（GZ0000091、GZ0000312、GZ0000473）的 130 mm 全行程检查，按 1.9 mm 整数倍移动丝杆及其附件部件，在每个行程点运行原生干涉检测，无干涉。
+2. **蜗杆‑蜗轮啮合周期**：蜗杆转半圈（对应蜗轮一个齿距，17.14°）在 37 个位姿上各零件均无重叠，零重叠符合预期侧隙约 0.1 mm。
+3. **GB/T 196-2003 标准登记**：读取了该标准 PDF 第 7、8 页（印刷页 4、5），登记了公称直径 16‑45 的 66 行表值，复算验证全部 D2/D1 值与精确系数一致。
+
+**来源证据哈希**：
+
+- 执行状态 SHA-256: `89d569cf8d4f7ef40d6e1b81d9aa4ee04d717b2144923ad05456bb953eacb672a`
+- 运行状态 SHA-256: `1593083d58c4a1bfb92dbf5bba290b8ac82ea94ae38660acacf416e9fd15dbf3`
+
+**未完成项**：
+
+- M3×0.5 等小直径的原文值在未读页内（PDF 第 1‑6 页），M3 螺纹试算的原始依据仍未补上。
+- 行程检查仅完成 R02 变型，R01、R03 尚未验证。
+- 标准现行性与 R02 适用性未验证。
+
+## 2026-10-30 来源增量检查
+
+授权来源任务仍在运行；本次只读取了其新增的 `actuator-function-interface-contract.json` 模板，未操作
+SOLIDWORKS、未读取或复制原始 PDF、客户模型、图纸或完整任务日志。模板的可复用方法是：把产品
+配置、机械/电气/总线接口、状态迁移、试验原始证据和人工决策分开记录；未知值保持 `null`，而不以
+零值、禁用、已验收或已批准替代；每项试验初始状态为“未验证”。
+
+- 来源任务：`01a0816a-3052-73d1-86e2-ea26b79c49de`；获取日期：2026-10-30。
+- 源文件 SHA-256：`actuator-function-interface-contract.json`
+  `e635248d626cebdf17b4a5ef6448ad443763636b31c02e958663d9e94d497acc`。
+- 验证等级：**资料摘录 / 模板结构检查通过**。本仓库未执行该模板，未运行 CAD、装配、图纸/BOM、
+  HIL 或制造验证；因此它不是 SolidWorks 自动执行能力或制造放行证明。
+
+采纳决定：该“未知值不补全、证据与审批分离”的记录边界与现有 Legion 来源索引和验收词汇一致，作为
+后续只读规划 Skill 的输入/检查计划约束；不复制来源模板本体，也不把来源尚在进行的研究结论写入公开包。
