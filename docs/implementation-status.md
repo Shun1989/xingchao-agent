@@ -4,6 +4,8 @@ This document separates implemented behavior from planned release work. A passin
 
 ## Current source/content preview
 
+2026-11-13 evidence maintenance: corrected the October 23 Legion growth entry's verification attribution and added an [explicit-reading evidence review](actuator-design-legion/evidence-review-2026-11-13.md). The current source master does not match the digest declared by its historical audit; current-file certification is withheld. No application behavior, content version or fixed runtime knowledge binding changed. Host-enforced read-only planning remains unimplemented.
+
 The source-preview-v0.1.0-beta.4 preview targets application source version 0.1.0-beta.4, the optional six-member Actuator Design Legion content pack 1.0.1, and independent knowledge binding version 1.0.0. Its delivery scope is source, content packages and knowledge files; it does not include a new desktop installer or provide a direct installer upgrade. This version declaration is not evidence of successful public publication.
 
 Selecting the content pack requires an application source build containing the beta app-version compatibility fix. The legacy comparison parsed a beta version into NaN, allowing import but rejecting selection. Existing 0.1.0-beta.1 installer binaries do not contain the correction and are not repaired by importing this content pack.

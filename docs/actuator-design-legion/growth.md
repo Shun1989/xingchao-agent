@@ -80,6 +80,8 @@ outside this repository.
 
 ## 2026-10-23 来源增量检查
 
+2026-11-13 correction: the three observations below were reported by the source task, not rerun or accepted in this repository. The two listed hashes were carried forward from the 2026-10-16 state records; they do not establish direct file-level provenance for these later claims. Keep this historical entry, but treat its numerical claims as source-reported and pending direct evidence matching, not reproducible acceptance.
+
 读取授权任务（01a0816a-3052-73d1-86e2-ea26b79c49de）的最新进展：
 
 **新增经验**：
@@ -114,3 +116,9 @@ SOLIDWORKS、未读取或复制原始 PDF、客户模型、图纸或完整任务
 
 采纳决定：该“未知值不补全、证据与审批分离”的记录边界与现有 Legion 来源索引和验收词汇一致，作为
 后续只读规划 Skill 的输入/检查计划约束；不复制来源模板本体，也不把来源尚在进行的研究结论写入公开包。
+
+## 2026-11-13 evidence admission correction
+
+Read the authorized task's latest summary and locally hashed the versioned audit, report and current knowledge master. The audit's declared master digest differs from the current master, including on a repeated hash read. Historical audit claims therefore cannot certify the current file; no reason for the difference is assumed. See [the scoped review and four original acceptance cases](evidence-review-2026-11-13.md) for source IDs, digests, rights decision, applicability and verification levels.
+
+Adopted only generic evidence methods: separate successful reproduction from source validity, preserve non-unique repair candidates, and keep sampled geometric screens below CAD acceptance. Source calculations were not rerun. This is an explicit-reading review, not an updated runtime binding, new pack, Skill execution or CAD integration. SOLIDWORKS, model rebuilding, assembly and drawing/BOM acceptance, physical tests and manufacturing release were not run. The next single priority remains host-enforced read-only planning and input/check-plan artifacts.
