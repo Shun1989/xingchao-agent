@@ -430,3 +430,15 @@ Read document blob identities: OpenHands README `32c308ddc1d5a9e82c72ccbae497395
 | Alice Agent       | N/A                                                                       |                N/A | Fresh name search returned multiple unrelated agents; no verified link to the requested comparator                       |
 
 Effective threshold: **262,993**, the highest confirmed comparator. Origin **0 < 262,993**; continue weekly work. N/A entries are excluded, not treated as zero. Ordinary Git fetch and ls-remote both failed to connect to github.com:443 even with normal host permissions and per-command schannel. API access and ADMIN permission do not establish a fresh Git history check; pushing, tagging and Release publication remain blocked by Git transport, not by invalid real keyring credentials.
+
+## 2026-11-20 weekly primary-source scan
+
+GitHub API metadata and root licenses checked on 2026-11-20. The following decisions guide the planning boundary. Runtime implementation and release assets were outside this review.
+
+| Repository                                          |  Stars | License    | Last push UTC | Reviewed design and adoption decision                                                                                                                                                   |
+| --------------------------------------------------- | -----: | ---------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [OpenHands](https://github.com/OpenHands/OpenHands) | 93,860 | MIT        | 2026-11-20    | README and self-hosting guide. Treat interface, agent backend and execution authority as separate review points. VM and hosted deployment are outside the slice.                        |
+| [Goose](https://github.com/aaif-goose/goose)        | 56,795 | Apache-2.0 | 2026-11-20    | README and custom distributions guide. Keep the planning interface separate from backend tool registration and permission requests. ACP migration and extension bundling are deferred.  |
+| [Limboo](https://github.com/limboo-ai/limboo)       |     92 | MIT        | 2026-11-12    | README and architecture overview. Revalidate the execution context against the session's recorded state before acting. Storage schema and worktree orchestration are outside the slice. |
+
+Origin showed 0 Stars and ADMIN permission. [Hermes Agent](https://github.com/NousResearch/hermes-agent) showed 264,779 Stars and sets the current stop threshold. WorkBuddy, Deepseek Hareness and Alice Agent were searched individually and are N/A because results did not establish an official public main repository for the requested comparator. The automation continues. Git fetch to origin timed out on port 443.
