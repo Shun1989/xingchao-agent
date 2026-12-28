@@ -3096,6 +3096,74 @@ test("trusted project permission approval restarts inactivity monitoring", async
   assert.equal(bridge.abort.mock.calls.length, 0)
 })
 
+test("managed Plan applies the parent restriction to child events, pending requests and manual replies", async () => {
+  const bridge = createBridgeAgent()
+  const service = new ChatServiceImpl(bridge.agent)
+  const events = captureServiceEvents(service)
+  service.startEventBridge()
+  await service.sendMessage({
+    scope: testTeamScope,
+    sessionId: "parent",
+    mode: "plan",
+    permissionMode: "full_access",
+    text: "Review SEAT-ACT-01 rev A without running the test",
+  })
+  bridge.emit({
+    type: "message.part.updated",
+    properties: {
+      part: {
+        id: "task-1",
+        sessionID: "parent",
+        messageID: "assistant-1",
+        type: "tool",
+        callID: "call-1",
+        tool: "task",
+        state: { status: "running", input: {}, metadata: { parentSessionId: "parent", sessionId: "child" } },
+      },
+    },
+  })
+  await waitForCondition(() => bridge.inheritSessionKnowledgeBaseIds.mock.calls.length === 1)
+  const child = { id: "connector", action: "call_action", sessionId: "child", resources: ["submit"] }
+  bridge.emit({ type: "permission.v2.asked", properties: { ...child, sessionID: "child" } })
+  await waitForCondition(() => events.some((event) => event.event === "permissionReplied"))
+  assert.deepEqual(bridge.answerPermission.mock.calls, [["child", "connector", "reject"]])
+  const shell = { id: "shell", action: "bash", sessionId: "parent", resources: ["oo search example"] }
+  bridge.getPendingPermissions.mockImplementation(async (id: string) => (id === "parent" ? [shell] : []))
+  assert.deepEqual(await service.getPendingPermissions("parent"), [])
+  await waitForCondition(() => bridge.answerPermission.mock.calls.length === 2)
+  assert.deepEqual(bridge.answerPermission.mock.calls[1], ["parent", "shell", "reject"])
+  bridge.getPendingPermissions.mockImplementation(async (id: string) => (id === "child" ? [child] : []))
+  await service.answerPermission({ sessionId: "parent", requestId: "connector", reply: "always" })
+  assert.deepEqual(bridge.answerPermission.mock.calls[2], ["child", "connector", "reject"])
+  assert.equal(
+    events.some((event) => event.event === "permissionAsked"),
+    false,
+  )
+  await service.stopGeneration("parent")
+})
+
+test("failed mandatory Plan denials stop the turn without offering manual approval", async () => {
+  const bridge = createBridgeAgent()
+  const service = new ChatServiceImpl(bridge.agent)
+  const events = captureServiceEvents(service)
+  service.startEventBridge()
+  await service.sendMessage({ scope: testTeamScope, sessionId: "plan-1", mode: "plan", text: "Draft a check plan" })
+  const edit = { id: "edit-1", action: "edit", sessionId: "plan-1", resources: ["check-plan.md"] }
+  bridge.answerPermission.mockRejectedValue(new Error("offline"))
+  bridge.getPendingPermissions.mockResolvedValue([edit])
+  bridge.emit({ type: "permission.v2.asked", properties: { ...edit, sessionID: "plan-1" } })
+  await waitForCondition(() => events.some((event) => event.event === "generationInterrupted"))
+  assert.equal(bridge.abort.mock.calls.length, 1)
+  assert.deepEqual(
+    bridge.answerPermission.mock.calls.map((call) => call[2]),
+    ["reject", "reject"],
+  )
+  assert.equal(
+    events.some((event) => event.event === "permissionAsked"),
+    false,
+  )
+})
+
 test("trusted project permissions are approved for task subagent sessions", async () => {
   const bridge = createBridgeAgent()
   const projectPath = "/Users/example/code/wanta"

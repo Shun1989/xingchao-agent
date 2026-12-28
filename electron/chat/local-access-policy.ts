@@ -1,5 +1,5 @@
 import type { ActiveLinkRuntime } from "../link-runtime/common.ts"
-import type { AgentPermissionMode, ChatPermissionRequest, LocalPermissionPromptReason } from "./common.ts"
+import type { AgentMode, AgentPermissionMode, ChatPermissionRequest, LocalPermissionPromptReason } from "./common.ts"
 import type { PermissionRequestKind, SessionPermissionGrant } from "./permission-request.ts"
 
 import { openConnectorCommandPolicy } from "../agent/oo-command-permission.ts"
@@ -10,6 +10,7 @@ import {
   isOoCliPermissionRequest,
   isProjectScopedPythonDependencyInstallRequest,
   isTaskScopedPythonDependencyInstallRequest,
+  permissionAction,
   permissionRequestHasSensitiveResource,
   permissionRequestHasBroadResource,
   permissionCommand,
@@ -57,6 +58,8 @@ export type LocalAccessDecision =
 
 export interface LocalAccessPolicyContext {
   activeGenerationId?: string
+  /** Effective mode of the active managed turn; external agents retain their own policy. */
+  turnMode?: AgentMode
   /**
    * The request comes from an external (BYOA) agent session. Permission policy
    * for those sessions is owned by the agent's own CLI: it decides when to
@@ -137,6 +140,18 @@ export function evaluateLocalAccessRequest(
       return { type: "allow", reason: "session_grant", kind, highRisk }
     }
     return { type: "prompt", kind, highRisk }
+  }
+  // A managed Plan turn must not inherit command approval or broad grants from the host.
+  if (context.turnMode === "plan") {
+    const action = permissionAction(request)
+    if (
+      (action === "read" || action === "external_directory") &&
+      request.resources.some((resource) => resource.trim()) &&
+      !permissionRequestHasSensitiveResource(request)
+    ) {
+      return { type: "allow", reason: "default_local", kind, highRisk }
+    }
+    return { type: "deny", kind, highRisk }
   }
   const openConnectorPolicy =
     context.linkRuntime === "openconnector" && kind === "command"

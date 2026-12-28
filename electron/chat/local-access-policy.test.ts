@@ -28,6 +28,54 @@ test("local access policy allows ordinary commands in default mode", () => {
   )
 })
 
+test("managed Plan denies shell requests even for project reads", () => {
+  const projectRoot = "/Users/example/code/wanta"
+  const context = { permissionMode: "default" as const, turnMode: "plan" as const, trustedProjectRoot: projectRoot }
+
+  assert.deepEqual(
+    evaluateLocalAccessRequest(permission({ metadata: { command: `rg "TODO" ${projectRoot}` } }), context),
+    { type: "deny", kind: "command", highRisk: false },
+  )
+  for (const request of [
+    permission({ metadata: { command: "node scripts/generate.ts" } }),
+    permission({ action: "edit", resources: [path.join(projectRoot, "src", "main.ts")] }),
+    permission({ action: "webfetch", resources: ["https://example.test"] }),
+  ]) {
+    assert.deepEqual(evaluateLocalAccessRequest(request, context), {
+      type: "deny",
+      kind: request.action === "bash" ? "command" : request.action === "edit" ? "edit" : "network",
+      highRisk: false,
+    })
+  }
+})
+
+test("Plan allows explicit ordinary reads and blocks sensitive, ambiguous and delegated actions even with grants", () => {
+  const context = {
+    permissionMode: "full_access" as const,
+    turnMode: "plan" as const,
+    linkRuntime: "openconnector" as const,
+    sessionGrants: [{ action: "bash", patterns: ["*"] }],
+  }
+  for (const action of ["read", "external_directory"]) {
+    assert.equal(
+      evaluateLocalAccessRequest(permission({ action, resources: ["project/inputs.md"] }), context).type,
+      "allow",
+    )
+    assert.equal(evaluateLocalAccessRequest(permission({ action, resources: ["project/.env"] }), context).type, "deny")
+  }
+  for (const action of ["delete_file", "directory_move", "task", "call_action", "browser_click", "bash", "webfetch"]) {
+    assert.equal(
+      evaluateLocalAccessRequest(permission({ action, resources: ["oo search example"] }), context).type,
+      "deny",
+    )
+  }
+  assert.equal(evaluateLocalAccessRequest(permission({ action: "read" }), context).type, "deny")
+  assert.equal(
+    evaluateLocalAccessRequest(permission({ action: "edit" }), { ...context, isExternalSession: true }).type,
+    "prompt",
+  )
+})
+
 test("local access policy allows pure oo commands without a renderer prompt", () => {
   assert.deepEqual(
     evaluateLocalAccessRequest(permission({ metadata: { command: 'oo search "gmail" --json' } }), {

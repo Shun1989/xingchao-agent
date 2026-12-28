@@ -130,3 +130,9 @@ The authorized source thread `01a0816a-3052-73d1-86e2-ea26b79c49de` exceeded the
 For explicit evidence review, resolve an audit against the retained snapshot of its exact version before assigning its results. If only the current file is available and its digest differs, leave applicability unresolved. Even when the snapshot matches, carry forward each gate's original status. In this case the source reports provenance integrity passed, collection completion failed and CAD or physical validation unverified. Verification level for this week's work is reproducible SHA-256 comparison. The original inspection and CAD checks were not rerun.
 
 This entry publishes an original admission rule and audit identifiers only. The source materials and case details remain private. The six roles use pack 1.0.1 with knowledge binding 1.0.0. Host-enforced read-only planning and CAD tool integration remain incomplete.
+
+## 2026-12-28 · CASE-SEAT-PLAN-01
+
+The local design digest matched its versioned audit. The agreed reading scope closed while the full collection gate remained open. Preserve the scope, recorded result and missing verification separately. A supplier quote, an extracted formula or a similar design cannot close a test requirement. For a stop-load check, distinguish total reaction including preload from contact torque. Record the measurement point, sample revision and synchronized channels before comparing a value to a limit. A simulated delay is only a candidate for a bench study.
+
+The [seat actuator fixture](../weekly-reports/2026-12-28.md) exercised the managed Plan permission path. Two isolated Electron launches also verified that Mission retry retained five public documents and fourteen source IDs. The new engineering observations are available for explicit review only. Pack 1.0.1 and binding 1.0.0 remain unchanged. No model rebuild, physical test, customer approval or manufacturing release was performed.

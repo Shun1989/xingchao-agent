@@ -1,6 +1,9 @@
+import type { AgentMode } from "./common.ts"
+
 export interface SessionGeneration {
   controller: AbortController
   id: string
+  mode?: AgentMode
   userMessageId: string
 }
 
@@ -29,10 +32,16 @@ export class GenerationRegistry {
   public begin(
     sessionId: string,
     userMessageId: string,
+    mode?: AgentMode,
   ): { generation: SessionGeneration; previous?: SessionGeneration } {
     const previous = this.generations.get(sessionId)
     previous?.controller.abort()
-    const generation = { controller: new AbortController(), id: crypto.randomUUID(), userMessageId }
+    const generation = {
+      controller: new AbortController(),
+      id: crypto.randomUUID(),
+      userMessageId,
+      ...(mode ? { mode } : {}),
+    }
     this.generations.set(sessionId, generation)
     return { generation, ...(previous ? { previous } : {}) }
   }

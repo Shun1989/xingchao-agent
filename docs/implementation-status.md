@@ -4,11 +4,17 @@ This document separates implemented behavior from planned release work. A passin
 
 ## Current source/content preview
 
-2026-11-20 evidence maintenance verified a retained source snapshot against its own audit. The rule for admitting historical audit results is in [Legion growth](actuator-design-legion/growth.md). Host-enforced read-only planning remains pending.
+The `source-preview-v0.1.0-beta.5` tag targets application source 0.1.0-beta.5, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
 
-2026-11-13 evidence maintenance: corrected the October 23 Legion growth entry's verification attribution and added an [explicit-reading evidence review](actuator-design-legion/evidence-review-2026-11-13.md). The current source master does not match the digest declared by its historical audit; current-file certification is withheld. No application behavior, content version or fixed runtime knowledge binding changed. Host-enforced read-only planning remains unimplemented.
+The [beta.5 verification record](weekly-reports/2026-12-28.md) covers the managed OpenCode Plan boundary. Both the sidecar and the chat service restrict tool use. The host tracks the turn mode across pending requests, child-session events, full access and manual replies. A failed mandatory denial interrupts the active turn. The sidecar retains the internal `.opencode/plans/*.md` exception. Build handles explicit bug reports as before. External agents retain their native policies.
 
-The source-preview-v0.1.0-beta.4 preview targets application source version 0.1.0-beta.4, the optional six-member Actuator Design Legion content pack 1.0.1, and independent knowledge binding version 1.0.0. Its delivery scope is source, content packages and knowledge files; it does not include a new desktop installer or provide a direct installer upgrade. This version declaration is not evidence of successful public publication.
+The next step is a versioned requirements-to-Legion handoff through Mission. The [stage and acceptance table](weekly-reports/2026-12-28.md#研发交接路线) describes proposed responsibilities. This release adds no scheduler, downstream acceptance, automatic engineering check plan or CAD execution.
+
+### Historical checkpoints
+
+2026-11-20 evidence maintenance verified a retained source snapshot against its own audit. The rule for admitting historical audit results is in [Legion growth](actuator-design-legion/growth.md). Host-enforced read-only planning was pending at that checkpoint.
+
+On 2026-11-13 the [evidence review](actuator-design-legion/evidence-review-2026-11-13.md) corrected the October 23 verification attribution. The then-current source master did not match the digest declared by its historical audit. Certification was withheld for that snapshot.
 
 Selecting the content pack requires an application source build containing the beta app-version compatibility fix. The legacy comparison parsed a beta version into NaN, allowing import but rejecting selection. Existing 0.1.0-beta.1 installer binaries do not contain the correction and are not repaired by importing this content pack.
 

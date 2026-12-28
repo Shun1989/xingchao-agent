@@ -14,6 +14,7 @@ import type { ArtifactBundleStore, ArtifactBundles } from "./artifact-bundles.ts
 import type { AuthorizationOverlayStore } from "./authorization.ts"
 import type {
   AgentRuntimeStatus,
+  AgentMode,
   AgentPermissionMode,
   ArtifactBundle,
   ArtifactBundlesRequest,
@@ -1030,26 +1031,34 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
     return undefined
   }
 
+  private localAccessDecision(request: ChatPermissionRequest) {
+    const displaySessionId = this.subagentSessions.displaySessionId(request.sessionId)
+    const projectRoot = this.trustedAccess.projectRoot(request.sessionId)
+    const generation = this.generations.get(displaySessionId)
+    const activeGenerationId = generation?.id
+    const taskProcessRoot = activeGenerationId ? this.turnOutputs.get(activeGenerationId)?.processRoot : undefined
+    // Keyed off the session id's kind, so a malformed external id still fails
+    // closed (prompt) instead of falling through to the kernel's defaults.
+    const isExternalSession = externalAgentKindForSessionId(request.sessionId) !== undefined
+    return evaluateLocalAccessRequest(request, {
+      activeGenerationId,
+      linkRuntime: this.activeLinkRuntime,
+      permissionMode: this.sessionPermissionMode(request.sessionId),
+      sessionGrants: this.permissions.sessionGrants(request.sessionId),
+      turnMode: generation?.mode,
+      ...(taskProcessRoot ? { taskProcessRoot } : {}),
+      ...(projectRoot ? { trustedProjectRoot: projectRoot } : {}),
+      ...(isExternalSession ? { isExternalSession } : {}),
+    })
+  }
+
   private answerLocalAccessPermission(
     emit: (event: string, data: unknown) => Promise<void>,
     request: ChatPermissionRequest,
   ): boolean {
     const displaySessionId = this.subagentSessions.displaySessionId(request.sessionId)
-    const projectRoot = this.trustedAccess.projectRoot(request.sessionId)
-    const activeGenerationId = this.generations.get(displaySessionId)?.id
-    const taskProcessRoot = activeGenerationId ? this.turnOutputs.get(activeGenerationId)?.processRoot : undefined
-    // Keyed off the session id's kind, so a malformed external id still fails
-    // closed (prompt) instead of falling through to the kernel's defaults.
-    const isExternalSession = externalAgentKindForSessionId(request.sessionId) !== undefined
-    const decision = evaluateLocalAccessRequest(request, {
-      activeGenerationId,
-      linkRuntime: this.activeLinkRuntime,
-      permissionMode: this.sessionPermissionMode(request.sessionId),
-      sessionGrants: this.permissions.sessionGrants(request.sessionId),
-      ...(taskProcessRoot ? { taskProcessRoot } : {}),
-      ...(projectRoot ? { trustedProjectRoot: projectRoot } : {}),
-      ...(isExternalSession ? { isExternalSession } : {}),
-    })
+    const generation = this.generations.get(displaySessionId)
+    const decision = this.localAccessDecision(request)
     // External sessions answer through their own adapter; only a session with
     // no backend at all falls through to the manual card.
     if (!this.chatBackendFor(request.sessionId)) {
@@ -1064,9 +1073,9 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
         "local permission requires confirmation",
         {
           action: request.action,
-          hasActiveGeneration: Boolean(activeGenerationId),
-          hasTaskProcessRoot: Boolean(taskProcessRoot),
-          hasTrustedProjectRoot: Boolean(projectRoot),
+          hasActiveGeneration: Boolean(generation),
+          hasTaskProcessRoot: Boolean(generation && this.turnOutputs.get(generation.id)?.processRoot),
+          hasTrustedProjectRoot: Boolean(this.trustedAccess.projectRoot(request.sessionId)),
           highRisk: decision.highRisk,
           kind: decision.kind,
           reason: promptReason,
@@ -1094,18 +1103,31 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
         this.scheduleGenerationInactivityWatchdogAfterReply(displaySessionId)
       })
       .catch((error: unknown) => {
-        console.warn("[wanta] failed to approve local access permission:", error)
+        console.warn("[wanta] failed to answer local access permission:", error)
         logDiagnostic(
           "chat-service",
-          "failed to approve local access permission",
+          "failed to answer local access permission",
           {
             action: request.action,
             error,
-            reason: decision.type === "allow" ? decision.reason : "openconnector_denied",
+            reason: decision.type === "allow" ? decision.reason : "policy_denied",
             sessionId: request.sessionId,
           },
           "warn",
         )
+        // A transport failure must never turn a mandatory denial into an approval card.
+        if (decision.type === "deny") {
+          if (generation && this.isCurrentGeneration(displaySessionId, generation.id)) {
+            return this.interruptSessionGeneration(
+              emit,
+              displaySessionId,
+              "runtime_error",
+              "Could not enforce the tool permission. The turn was stopped.",
+              { abortAgent: true },
+            )
+          }
+          return
+        }
         const failedRequest: ChatPermissionRequest = {
           ...request,
           wanta: {
@@ -1278,8 +1300,8 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
     }
   }
 
-  private beginSessionGeneration(sessionId: string, userMessageId: string): SessionGeneration {
-    const { generation, previous } = this.generations.begin(sessionId, userMessageId)
+  private beginSessionGeneration(sessionId: string, userMessageId: string, mode?: AgentMode): SessionGeneration {
+    const { generation, previous } = this.generations.begin(sessionId, userMessageId, mode)
     this.removeGenerationPermissionGrants(sessionId, previous?.id)
     return generation
   }
@@ -1827,7 +1849,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       }
       if (this.generations.has(req.sessionId)) throw new Error("A generation is already active for this session.")
       this.#assertPlanningRuntime(verifiedSkill)
-      generation = this.beginSessionGeneration(req.sessionId, userMessageId)
+      generation = this.beginSessionGeneration(req.sessionId, userMessageId, bugReport ? "build" : req.mode)
       if (missionRunId) this.#missionGenerationIds.add(generation.id)
       this.createActiveRun(req, generation)
       const activeGeneration = generation
@@ -2601,7 +2623,8 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
         throw error
       }
     }
-    if (req.reply === "always") {
+    const reply = this.localAccessDecision(request).type === "deny" ? "reject" : req.reply
+    if (reply === "always") {
       for (const sessionId of sessionIds) {
         this.addSessionPermissionGrant(sessionId, request)
       }
@@ -2615,9 +2638,9 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       type: "permission-response",
       sessionId: sourceSessionId,
       requestId: req.requestId,
-      reply: req.reply,
+      reply,
     })
-    if (req.reply !== "reject" && request) {
+    if (reply !== "reject") {
       this.rememberTrustedPermissionResources(req.sessionId, request)
     }
     this.forgetPendingPermissionRequest(sourceSessionId, req.requestId)

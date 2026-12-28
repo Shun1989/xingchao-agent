@@ -4,15 +4,15 @@ This directory is the public knowledge companion to the six-member Actuator Desi
 
 ## Activate the crew
 
-Use the source-preview-v0.1.0-beta.3 application source build, version 0.1.0-beta.3, with content pack 1.0.1 and independent knowledge binding version 1.0.0. This source includes the beta app-version compatibility fix and the knowledge binding. Existing 0.1.0-beta.1 installer binaries lack the compatibility fix: pack import can succeed while selecting it fails. The beta.2 source contains the compatibility fix but has no knowledge binding.
+Use [the beta.5 application source and pack](https://github.com/Shun1989/xingchao-agent/releases/tag/source-preview-v0.1.0-beta.5) with content pack 1.0.1 and independent knowledge binding version 1.0.0. Verify the downloaded `.xcp` against the attached checksums. Existing 0.1.0-beta.1 installer binaries lack the compatibility fix and can fail to select an imported pack. The beta.2 source contains the compatibility fix but has no knowledge binding.
 
 This preview distributes source and content assets, not a desktop installer. It does not provide an installer upgrade or directly upgrade an existing beta.1 installation. Build and run the corrected application source before following the selection steps below.
 
-Build the importable content archive from the repository root:
+Alternatively, build the importable archive from a fresh checkout. The builder refuses to replace an older companion archive if the living documentation has changed.
 
     node --experimental-strip-types scripts/build-actuator-legion-pack.ts
 
-1. In Xingchao Navigation, open Supply Depot and import the generated archive at release/content-packs/actuator-design-legion/1.0.1/actuator-design-legion-1.0.1.xcp. The manifest is build input; it is not the file to import.
+1. In Xingchao Navigation, open Supply Depot and import the downloaded `actuator-design-legion-1.0.1.xcp` or the locally built file in `release/content-packs/actuator-design-legion/1.0.1/`.
 2. On the installed 1.0.1 pack, click Select and review the native confirmation before confirming use.
 3. Create a Mission voyage chart for the task and set Actuator Design Legion as its primary crew. Fleet crew selection is separate from the pack's native confirmation and the Mission primary-crew choice.
 4. Review the plan and confirm the voyage. The main process verifies the fixed application-owned knowledge files and appends their actual text, sourceIds, version and digest to the existing execution text.

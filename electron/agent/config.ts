@@ -68,12 +68,20 @@ function wantaPermission(linkRuntime: LinkRuntime | null): OpencodePermissionCon
   } as OpencodePermissionConfig
 }
 
-// 覆盖 OpenCode 原生 plan agent 时保留其“不写用户文件”的语义；是否允许本地 shell 仍交给 ChatService 访问策略。
-function wantaPlanPermission(linkRuntime: LinkRuntime | null): OpencodePermissionConfig {
+// Custom tools may run without asking ChatService. Limit Plan at registration
+// as well as at the host, including future tools and the Build-capable task agent.
+function wantaPlanPermission(): OpencodePermissionConfig {
   return {
+    "*": "deny",
     read: "ask",
-    bash: linkRuntime?.kind === "oomol" ? OO_CLI_BASH_PERMISSION : "ask",
-    webfetch: "allow",
+    glob: "allow",
+    grep: "allow",
+    list: "allow",
+    question: "allow",
+    skill: "allow",
+    bash: "deny",
+    task: "deny",
+    webfetch: "deny",
     external_directory: "ask",
     edit: {
       "*": "deny",
@@ -117,7 +125,7 @@ export function buildOpencodeConfig({
 }: OpencodeConfigOptions): Config {
   const model = resolveDefaultConfigModel(modelAccess, customModels, defaultModel)
   const permission = wantaPermission(linkRuntime)
-  const planPermission = wantaPlanPermission(linkRuntime)
+  const planPermission = wantaPlanPermission()
   const promptCapabilities = { connectors: linkRuntime !== null }
   const systemPrompt = buildWantaSystemPrompt(promptCapabilities)
   const planSystemPrompt = buildWantaPlanSystemPrompt(promptCapabilities)

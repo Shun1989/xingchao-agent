@@ -1270,7 +1270,7 @@ export class AgentManager {
     }
     const tail = mergeSystemPrompts(
       this.options.linkRuntime?.kind === "oomol" ? buildWorkspaceIdentitySystem(options.teamName) : undefined,
-      await this.buildAuthorizedSystem(options.teamName, options.signal),
+      options.mode === "plan" ? undefined : await this.buildAuthorizedSystem(options.teamName, options.signal),
       options.system,
       buildArtifactSystem(options.artifactDir, options.outputProjectRoot),
       buildProcessSystem(options.processDir),
