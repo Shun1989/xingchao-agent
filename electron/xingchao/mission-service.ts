@@ -35,6 +35,7 @@ import {
   MissionLedgerCorruptError,
   parseMissionBackup,
 } from "./mission-store.ts"
+import { assertDispatchable, handoffPrompt, registerHandoff, supersededBy } from "./seat-handoff.ts"
 
 const admissionNodeSchema = missionRunBlueprintNodeSchema
   .extend({ status: z.literal("pending", { error: "Mission nodes must be pending at admission" }) })
@@ -173,6 +174,7 @@ function publicRun(run: PersistedMissionRun, runs: PersistedMissionRun[] = []): 
   const userMessageId = run.events.find((event) => event.type === "mission-started")?.userMessageId
   const sessionId = originalSession(run, runs)
   return {
+    ...(run.handoff ? { handoff: structuredClone(run.handoff), supersededBy: supersededBy(run, runs) } : {}),
     ...(userMessageId ? { userMessageId } : {}),
     attempt: run.attempt,
     createdAt: run.createdAt,
@@ -261,6 +263,14 @@ export class MissionRunServiceImpl {
         status: "admitted",
         updatedAt: at,
       }
+      const handoff = registerHandoff(mission, state.runs)
+      if (handoff) {
+        run.handoff = handoff
+        if (handoff.decision !== "accepted") {
+          run.status = "blocked"
+          run.events.push(eventFor(state, at, "blocked", "mission-handoff-blocked", { reason: "handoff_blocked" }))
+        }
+      }
       state.runs.push(run)
       return { changed: true, value: publicRun(run) }
     })
@@ -287,6 +297,7 @@ export class MissionRunServiceImpl {
         return { changed: false, value: publicRun(run) }
       }
       if (run.status !== "admitted") throw new Error(`Mission Run cannot start from ${run.status}`)
+      assertDispatchable(run, state.runs)
       const original = originalSession(run, state.runs)
       if (original && original !== sessionId) throw new Error("Mission retry must use its original chat session")
       const conflicting = state.runs.find(
@@ -324,6 +335,7 @@ export class MissionRunServiceImpl {
       if (!previous || !["failed", "cancelled", "blocked"].includes(previous.status)) {
         throw new Error("Mission Run is not eligible for retry")
       }
+      assertDispatchable(previous, state.runs)
       const original = originalSession(previous, state.runs)
       if (!original || sessionId !== original) {
         throw new Error("Mission retry must use its original chat session")
@@ -346,6 +358,8 @@ export class MissionRunServiceImpl {
         status: "admitted",
         updatedAt: at,
       }
+      const handoff = registerHandoff(next.mission, state.runs)
+      if (handoff) next.handoff = handoff
       state.runs.push(next)
       return { changed: true, value: publicRun(next, state.runs) }
     })
@@ -552,6 +566,7 @@ export class MissionRunServiceImpl {
       const state = await this.#initialize()
       const run = state.runs.find((item) => item.runId === runId)
       if (!run || run.status !== "admitted") throw new Error("Mission Run is not ready for dispatch")
+      assertDispatchable(run, state.runs)
       if (this.#pendingSettlements.has(run.runId)) throw new Error("Mission terminal write is pending")
       const fleet = await this.#deps.runtimeFleet()
       assertMissionAgainstFleet(run.mission, fleet)
@@ -566,7 +581,8 @@ export class MissionRunServiceImpl {
         },
         indexRuntimeFleet(fleet),
       )
-      return knowledge ? prompt + knowledgePrompt(knowledge) : prompt
+      if (run.handoff && !knowledge) throw new Error("seat_handoff_route")
+      return prompt + (run.handoff ? handoffPrompt(run.handoff) : "") + (knowledge ? knowledgePrompt(knowledge) : "")
     })
   }
 

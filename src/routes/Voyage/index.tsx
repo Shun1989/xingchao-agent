@@ -9,6 +9,7 @@ import { MissionHistory } from "./MissionHistory.tsx"
 import { useRuntimeFleet } from "@/components/runtime-fleet-context.ts"
 import { useXingchaoTheme } from "@/components/xingchao-theme-context.ts"
 import { draftMissionForCrews, recommendCrews } from "@/domain/xingchao/routing.ts"
+import { isSeatHandoff, readSeatInput } from "@/domain/xingchao/seat-handoff.ts"
 import { useT } from "@/i18n/i18n"
 import { cn } from "@/lib/utils"
 
@@ -34,6 +35,8 @@ export function VoyageRoute({
   const [mission, setMission] = React.useState<Mission | null>(null)
   const [launching, setLaunching] = React.useState(false)
   const [launchError, setLaunchError] = React.useState<string | null>(null)
+  const goalRef = React.useRef<HTMLTextAreaElement>(null)
+  const errorId = React.useId()
   const [selectedSkillIds, setSelectedSkillIds] = React.useState<string[]>([])
   const source = runtimeFleet.snapshot.sources.crews[primaryCrewId]
   const canSelectSkills =
@@ -63,6 +66,7 @@ export function VoyageRoute({
 
   const buildPlan = React.useCallback(
     (nextGoal: string) => {
+      setLaunchError(null)
       setSelectedSkillIds([])
       const recommendation = recommendCrews(nextGoal, runtimeFleet.index)
       const nextMission = draftMissionForCrews(
@@ -107,6 +111,11 @@ export function VoyageRoute({
 
   const launch = async () => {
     if (!mission || mission.fleetRevision !== runtimeFleet.snapshot.revision) return
+    if ((isSeatHandoff(mission.goal) || isSeatHandoff(goal)) && mission.goal !== goal.trim()) {
+      setLaunchError("需求已修改，请重新生成航海图并确认版本。")
+      goalRef.current?.focus()
+      return
+    }
     if (missingSelectedSkill) {
       setLaunchError(t("voyage.skills.selectionMissing"))
       return
@@ -118,6 +127,26 @@ export function VoyageRoute({
       await onLaunch(mission, selectedSkills)
       setSelectedSkillIds([])
     } catch (error) {
+      if (isSeatHandoff(mission.goal) && error instanceof Error) {
+        const code = error.message.match(/\bseat_handoff_[a-z_]+\b/)?.[0]
+        const errors: Record<string, string> = {
+          seat_handoff_returned:
+            "已退回舵序团，请补正以下内容后重新生成航海图。" + readSeatInput(mission.goal).issues.join("、"),
+          seat_handoff_review:
+            "本版待重评。请核对设计输入、风险和验证项，保留原字段并逐行补充复核人、复核依据和复核结论。仅在复核通过后填写“复核结论：同意接收”，再生成航海图。",
+          seat_handoff_stale: "已有更新版本，请按最新需求重新规划。",
+          seat_handoff_conflict: "同版输入或复核记录不一致。修改已登记的需求时请升版。",
+          seat_handoff_route: "请选用 1.0.1 执行器设计军团为主团，仅由舵序团支援，再生成航海图。",
+          seat_handoff_unexpected_review: "请先登记本版需求，收到待重评回执后再补充复核记录。",
+          seat_handoff_busy: "该需求正在执行。请待本轮结束后再提交变更。",
+          seat_handoff_managed: "请在内置 Agent 会话中提交需求交接。",
+        }
+        if (code && errors[code]) {
+          setLaunchError(errors[code])
+          goalRef.current?.focus()
+          return
+        }
+      }
       const skillErrors: Record<string, string> = {
         planning_skill_unavailable: t("voyage.skills.unavailable"),
         planning_skill_changed: t("voyage.skills.changed"),
@@ -137,7 +166,7 @@ export function VoyageRoute({
     <div className="fleet-route h-full overflow-y-auto">
       <div className="fleet-page mx-auto grid max-w-[100rem] gap-6">
         {launchError ? (
-          <p role="alert" className="text-destructive">
+          <p id={errorId} role="alert" className="text-destructive">
             {launchError}
           </p>
         ) : null}
@@ -154,8 +183,13 @@ export function VoyageRoute({
           </label>
           <textarea
             id="mission-goal"
+            ref={goalRef}
+            aria-describedby={launchError && isSeatHandoff(goal) ? errorId : undefined}
             value={goal}
-            onChange={(event) => setGoal(event.target.value)}
+            onChange={(event) => {
+              setGoal(event.target.value)
+              if (launchError) setLaunchError(null)
+            }}
             rows={4}
             placeholder="例如：调研三款竞品，形成带来源的分析报告，并制作一份可演示的 PPT。"
             className="fleet-input w-full resize-y border p-4 text-sm leading-6 outline-none focus:ring-2 focus:ring-ring"

@@ -1789,6 +1789,7 @@ export const zhCNMessages = {
   "missionHistory.reason.system_interrupted": "运行环境中断",
   "missionHistory.reason.user_stopped": "用户停止执行",
   "missionHistory.reason.app_restarted": "应用重启时发现未完成记录",
+  "missionHistory.reason.handoff_blocked": "需求交接待处理，请在航海图补充后重新提交",
   ...skillsMessages["zh-CN"],
   "missionStorage.title": "任务记录备份",
   "missionStorage.retention":

@@ -1,3 +1,4 @@
+import type { SeatHandoff } from "../../src/domain/xingchao/seat-handoff.ts"
 import type { MissionRunEvent, MissionRunStatus } from "./mission-common.ts"
 
 import { randomUUID } from "node:crypto"
@@ -6,6 +7,7 @@ import path from "node:path"
 import { z } from "zod"
 import { atomicWriteText } from "../atomic-file.ts"
 import { isMissingFileError, logStoreReadFailure } from "../store-diagnostics.ts"
+import { validateHandoffs } from "./seat-handoff.ts"
 
 const idSchema = z
   .string()
@@ -76,6 +78,7 @@ const missionRunEventSchema = z
         "system_interrupted",
         "user_stopped",
         "app_restarted",
+        "handoff_blocked",
       ])
       .optional(),
     sequence: z.number().int().positive(),
@@ -88,12 +91,15 @@ const missionRunEventSchema = z
       "mission-failed",
       "mission-cancelled",
       "mission-recovery-blocked",
+      "mission-handoff-blocked",
     ]),
   })
   .strict()
 
 const persistedMissionRunSchema = z
   .object({
+    // validateHandoffs checks the entire value against an independent replay below.
+    handoff: z.custom<SeatHandoff>((value) => typeof value === "object" && !!value).optional(),
     generationId: idSchema.optional(),
     attempt: z.number().int().positive(),
     createdAt: z.number().int().nonnegative(),
@@ -195,6 +201,11 @@ function assertEventTransition(previous: MissionRunStatus | null, event: Mission
         invalid("mission-cancelled requires a running run and user_stopped reason")
       }
       return
+    case "mission-handoff-blocked":
+      if (previous !== "admitted" || event.status !== "blocked" || event.reason !== "handoff_blocked") {
+        invalid("A returned handoff cannot start execution")
+      }
+      return
     case "mission-recovery-blocked":
       if (
         (previous !== "admitted" && previous !== "running") ||
@@ -266,6 +277,7 @@ export function normalizeMissionRunState(value: unknown): PersistedMissionRunSta
   if (ordered.some((sequence, index) => sequence !== index + 1) || state.nextSequence !== maximumSequence + 1) {
     throw new Error("Mission Run event sequence is not contiguous and monotonic")
   }
+  validateHandoffs(state.runs)
   return state
 }
 

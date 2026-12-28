@@ -6,6 +6,7 @@ import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { afterEach, expect, it, vi } from "vitest"
 import { useComposerSubmission } from "./use-composer-submission.ts"
+import { draftMission } from "@/domain/xingchao/routing.ts"
 
 ;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -88,6 +89,19 @@ it("leaves retry navigation to the caller and sends the original session plus ru
     [],
     expect.objectContaining({ missionRetryRunId: "run-1", mode: "build" }),
   )
+})
+
+it("keeps the chart and its draft visible on a returned seat handoff", async () => {
+  const { host } = await mount({
+    send: async () => {
+      throw new Error("seat_handoff_returned")
+    },
+  })
+  const mission = draftMission("座椅执行器需求交接\n需求ID：R1")
+  await act(async () => {
+    expect((await controller.sendNow({ text: mission.goal, mission, mode: "plan" })).status).toBe("failed")
+  })
+  expect(host.textContent).toBe("voyage")
 })
 
 it("preserves immediate chat navigation for ordinary sends", async () => {

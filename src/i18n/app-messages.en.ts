@@ -1876,6 +1876,7 @@ export const enMessages = {
   "missionHistory.reason.system_interrupted": "Runtime interrupted",
   "missionHistory.reason.user_stopped": "Stopped by user",
   "missionHistory.reason.app_restarted": "An unfinished record was found at restart",
+  "missionHistory.reason.handoff_blocked": "Update and resubmit the requirement in Mission Chart",
   ...skillsMessages.en,
   "missionStorage.title": "Mission history backups",
   "missionStorage.retention":

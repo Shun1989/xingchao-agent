@@ -1,3 +1,4 @@
+import type { SeatHandoff } from "../../src/domain/xingchao/seat-handoff.ts"
 import type { Mission } from "../../src/domain/xingchao/types.ts"
 
 import { serviceName } from "../branding.ts"
@@ -12,6 +13,7 @@ export type MissionRunEventType =
   | "mission-failed"
   | "mission-cancelled"
   | "mission-recovery-blocked"
+  | "mission-handoff-blocked"
 
 export type MissionRunReason =
   | "message_completed"
@@ -22,6 +24,7 @@ export type MissionRunReason =
   | "system_interrupted"
   | "user_stopped"
   | "app_restarted"
+  | "handoff_blocked"
 
 export interface MissionRunEvent {
   userMessageId?: string
@@ -35,6 +38,8 @@ export interface MissionRunEvent {
 }
 
 export interface MissionRunSummary {
+  handoff?: SeatHandoff
+  supersededBy?: string
   userMessageId?: string
   persistencePending?: boolean
   attempt: number

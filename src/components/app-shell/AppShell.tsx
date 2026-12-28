@@ -101,6 +101,7 @@ import { useSkillInventoryResource } from "@/components/AppDataHooks"
 import { AppUpdateTitlebarEntry } from "@/components/AppUpdateTitlebarEntry"
 import { useRuntimeFleet } from "@/components/runtime-fleet-context.ts"
 import { missionLaunchPrompt } from "@/domain/xingchao/routing.ts"
+import { isSeatHandoff } from "@/domain/xingchao/seat-handoff.ts"
 import { useAppSettings } from "@/hooks/useAppSettings"
 import { useAppUpdate } from "@/hooks/useAppUpdate"
 import { useAttention } from "@/hooks/useAttention"
@@ -1545,20 +1546,22 @@ export function AppShell({ auth }: { auth: UseAuth }) {
         throw new Error(t("voyage.fleetChanged"))
       }
       if (activeChatSessionId && !chatTurnAllowsDirectSend(activeChatTurnState)) throw new Error(t("voyage.chatBusy"))
+      const handoff = isSeatHandoff(mission.goal)
       const result = await sendNow({
         text: missionLaunchPrompt(mission, runtimeFleet.index),
-        mode: "build",
+        mode: handoff ? "plan" : "build",
         mission,
         contextMentions: skills,
       })
       if (result.status === "failed") {
-        toast.error(t("voyage.launchFailed"))
+        if (!handoff) toast.error(t("voyage.launchFailed"))
         throw result.error
       }
       if (result.status === "rejected") {
         toast.error(t("voyage.launchFailed"))
         throw new Error(t("voyage.launchFailed"))
       }
+      if (handoff) setRoute("chat")
     },
     [activeChatSessionId, activeChatTurnState, sendNow, runtimeFleet.index, runtimeFleet.snapshot.revision, t],
   )
@@ -1586,7 +1589,7 @@ export function AppShell({ auth }: { auth: UseAuth }) {
         throw new Error(t("missionHistory.retryFailed"))
       const request: ChatSendRequest = {
         text: t("missionHistory.retryPrompt", { goal: run.goal }),
-        mode: "build",
+        mode: run.handoff ? "plan" : "build",
         missionRetryRunId: run.runId,
       }
       const result = await sendNow(request)

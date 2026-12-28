@@ -4,11 +4,13 @@ This document separates implemented behavior from planned release work. A passin
 
 ## Current source/content preview
 
-The `source-preview-v0.1.0-beta.5` tag targets application source 0.1.0-beta.5, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
+The `source-preview-v0.1.0-beta.6` tag targets application source 0.1.0-beta.6, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
 
 The [beta.5 verification record](weekly-reports/2026-12-28.md) covers the managed OpenCode Plan boundary. Both the sidecar and the chat service restrict tool use. The host tracks the turn mode across pending requests, child-session events, full access and manual replies. A failed mandatory denial interrupts the active turn. The sidecar retains the internal `.opencode/plans/*.md` exception. Build handles explicit bug reports as before. External agents retain their native policies.
 
-The next step is a versioned requirements-to-Legion handoff through Mission. The [stage and acceptance table](weekly-reports/2026-12-28.md#研发交接路线) describes proposed responsibilities. This release adds no scheduler, downstream acceptance, automatic engineering check plan or CAD execution.
+Beta.6 implements [versioned handoff for one seat actuator travel requirement](seat-handoff.md). The existing Mission chart binds the requirements specialist to registration and the Legion captain to input review. The host checks both roles, records the receipt with the run, replays it during recovery and dispatches accepted input through managed Plan. A scoped ID plus a higher revision supersedes older inputs even if that revision still needs corrections. A review names a reviewer and an evidence reference and must explicitly accept the exact pending fields. These are user declarations. No identity or source verification is implied.
+
+The [stage table](weekly-reports/2026-12-28.md#研发交接路线) remains the roadmap beyond this first handoff. The next step is to let the validation team receive the proposed verification ID and prepare one traceable DVP&R plan. No automatic test execution, CAD binding, multi-model scheduler, customer sign-off or manufacturing release is included.
 
 ### Historical checkpoints
 

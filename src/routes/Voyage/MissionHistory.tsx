@@ -39,8 +39,20 @@ export function MissionHistoryView({
   const inFlight = React.useRef(false)
   const latest = new Map<string, number>()
   for (const run of history.items) latest.set(run.missionId, Math.max(latest.get(run.missionId) ?? 0, run.attempt))
+  const followedUp = new Set(
+    history.items.flatMap(({ handoff }) => (handoff?.previousRunId ? [handoff.previousRunId] : [])),
+  )
+  const handoffLabel = (run: MissionRunSummary) => {
+    if (!run.handoff) return ""
+    if (run.supersededBy) return ` · 已被 ${run.supersededBy} 版替代`
+    if (run.handoff.decision === "accepted") return " · 输入已接收，试验待验证"
+    if (followedUp.has(run.runId)) return " · 已有后续回执"
+    return run.handoff.decision === "returned" ? " · 已退回" : " · 待重评"
+  }
   const canRetry = (run: MissionRunSummary) =>
     ["blocked", "failed", "cancelled"].includes(run.status) &&
+    !run.supersededBy &&
+    (!run.handoff || run.handoff.decision === "accepted") &&
     !run.persistencePending &&
     run.attempt === latest.get(run.missionId) &&
     run.fleetRevision === fleetRevision &&
@@ -92,6 +104,7 @@ export function MissionHistoryView({
             <h3 className="min-w-0 font-medium break-words">{run.goal}</h3>
             <span className="text-sm">
               {t("missionHistory.attempt", { count: run.attempt })} · {t(`missionHistory.status.${run.status}`)}
+              {handoffLabel(run)}
             </span>
           </div>
           <time className="text-xs text-muted-foreground" dateTime={new Date(run.updatedAt).toISOString()}>
@@ -109,6 +122,30 @@ export function MissionHistoryView({
             <summary className="cursor-pointer rounded focus-visible:ring-2 focus-visible:ring-ring">
               {t("missionHistory.events")}
             </summary>
+            {run.handoff && (
+              <div className="mt-2 space-y-1 break-words">
+                <p>舵序团 · 许蓝图 → 执行器设计军团 · 衡舟</p>
+                {run.handoff.issues.length > 0 && <p>{run.handoff.issues.join("、")}</p>}
+                {run.handoff.changedFields.length > 0 && <p>变更字段　{run.handoff.changedFields.join("、")}</p>}
+                {run.handoff.affected.length > 0 && <p>受影响条目　{run.handoff.affected.join("、")}</p>}
+                {run.handoff.review && (
+                  <p>
+                    复核记录　{run.handoff.review.reviewer} · {run.handoff.review.evidence}
+                  </p>
+                )}
+                {run.handoff.delivery && (
+                  <>
+                    <p>
+                      {run.handoff.delivery.designInputId} · {run.handoff.delivery.criterion}
+                    </p>
+                    <p>
+                      {run.handoff.delivery.riskId} · {run.handoff.delivery.risk}
+                    </p>
+                    <p>{run.handoff.delivery.verificationId} · 无实测结果，待验证</p>
+                  </>
+                )}
+              </div>
+            )}
             <ol className="mt-2 space-y-1 border-l pl-4">
               {[...run.events]
                 .sort((a, b) => a.sequence - b.sequence)
@@ -128,11 +165,12 @@ export function MissionHistoryView({
             <p className="text-sm text-muted-foreground">{t("missionHistory.staleFleet")}</p>
           ) : null}
           {["blocked", "failed", "cancelled"].includes(run.status) &&
+          !run.supersededBy &&
           run.sessionId &&
           run.sessionId !== activeSessionId ? (
             <p className="text-sm text-muted-foreground">{t("missionHistory.openOriginalFirst")}</p>
           ) : null}
-          {["blocked", "failed", "cancelled"].includes(run.status) && !run.sessionId ? (
+          {["blocked", "failed", "cancelled"].includes(run.status) && !run.sessionId && !run.handoff ? (
             <p className="text-sm text-muted-foreground">{t("missionHistory.missingSession")}</p>
           ) : null}
           <div className="flex flex-wrap gap-2">

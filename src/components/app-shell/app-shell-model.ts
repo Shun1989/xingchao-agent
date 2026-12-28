@@ -23,6 +23,7 @@ import {
   sessionScopeKey as resolvedSessionScopeKey,
 } from "../../../electron/session/common.ts"
 import { shouldAutoRefreshSessionTitle } from "../../../electron/session/title.ts"
+import { isSeatHandoff } from "@/domain/xingchao/seat-handoff.ts"
 import { visibleUserText } from "@/routes/Chat/message-text"
 
 export const SIDEBAR_RESTORE_DELAY_MS = 260
@@ -179,7 +180,7 @@ export function chatSendAccepted(result: ChatSendResult): boolean {
 }
 
 export function chatSendRouteFor(request: ChatSendRequest, result?: ChatSendResult): "chat" | null {
-  if (!request.missionRetryRunId) return "chat"
+  if (!request.missionRetryRunId && !isSeatHandoff(request.mission?.goal ?? "")) return "chat"
   return result?.status === "accepted" && result.delivery === "sent" ? "chat" : null
 }
 

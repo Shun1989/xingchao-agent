@@ -9,10 +9,11 @@ import { act } from "react"
 import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import manifest from "../../../content-packs/actuator-design-legion/manifest.json" with { type: "json" }
 import { VoyageRoute } from "./index.tsx"
 import { RuntimeFleetContext } from "@/components/runtime-fleet-context.ts"
 import { XingchaoThemeContext } from "@/components/xingchao-theme-context.ts"
-import { originalFleetPack } from "@/domain/xingchao/content-pack.ts"
+import { originalFleetPack, validateContentPack } from "@/domain/xingchao/content-pack.ts"
 import { buildRuntimeContentCatalog } from "@/domain/xingchao/runtime-catalog.ts"
 import {
   builtinRuntimeFleetIndex,
@@ -155,6 +156,42 @@ afterEach(() => {
 })
 
 describe("VoyageRoute", () => {
+  it("routes an explicit requirement, keeps returned inputs editable and requires a fresh chart after correction", async () => {
+    const snapshot = projectRuntimeFleetCatalog(
+      buildRuntimeContentCatalog(originalFleetPack, [validateContentPack(manifest)]),
+    )
+    const onLaunch = vi.fn().mockRejectedValueOnce(new Error("seat_handoff_returned")).mockResolvedValue(undefined)
+    const { host } = await renderVoyage(
+      { snapshot, index: indexRuntimeFleet(snapshot), status: "ready", error: null },
+      onLaunch,
+    )
+    const text = "座椅执行器需求交接\n项目：FIX\n需求ID：SEAT-97\n版本：A"
+    await enterGoalAndCreatePlan(host, text)
+    expect(host.textContent).toContain("登记行程需求与版本")
+    expect(host.textContent).toContain("复核并接收设计输入")
+    await clickButton(host, "确认并开始执行")
+    const textarea = host.querySelector("textarea")!
+    expect(textarea.value).toBe(text)
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("单位")
+    expect(textarea.getAttribute("aria-describedby")).toBe(host.querySelector('[role="alert"]')?.id)
+    expect(onLaunch.mock.calls[0]![0]).toMatchObject({
+      primaryCrewId: "actuator-design-legion--actuator-legion",
+      supportCrewIds: ["helm-order"],
+      nodes: [
+        { id: "seat-register", agentId: "ho-xulantu" },
+        { id: "seat-receive", dependsOn: ["seat-register"] },
+        { id: "chief-review", dependsOn: ["seat-receive"] },
+      ],
+    })
+    await enterGoal(host, text + "\n单位：mm")
+    await clickButton(host, "确认并开始执行")
+    expect(onLaunch).toHaveBeenCalledTimes(1)
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("重新生成")
+    await clickButton(host, "推荐团队并生成航海图")
+    await clickButton(host, "确认并开始执行")
+    expect(onLaunch.mock.calls[1]![0].goal).toContain("单位：mm")
+    expect(onLaunch.mock.calls[1]![0].id).not.toBe(onLaunch.mock.calls[0]![0].id)
+  })
   it("blocks a chosen Skill disappearing from inventory instead of silently submitting without it", async () => {
     const onLaunch = vi.fn().mockResolvedValue(undefined)
     const view = await renderVoyage(legionContext(), onLaunch, planningSkillGroups)

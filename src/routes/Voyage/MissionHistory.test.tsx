@@ -6,7 +6,9 @@ import * as React from "react"
 import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { afterEach, expect, it, vi } from "vitest"
+import { seatGoal, changedSeatGoal } from "../../../scripts/seat-handoff-fixture.ts"
 import { MissionHistoryView } from "./MissionHistory.tsx"
+import { readSeatInput } from "@/domain/xingchao/seat-handoff.ts"
 import { I18nContext, translate } from "@/i18n/i18n"
 
 ;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -107,6 +109,55 @@ it.each([
     expect([...host.querySelectorAll("button")].some((b) => b.textContent === "重新执行" && !b.disabled)).toBe(false)
   },
 )
+
+it("keeps a superseded receipt visible as evidence but disables retries and shows affected entries", async () => {
+  const handoff: NonNullable<MissionRunSummary["handoff"]> = {
+    schema: 1,
+    identity: "DEMO/SEAT-97",
+    input: readSeatInput(seatGoal).input,
+    from: { crewId: "helm-order", agentId: "ho-xulantu" },
+    to: { crewId: "actuator-design-legion--actuator-legion", agentId: "actuator-design-legion--actuator-captain" },
+    decision: "accepted",
+    issues: [],
+    previousRunId: null,
+    changedFields: [],
+    affected: [],
+    review: null,
+    delivery: {
+      version: "A",
+      designInputId: "I-01",
+      riskId: "R-01",
+      risk: "间隙",
+      verificationId: "DV-01",
+      criterion: "20 ± 1 mm",
+      measured: null,
+      result: "not-run",
+    },
+  }
+  const { host } = await mount([
+    { ...run, goal: seatGoal, handoff, supersededBy: "B" },
+    {
+      ...run,
+      runId: "r2",
+      missionId: "m2",
+      sessionId: undefined,
+      goal: changedSeatGoal,
+      handoff: {
+        ...handoff,
+        input: readSeatInput(changedSeatGoal).input,
+        decision: "review-required",
+        previousRunId: run.runId,
+        delivery: null,
+        affected: ["I-01", "R-01", "DV-01"],
+      },
+    },
+  ])
+  expect(host.textContent).toContain("已被 B 版替代")
+  expect(host.textContent).toContain("待重评")
+  expect(host.textContent).toContain("I-01、R-01、DV-01")
+  expect(host.textContent).not.toContain("原对话当前不可用")
+  expect(host.textContent).not.toContain("重新执行")
+})
 
 it("orders event history by durable sequence", async () => {
   const { host } = await mount([

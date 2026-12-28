@@ -46,6 +46,7 @@ import {
 import { useChatEventBuffer } from "./use-chat-event-buffer.ts"
 import { useChatRunState } from "./use-chat-run-state.ts"
 import { useChatService } from "@/components/AppContext"
+import { isSeatHandoff } from "@/domain/xingchao/seat-handoff.ts"
 import { useI18n } from "@/i18n/i18n"
 import { reportRendererHandledError } from "@/lib/renderer-diagnostics"
 import { resolveUserFacingError } from "@/lib/user-facing-error"
@@ -919,7 +920,15 @@ export function useChat(activeSessionId: string | null, activeRunsRefreshKey?: s
       const permissionModeVersion = setLocalPermissionMode(sessionId, selectedPermissionMode)
       setStatus(sessionId, "submitted")
       setActivity(sessionId, { sessionId, phase: "thinking" })
-      patch(sessionId, (msgs) => appendOptimisticConversationTurn(msgs, text, attachments, options.contextMentions))
+      // Returned handoffs stay in Mission history. Remove only this submission's local placeholders.
+      const placeholders = isSeatHandoff(options.mission?.goal ?? "")
+        ? appendOptimisticConversationTurn([], text, attachments, options.contextMentions)
+        : undefined
+      patch(sessionId, (msgs) =>
+        placeholders
+          ? [...msgs, ...placeholders]
+          : appendOptimisticConversationTurn(msgs, text, attachments, options.contextMentions),
+      )
       try {
         await chatService.invoke("sendMessage", {
           ...(options.mission ? { mission: options.mission } : {}),
@@ -941,6 +950,12 @@ export function useChat(activeSessionId: string | null, activeRunsRefreshKey?: s
           scope: options.sessionScope,
         })
       } catch (err) {
+        if (placeholders && err instanceof Error && /\bseat_handoff_[a-z_]+\b/.test(err.message)) {
+          patch(sessionId, (msgs) => msgs.filter((message) => !placeholders.some((item) => item.id === message.id)))
+          setStatus(sessionId, "ready")
+          setActivity(sessionId, undefined)
+          throw err
+        }
         reportRendererHandledError("chat", "sendMessage invoke failed", err)
         setStatus(sessionId, "error")
         setActivity(sessionId, undefined)

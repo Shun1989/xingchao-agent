@@ -4,7 +4,7 @@ This directory is the public knowledge companion to the six-member Actuator Desi
 
 ## Activate the crew
 
-Use [the beta.5 application source and pack](https://github.com/Shun1989/xingchao-agent/releases/tag/source-preview-v0.1.0-beta.5) with content pack 1.0.1 and independent knowledge binding version 1.0.0. Verify the downloaded `.xcp` against the attached checksums. Existing 0.1.0-beta.1 installer binaries lack the compatibility fix and can fail to select an imported pack. The beta.2 source contains the compatibility fix but has no knowledge binding.
+Use [the beta.6 application source and pack](https://github.com/Shun1989/xingchao-agent/releases/tag/source-preview-v0.1.0-beta.6) with content pack 1.0.1 and independent knowledge binding version 1.0.0. Verify the downloaded `.xcp` against the attached checksums. Try the [seat actuator handoff](../seat-handoff.md) after selection. Existing 0.1.0-beta.1 installer binaries lack the compatibility fix and can fail to select an imported pack. The beta.2 source contains the compatibility fix but has no knowledge binding.
 
 This preview distributes source and content assets, not a desktop installer. It does not provide an installer upgrade or directly upgrade an existing beta.1 installation. Build and run the corrected application source before following the selection steps below.
 

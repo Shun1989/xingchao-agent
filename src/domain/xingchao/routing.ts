@@ -2,6 +2,7 @@ import type { RuntimeFleetAgent, RuntimeFleetCrew, RuntimeFleetIndex } from "./r
 import type { CrewId, Mission, MissionNode } from "./types.ts"
 
 import { builtinRuntimeFleetIndex } from "./runtime-fleet.ts"
+import { isSeatHandoff, legionCrew, requirementsCrew, seatHandoffNodes } from "./seat-handoff.ts"
 
 export interface CrewRecommendation {
   primary: RuntimeFleetCrew
@@ -68,11 +69,18 @@ export function recommendCrews(input: string, fleet: RuntimeFleetIndex = builtin
       (left, right) =>
         right.score - left.score || (fleetPriority.get(left.crew.id) ?? 0) - (fleetPriority.get(right.crew.id) ?? 0),
     )
-  const primary = scores[0]?.score ? scores[0].crew : requiredCrew(fleet, "helm-order", "Fallback primary")
-  const support = scores
-    .filter((item) => item.crew.id !== primary.id && item.score > 0)
-    .slice(0, 2)
-    .map((item) => item.crew)
+  const handoff = isSeatHandoff(input) && fleet.crewById.has(legionCrew)
+  const primary = handoff
+    ? requiredCrew(fleet, legionCrew, "Handoff")
+    : scores[0]?.score
+      ? scores[0].crew
+      : requiredCrew(fleet, "helm-order", "Fallback primary")
+  const support = handoff
+    ? [requiredCrew(fleet, requirementsCrew, "Requirements")]
+    : scores
+        .filter((item) => item.crew.id !== primary.id && item.score > 0)
+        .slice(0, 2)
+        .map((item) => item.crew)
   return {
     primary,
     support,
@@ -124,13 +132,19 @@ export function draftMissionForCrews(
       },
     ]
   })
+  const transfer =
+    isSeatHandoff(goal) && primary.id === legionCrew && support.length === 1 && support[0]?.id === requirementsCrew
+      ? seatHandoffNodes()
+      : undefined
+  const routed = transfer?.every((node) => fleet.agentById.get(node.agentId)?.crewId === node.crewId)
+  if (transfer && routed) nodes.splice(0, nodes.length, ...transfer)
   nodes.push({
     id: "chief-review",
     title: "澜汐最终复核",
     description: "检查完整性、事实、格式、约束与未完成项",
     agentId: validatedCrews[0]!.captain.id,
     crewId: primary.id,
-    dependsOn: selectedCrews.map((crew) => `${crew.id}-execute`),
+    dependsOn: routed ? ["seat-receive"] : selectedCrews.map((crew) => `${crew.id}-execute`),
     status: "pending",
     concurrencySafe: false,
     risk: "low",

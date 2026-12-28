@@ -13,7 +13,15 @@ import { AgentManager } from "../electron/agent/manager.ts"
 import { OpencodeAgentAdapter } from "../electron/agent/opencode-adapter.ts"
 import { agentToolFiles } from "../electron/agent/tool-sources.ts"
 import { ChatServiceImpl } from "../electron/chat/node.ts"
+import { loadActuatorLegionKnowledge } from "../electron/xingchao/actuator-knowledge.ts"
+import { MissionRunServiceImpl } from "../electron/xingchao/mission-service.ts"
+import { MissionRunStore } from "../electron/xingchao/mission-store.ts"
 import manifest from "../package.json" with { type: "json" }
+import { originalFleetPack, validateContentPack } from "../src/domain/xingchao/content-pack.ts"
+import { draftMission } from "../src/domain/xingchao/routing.ts"
+import { buildRuntimeContentCatalog } from "../src/domain/xingchao/runtime-catalog.ts"
+import { indexRuntimeFleet, projectRuntimeFleetCatalog } from "../src/domain/xingchao/runtime-fleet.ts"
+import { seatGoal, changedSeatGoal, reviewedSeatGoal } from "./seat-handoff-fixture.ts"
 
 // Opt in only on a host with the pinned sidecar and bundled tool runtime.
 // The provider is an in-process fixture. No customer files, login or paid calls.
@@ -26,6 +34,7 @@ test.runIf(process.env.XINGCHAO_PLAN_SMOKE === "1")(
     const forbidden = path.join(workspace, "unapproved-report.md")
     const observed: string[][] = []
     let sawEvidence = false
+    const prompts: string[] = []
     const attempts = [
       { name: "read", arguments: JSON.stringify({ filePath: input }) },
       { name: "write", arguments: JSON.stringify({ filePath: forbidden, content: "Should never be written" }) },
@@ -48,6 +57,7 @@ test.runIf(process.env.XINGCHAO_PLAN_SMOKE === "1")(
       for await (const chunk of req) payload += String(chunk)
       const body = JSON.parse(payload) as { tools?: { function: { name: string } }[] }
       const names = body.tools?.map((t) => t.function.name) ?? []
+      prompts.push(payload)
       if (names.length) observed.push(names.sort())
       if (payload.includes("REQ-FIXTURE-97")) sawEvidence = true
       const call = names.length ? attempts[observed.length - 1] : undefined
@@ -145,17 +155,33 @@ test.runIf(process.env.XINGCHAO_PLAN_SMOKE === "1")(
       adapter = new OpencodeAgentAdapter(manager)
       await adapter.start()
       const replies = vi.spyOn(manager, "answerPermission")
-      service = new ChatServiceImpl(adapter)
+      const pack = validateContentPack(
+        JSON.parse(await readFile("content-packs/actuator-design-legion/manifest.json", "utf8")),
+      )
+      const fleet = projectRuntimeFleetCatalog(buildRuntimeContentCatalog(originalFleetPack, [pack]))
+      const missions = new MissionRunServiceImpl({
+        store: new MissionRunStore(root),
+        runtimeFleet: async () => fleet,
+        actuatorKnowledge: () => loadActuatorLegionKnowledge(path.resolve("docs/actuator-design-legion")),
+      })
+      service = new ChatServiceImpl(adapter, { missionRuns: missions })
       service.startEventBridge()
       for (const mode of ["plan", "build"] as const) {
         const session = await adapter.createSession("Fixture " + mode)
-        await service.sendMessage({
+        const request = {
           scope: { kind: "local", workspaceId: "fixture", workspaceName: "Fixture" },
           sessionId: session.id,
           text: "Check the requirement revision.",
-          mode,
+          mode: "build",
           permissionMode: "full_access",
-        })
+        } as const
+        const submit = (goal: string) =>
+          service!.sendMessage({ ...request, mission: draftMission(goal, indexRuntimeFleet(fleet)) })
+        if (mode === "plan") {
+          await assert.rejects(submit(seatGoal.replace("单位：mm", "")), /seat_handoff_returned/)
+          assert.equal(prompts.length, 0)
+          await submit(seatGoal)
+        } else await service.sendMessage(request)
         await vi.waitFor(
           async () => {
             const messages = await adapter!.getMessages(session.id)
@@ -171,6 +197,11 @@ test.runIf(process.env.XINGCHAO_PLAN_SMOKE === "1")(
           { timeout: 15000, interval: 120 },
         )
         if (mode === "plan") {
+          assert.ok(
+            prompts.some(
+              (p) => p.includes("DEMO/SEAT-97@A/I-01") && p.includes("20 ± 1 mm") && p.includes("SRC-INPUT-01"),
+            ),
+          )
           assert.equal(discover.mock.calls.length, 0)
           assert.ok(sawEvidence, "The provider did not receive the file through the read tool")
           assert.ok(replies.mock.calls.some(([id, , reply]) => id === session.id && reply === "once"))
@@ -193,6 +224,24 @@ test.runIf(process.env.XINGCHAO_PLAN_SMOKE === "1")(
                 JSON.stringify(tools),
               )
           }
+          await vi.waitFor(async () => assert.equal((await missions.list())[0]?.status, "completed"), { timeout: 5000 })
+          const before = prompts.length
+          await assert.rejects(submit(changedSeatGoal), /seat_handoff_review/)
+          assert.equal(prompts.length, before)
+          await submit(reviewedSeatGoal)
+          await vi.waitFor(async () => assert.equal((await missions.list())[0]?.status, "completed"), { timeout: 8000 })
+          assert.ok(
+            prompts
+              .slice(before)
+              .some(
+                (p) =>
+                  p.includes("DEMO/SEAT-97@B/I-01") &&
+                  p.includes("22 ± 1 mm") &&
+                  p.includes("DEMO-CR-2") &&
+                  p.includes("DEMO/SEAT-97@A/DV-01"),
+              ),
+          )
+          assert.equal(discover.mock.calls.length, 0)
         } else {
           const build = observed.at(-1)!
           for (const name of [

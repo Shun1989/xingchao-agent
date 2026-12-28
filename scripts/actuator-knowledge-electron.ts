@@ -6,8 +6,9 @@ import { loadActuatorLegionKnowledge } from "../electron/xingchao/actuator-knowl
 import { MissionRunServiceImpl } from "../electron/xingchao/mission-service.ts"
 import { MissionRunStore } from "../electron/xingchao/mission-store.ts"
 import { ContentPackRuntimeManager } from "../electron/xingchao/runtime-manager.ts"
-import { draftMissionForCrews } from "../src/domain/xingchao/routing.ts"
+import { draftMission, draftMissionForCrews } from "../src/domain/xingchao/routing.ts"
 import { indexRuntimeFleet, projectRuntimeFleetCatalog } from "../src/domain/xingchao/runtime-fleet.ts"
+import { seatGoal, changedSeatGoal, reviewedSeatGoal } from "./seat-handoff-fixture.ts"
 
 const root = process.env["XINGCHAO_KNOWLEDGE_SMOKE_ROOT"]!
 const phase = process.env["XINGCHAO_KNOWLEDGE_SMOKE_PHASE"]!
@@ -48,9 +49,31 @@ async function run() {
       outcome: "cancelled",
       reason: "user_stopped",
     })
+    const a = await manager.admit({ mission: draftMission(seatGoal, indexRuntimeFleet(fleet)) })
+    await manager.start({ runId: a.runId, sessionId: "seat-chat", generationId: "seat-a" })
+    await manager.settleChatTurn({
+      sessionId: "seat-chat",
+      generationId: "seat-a",
+      outcome: "cancelled",
+      reason: "user_stopped",
+    })
+    const b = await manager.admit({ mission: draftMission(changedSeatGoal, indexRuntimeFleet(fleet)) })
+    assert.equal(b.handoff?.decision, "review-required")
     return
   }
-  const first = (await manager.list())[0]!
+  const history = await manager.list()
+  const first = history.find((run) => run.sessionId === "smoke-chat")!
+  const prior = history.find((run) => run.sessionId === "seat-chat")!
+  assert.equal(prior.supersededBy, "B")
+  await assert.rejects(manager.admitRetry(prior.runId, "seat-chat"), /seat_handoff_stale/)
+  const b = await manager.admit({ mission: draftMission(reviewedSeatGoal, indexRuntimeFleet(fleet)) })
+  assert.equal(b.handoff?.decision, "accepted")
+  assert.equal(
+    b.handoff?.review?.reviewedRunId,
+    history.find((run) => run.handoff?.decision === "review-required")?.runId,
+  )
+  assert.equal(b.handoff?.delivery?.measured, null)
+  assert.match(await manager.launchPrompt(b.runId), /DEMO\/SEAT-97@B\/DV-01/)
   assert.equal(first.status, "cancelled")
   const retry = await manager.admitRetry(first.runId, "smoke-chat")
   const prompt = await manager.launchPrompt(retry.runId)
@@ -62,7 +85,7 @@ async function run() {
       .find((document: { name: string }) => document.name === "cases.json")
       .text.includes('"currentCadReview": "not-run"'),
   )
-  const record = (await store.read()).runs[1]!
+  const record = (await store.read()).runs.find((run) => run.runId === retry.runId)!
   assert.ok(record.mission.constraints.at(-1)!.includes(data.digest))
   await writeFile(
     path.join(root, "result.json"),
@@ -74,7 +97,13 @@ async function run() {
       crews: fleet.crews.length,
       documents: data.documents.length,
       sourceIds: data.sourceIds.length,
-      attempts: (await store.read()).runs.length,
+      attempts: (await store.read()).runs.filter((run) => run.mission.id === first.missionId).length,
+      handoff: {
+        supersededBy: prior.supersededBy,
+        decision: b.handoff.decision,
+        affected: b.handoff.affected,
+        testResult: b.handoff.delivery?.result,
+      },
       sameKnowledge: true,
       cadExecuted: false,
     }),

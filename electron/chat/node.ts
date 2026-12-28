@@ -70,6 +70,7 @@ import { clipboard, dialog, nativeImage, shell } from "electron"
 import { copyFile, readFile, rm } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
+import { isSeatHandoff } from "../../src/domain/xingchao/seat-handoff.ts"
 import { ActivityMetrics } from "../activity-metrics.ts"
 import { externalAgentKindForSessionId } from "../agent/external/session-id.ts"
 import { createOpencodeMessageId } from "../agent/opencode-id.ts"
@@ -1732,6 +1733,9 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
   public async sendMessage(req: SendMessageRequest): Promise<void> {
     if (req.mission && req.missionRetryRunId !== undefined) throw new Error("Choose Mission launch or retry, not both")
     if (!req.mission && req.missionRetryRunId === undefined) return this.#sendMessageNow(req)
+    if (req.mission && isSeatHandoff(req.mission.goal) && externalAgentKindForSessionId(req.sessionId)) {
+      throw new Error("seat_handoff_managed")
+    }
     const manager = this.deps.missionRuns
     if (!manager) throw new Error("Mission execution is unavailable")
     const missionId = req.mission ? `mission:${req.mission.id}` : `retry:${req.missionRetryRunId}`
@@ -1741,9 +1745,16 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       const admitted = req.mission
         ? await manager.admit({ mission: req.mission })
         : await manager.admitRetry(req.missionRetryRunId!, req.sessionId)
+      if (admitted.handoff && admitted.status === "blocked") {
+        throw new Error(admitted.handoff.decision === "returned" ? "seat_handoff_returned" : "seat_handoff_review")
+      }
       if (admitted.status !== "admitted") throw new Error("Mission already has an active execution")
       try {
         const text = await manager.launchPrompt(admitted.runId)
+        if (admitted.handoff) {
+          if (externalAgentKindForSessionId(req.sessionId)) throw new Error("seat_handoff_managed")
+          req = { ...req, mode: "plan" }
+        }
         const selectedSkills = req.contextMentions?.some((mention) => mention.kind === "skill")
         if (selectedSkills && (await manager.hasActuatorKnowledge(admitted.runId))) {
           if (externalAgentKindForSessionId(req.sessionId)) throw new Error("planning_skill_unsupported")
