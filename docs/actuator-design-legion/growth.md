@@ -148,3 +148,9 @@ With the real OpenCode runtime and a loopback model fixture, a missing unit and 
 The [travel verification plan](../seat-dvp.md) links a completed Legion receipt to the test engineer and requirements reviewer. The plan retains the requirement revision, design input, risk, DV identifier, review evidence and a separate plan version. Revisions invalidate older dispatches and retries. Per-sample limits come from the accepted travel and tolerance, without substituting motor rotation for linear displacement.
 
 The fictional B case generated a 22 ± 1 mm plan with an inclusive range of 21 to 23 mm. The fixture used three planned samples. These values are project examples only. Tests checked source and version conflicts, missing inputs, interrupted retry, historical replay, changed knowledge binding and a blank results section. No device, physical sample, CAD, customer sign-off or manufacturing gate was exercised. The content pack remains 1.0.1 and knowledge binding remains 1.0.0.
+
+## 2026-12-31 · CASE-SEAT-EVIDENCE-01
+
+The [sample trace](../seat-evidence.md) preserves adverse observations through correction, retest and independent review. The fictional third unit produced 20.60 mm and 20.90 mm before measuring 22.10 mm. The second observation required another action. The final observation still needed an explicit review decision. The plan snapshot and the acceptance authority remain separate.
+
+The local engineering reference changed since the previous comparison. No new measurements, proprietary material or conclusions from that source entered the application, pack or demo. Only fictional documents were exercised. The original five runtime documents and the 1.0.0 binding remain unchanged.

@@ -49,3 +49,35 @@ it("invalid backups are rejected before confirmation and valid backups require e
   expect(await files.chooseBackup()).toBe(snapshot)
   expect(dialogs.showMessageBox.mock.calls[0]?.[0]).toMatchObject({ defaultId: 0, cancelId: 0 })
 })
+
+it("previews the test mode and readings and requires confirmation before returning report bytes", async () => {
+  const { files } = await fixture()
+  const file = path.resolve("docs/examples/seat-evidence/01-initial.json")
+  dialogs.showOpenDialog.mockResolvedValue({ canceled: false, filePaths: [file] })
+  dialogs.showMessageBox.mockResolvedValueOnce({ response: 0 }).mockResolvedValueOnce({ response: 1 })
+  expect(await files.chooseTestEvidence!()).toBeNull()
+  expect(dialogs.showMessageBox.mock.calls[0]?.[0]).toMatchObject({
+    message: expect.stringContaining("演练初测"),
+    detail: expect.stringContaining("S2-003 · 20.60 mm"),
+    defaultId: 0,
+    cancelId: 0,
+  })
+  expect(await files.chooseTestEvidence!()).toEqual({ text: await readFile(file, "utf8") })
+})
+
+it("never overwrites a test report, writes into the application profile or substitutes an export extension", async () => {
+  const { files, root, profile } = await fixture()
+  const file = path.join(root, "plan.json")
+  const choose = (filePath: string) => dialogs.showSaveDialog.mockResolvedValueOnce({ canceled: false, filePath })
+  choose(file)
+  expect(await files.saveTestFile!("template", true)).toBe("done")
+  choose(file)
+  await expect(files.saveTestFile!("replacement", true)).rejects.toThrow()
+  expect(await readFile(file, "utf8")).toBe("template")
+  choose(path.join(profile, "example.md"))
+  await expect(files.saveTestFile!("trace", false)).rejects.toThrow("outside")
+  choose(path.join(root, "trace.json"))
+  await expect(files.saveTestFile!("trace", false)).rejects.toThrow("invalid")
+  choose(path.join(root, "trace.md"))
+  expect(await files.saveTestFile!("trace", false)).toBe("done")
+})

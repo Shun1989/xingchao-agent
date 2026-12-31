@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "planId": "DEMO/SEAT-97@B/DV-01/P1",
+  "planRunId": "DEMO-PLAN-B-1",
+  "demo": true,
+  "date": "2026-12-23",
+  "kind": "correction",
+  "id": "DEMO-CA-02",
+  "author": "示例工艺工程师",
+  "reference": "演练整改单 CA-02 第 2 项",
+  "failureId": "DEMO-RT-01",
+  "sampleId": "S2-003",
+  "cause": "清理后仍低于下限。复查发现夹具止挡偏移，影响端点位置。",
+  "action": "恢复夹具基准并复核止挡定位，保留原样件、方法和设备再次复验。"
+}

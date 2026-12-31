@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "planId": "DEMO/SEAT-97@B/DV-01/P1",
+  "planRunId": "DEMO-PLAN-B-1",
+  "demo": true,
+  "date": "2026-12-21",
+  "kind": "correction",
+  "id": "DEMO-CA-01",
+  "author": "示例工艺工程师",
+  "reference": "演练整改单 CA-01 第 1 项",
+  "failureId": "DEMO-TR-01",
+  "sampleId": "S2-003",
+  "cause": "初查发现样件定位面有异物，可能导致行程不足。",
+  "action": "清理定位面，按原方法重新装夹并复查行程。"
+}

@@ -1,8 +1,11 @@
 import type { MissionRunSummary } from "../../../electron/xingchao/mission-common.ts"
+import type { EvidenceActions } from "./TestEvidence.tsx"
 import type { MissionHistoryState } from "@/hooks/useMissionRuns.ts"
 
 import * as React from "react"
 import { MissionStorage } from "./MissionStorage.tsx"
+import { TestEvidence, TestEvidenceStatus } from "./TestEvidence.tsx"
+import { useMissionRunService } from "@/components/AppContext"
 import { Button } from "@/components/ui/button"
 import { useMissionRuns } from "@/hooks/useMissionRuns.ts"
 import { useT } from "@/i18n/i18n"
@@ -16,10 +19,22 @@ export interface MissionHistoryProps {
 
 export function MissionHistory(props: MissionHistoryProps) {
   const history = useMissionRuns()
+  const service = useMissionRunService()
   return (
     <>
       <MissionStorage onRestored={history.refresh} />
-      <MissionHistoryView {...props} history={history} />
+      <MissionHistoryView
+        {...props}
+        history={history}
+        evidenceActions={{
+          importReport: (runId) => service.invoke("importTestEvidence", runId),
+          exportTrace: (runId) => service.invoke("exportTestEvidence", runId),
+          exportTemplate: (runId, sampleId) =>
+            sampleId === undefined
+              ? service.invoke("exportTestTemplate", runId)
+              : service.invoke("exportTestTemplate", runId, sampleId),
+        }}
+      />
     </>
   )
 }
@@ -30,7 +45,8 @@ export function MissionHistoryView({
   activeSessionId,
   onRetry,
   onOpenSession,
-}: MissionHistoryProps & { history: MissionHistoryState }) {
+  evidenceActions,
+}: MissionHistoryProps & { history: MissionHistoryState; evidenceActions?: EvidenceActions }) {
   const t = useT()
   const [confirmId, setConfirmId] = React.useState<string | null>(null)
   const [sending, setSending] = React.useState(false)
@@ -38,16 +54,27 @@ export function MissionHistoryView({
   const [limit, setLimit] = React.useState(20)
   const inFlight = React.useRef(false)
   const latest = new Map<string, number>()
-  for (const run of history.items) latest.set(run.missionId, Math.max(latest.get(run.missionId) ?? 0, run.attempt))
+  const reportRuns = new Map<string, string>()
+  const reportedSources = new Set<string>()
+  for (const run of history.items) {
+    latest.set(run.missionId, Math.max(latest.get(run.missionId) ?? 0, run.attempt))
+    if (run.dvp?.plan && run.evidence) {
+      reportRuns.set(run.dvp.plan.id, run.runId)
+      reportedSources.add(run.dvp.plan.sourceRunId)
+    }
+  }
   const followedUp = new Set(
     history.items.flatMap(({ handoff }) => (handoff?.previousRunId ? [handoff.previousRunId] : [])),
   )
   const handoffLabel = (run: MissionRunSummary) => {
     if (run.dvpStale) return " · 计划已过期，待重评"
+    if (run.evidence) return <TestEvidenceStatus evidence={run.evidence} />
+    if (run.dvp?.plan && reportRuns.has(run.dvp.plan.id)) return " · 同版计划已有试验记录"
     if (run.dvp) return run.dvp.plan ? " · 计划已登记，试验待验证" : " · 验证计划已退回"
     if (!run.handoff) return ""
     if (run.supersededBy) return ` · 已被 ${run.supersededBy} 版替代`
-    if (run.handoff.decision === "accepted") return " · 输入已接收，试验待验证"
+    if (run.handoff.decision === "accepted")
+      return reportedSources.has(run.runId) ? " · 输入已接收，已有试验记录" : " · 输入已接收，试验待验证"
     if (followedUp.has(run.runId)) return " · 已有后续回执"
     return run.handoff.decision === "returned" ? " · 已退回" : " · 待重评"
   }
@@ -105,13 +132,29 @@ export function MissionHistoryView({
       {history.items.slice(0, limit).map((run) => (
         <article key={run.runId} className="min-w-0 space-y-3 rounded-xl border bg-background/55 p-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <h3 className="min-w-0 font-medium break-words">{run.goal}</h3>
+            <h3 className="min-w-0 font-medium break-words">
+              {run.dvp?.plan ? (
+                <>
+                  {run.goal
+                    .trim()
+                    .split(/\r?\n/u, 1)[0]
+                    .replace(/[：:]\s*$/u, "")}
+                  <span className="mt-1 block font-sans text-sm font-normal text-muted-foreground">
+                    {run.dvp.plan.id}
+                  </span>
+                </>
+              ) : (
+                run.goal
+              )}
+            </h3>
             <span className="text-sm">
-              {t("missionHistory.attempt", { count: run.attempt })} · {t(`missionHistory.status.${run.status}`)}
+              <span className="inline-block">
+                {t("missionHistory.attempt", { count: run.attempt })} · {t(`missionHistory.status.${run.status}`)}
+              </span>
               {handoffLabel(run)}
             </span>
           </div>
-          <time className="text-xs text-muted-foreground" dateTime={new Date(run.updatedAt).toISOString()}>
+          <time className="block text-xs text-muted-foreground" dateTime={new Date(run.updatedAt).toISOString()}>
             {new Date(run.updatedAt).toLocaleString()}
           </time>
           {run.persistencePending ? (
@@ -133,15 +176,20 @@ export function MissionHistoryView({
                 {run.dvp.issues.length > 0 && <p>{run.dvp.issues.join("、")}</p>}
                 {run.dvp.plan && (
                   <>
+                    <p className="whitespace-pre-wrap">{run.goal}</p>
+                    <p>来源回执 {run.dvp.plan.sourceRunId}</p>
                     <p>
-                      {run.dvp.plan.id} · 来源回执 {run.dvp.plan.sourceRunId}
+                      计划任务编号　<code className="select-all">{run.runId}</code>
                     </p>
                     <p>
                       {run.dvp.plan.designInputId} · {run.dvp.plan.riskId} · {run.dvp.plan.criterion}
                     </p>
                     <p>{run.dvp.plan.method}</p>
-                    <p>试验前待确认　{run.dvp.plan.preconditions.join("、")}</p>
-                    <p>实测值、试验报告和批准均未取得。</p>
+                    <p>计划前提　{run.dvp.plan.preconditions.join("、")}</p>
+                    {!reportRuns.has(run.dvp.plan.id) && <p>实测值、试验报告和批准均未取得。</p>}
+                    {!run.evidence && reportRuns.has(run.dvp.plan.id) && (
+                      <p>同版计划的试验记录见任务　{reportRuns.get(run.dvp.plan.id)}</p>
+                    )}
                   </>
                 )}
               </div>
@@ -165,7 +213,10 @@ export function MissionHistoryView({
                     <p>
                       {run.handoff.delivery.riskId} · {run.handoff.delivery.risk}
                     </p>
-                    <p>{run.handoff.delivery.verificationId} · 无实测结果，待验证</p>
+                    <p>
+                      {run.handoff.delivery.verificationId} ·{" "}
+                      {reportedSources.has(run.runId) ? "试验记录见对应验证计划" : "无实测结果，待验证"}
+                    </p>
                   </>
                 )}
               </div>
@@ -185,6 +236,22 @@ export function MissionHistoryView({
                 ))}
             </ol>
           </details>
+          {run.dvp?.plan && run.status === "completed" && (run.evidence || !reportRuns.has(run.dvp.plan.id)) && (
+            <TestEvidence
+              runId={run.runId}
+              plan={run.dvp.plan}
+              evidence={run.evidence}
+              readOnly={Boolean(
+                run.dvpStale ||
+                run.supersededBy ||
+                run.attempt !== latest.get(run.missionId) ||
+                run.fleetRevision !== fleetRevision,
+              )}
+              disabled={Boolean(history.loading || history.error || history.busy !== null || run.persistencePending)}
+              actions={evidenceActions}
+              refresh={history.refresh}
+            />
+          )}
           {["blocked", "failed", "cancelled"].includes(run.status) && run.fleetRevision !== fleetRevision ? (
             <p className="text-sm text-muted-foreground">{t("missionHistory.staleFleet")}</p>
           ) : null}

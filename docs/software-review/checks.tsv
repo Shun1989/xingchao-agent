@@ -599,3 +599,29 @@ XC597	桌面运行与发行准备	归档清单可解析但内容被改写时能�
 XC598	桌面运行与发行准备	测试版暂存区是否包含校验清单和准确的签名说明？	scripts/windows-beta-stage.test.ts	stages exactly the beta update assets, unsigned status, notices, release notes, and checksums
 XC599	桌面运行与发行准备	未知签名状态能否避免误标为未签名？	scripts/windows-beta-stage.test.ts	rejects an unknown application signature status instead of mislabeling it unsigned
 XC600	桌面运行与发行准备	候选包含稳定更新元数据时是否拒绝进入测试版发布？	scripts/windows-beta-stage.test.ts	rejects a build that contains stable update metadata
+XC601	试验报告与样件闭环	四类记录的可选 PDF 摘要和转义字符能否准确读取？	electron/xingchao/seat-evidence.test.ts	parses each strict document type, including an optional PDF reference and escaped punctuation
+XC602	试验报告与样件闭环	嵌套或转义写法的同名 JSON 键能否被识别且不泄露原文？	electron/xingchao/seat-evidence.test.ts	rejects duplicate keys at both levels, even when escaped, without exposing the submitted data
+XC603	试验报告与样件闭环	能否拒绝外填结论、缺项、无效日历日期和不规范摘要？	electron/xingchao/seat-evidence.test.ts	does not accept a verdict, partial schema, invalid calendar dates, empty explanations or malformed digests
+XC604	试验报告与样件闭环	能否拒绝会被隐式转换或静默舍入的行程值？	electron/xingchao/seat-evidence.test.ts	admits nonnegative decimal strings only, without coercion or silent rounding
+XC605	试验报告与样件闭环	行程精度超出浮点表示能力时能否仍准确处理含端点判据？	electron/xingchao/seat-evidence.test.ts	applies inclusive per-piece bounds even where conversion to Number would erase a deviation
+XC606	试验报告与样件闭环	整批初测是否同时绑定任务、版本、配置、设备、数量和演练模式？	electron/xingchao/seat-evidence.test.ts	binds the entire history to one plan version, run, mode, test setup and a complete set of unique pieces
+XC607	试验报告与样件闭环	重放备份时能否识别重复编号、重复内容和断号？	electron/xingchao/seat-evidence.test.ts	rejects duplicate identities, repeated bytes, broken sequence and malformed historical records
+XC608	试验报告与样件闭环	能否拦截跳步关闭或重复使用同一张整改单？	electron/xingchao/seat-evidence.test.ts	never moves an exception past its next gate or consumes an action twice
+XC609	试验报告与样件闭环	多件同时超差时能否各自推进且保留最初的读数？	electron/xingchao/seat-evidence.test.ts	keeps multiple failures separate and preserves the original readings when all exceptions close
+XC610	试验报告与样件闭环	复验超差或复核退回后是否必须针对最近复验重新整改？	electron/xingchao/seat-evidence.test.ts	requires a fresh action against the latest retest after either a failure or a review return
+XC611	试验报告与样件闭环	模板能否随样件状态推进且保留空白判定和原计划？	electron/xingchao/mission-evidence.test.ts	derives blank templates from current sample state, never rewrites a plan, and replays the closure
+XC612	试验报告与样件闭环	错版、未来记录和未校验的附件能否在写盘前被拒绝？	electron/xingchao/mission-evidence.test.ts	rejects mismatched provenance, duplicate IDs, future records and unauthenticated attachments without writing
+XC613	试验报告与样件闭环	并发和落盘失败时能否防止重复写入与错误通知？	electron/xingchao/mission-evidence.test.ts	serializes concurrent admission and rolls back failed persistence before broadcasting
+XC614	试验报告与样件闭环	选择文件期间发生升版时能否阻止追加并继续导出旧记录？	electron/xingchao/mission-evidence.test.ts	rechecks revisions after a file dialog, preserves historical export and blocks a parallel run of P1
+XC615	试验报告与样件闭环	恢复备份是否重查原文字节、顺序和计划资格？	electron/xingchao/mission-evidence.test.ts	checks original bytes, import order and plan eligibility when restoring a backup
+XC616	试验报告与样件闭环	含字节顺序标记的文件能否保留原摘要并排除 PDF 路径和内容？	electron/xingchao/mission-evidence.test.ts	checks PDF bytes and preserves UTF-8 BOM, admitting only JSON and digests into history
+XC617	试验报告与样件闭环	追溯文件在关闭异常后能否仍查到两次超差和每轮措施？	electron/xingchao/seat-evidence-export.test.ts	keeps both out-of-range readings and their individual corrections after the exercise closes
+XC618	试验报告与样件闭环	历史快照能否区分待复核、退回与已关闭？	electron/xingchao/seat-evidence-export.test.ts	distinguishes a pending recheck and a returned review from closure on an obsolete plan
+XC619	试验报告与样件闭环	外部报告引用能否按纯文本导出且保留 PDF 摘要？	electron/xingchao/seat-evidence-export.test.ts	keeps original references inert and the PDF digest visible for declared non-demo records
+XC620	试验报告与样件闭环	文件确认框能否列出演练标记、读数并默认取消？	electron/xingchao/mission-file-dialogs.test.ts	previews the test mode and readings and requires confirmation before returning report bytes
+XC621	试验报告与样件闭环	另存时能否保护原始报告、应用目录和文件格式？	electron/xingchao/mission-file-dialogs.test.ts	never overwrites a test report, writes into the application profile or substitutes an export extension
+XC622	试验报告与样件闭环	界面是否绑定正确计划并防止重复点击触发多次导入？	src/routes/Voyage/MissionHistory.test.tsx	binds the initial template and import to the plan run, serializes clicks and refreshes only after a write
+XC623	试验报告与样件闭环	旧计划能否查看精确读数、复验失败和复核历史并导出？	src/routes/Voyage/MissionHistory.test.tsx	keeps a superseded plan exportable, shows the failed retest and preserves review history and raw precision
+XC624	试验报告与样件闭环	正式记录闭环后是否停止提供模板并保留制造批准边界？	src/routes/Voyage/MissionHistory.test.tsx	shows a closed formal record without offering a new template or implying manufacturing approval
+XC625	试验报告与样件闭环	样件筛选是否同步收窄记录并只提供下一步所需模板？	src/routes/Voyage/MissionHistory.test.tsx	offers only the appropriate per-sample next step and filters the record log with the sample table
+XC626	试验报告与样件闭环	翻页时能否找到首屏以外的未闭环样件？	src/routes/Voyage/MissionHistory.test.tsx	keeps the sample table bounded, including unresolved samples beyond page one

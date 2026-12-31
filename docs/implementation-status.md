@@ -4,7 +4,9 @@ This document separates implemented behavior from planned release work. A passin
 
 ## Current source/content preview
 
-The `source-preview-v0.1.0-beta.7` tag targets application source 0.1.0-beta.7, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
+The `source-preview-v0.1.0-beta.8` tag targets application source 0.1.0-beta.8, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
+
+Beta.8 adds [local test evidence](seat-evidence.md) to completed seat travel plans. The host reads structured JSON through a native file picker. When a PDF digest is declared, the operator must select the matching original. Each sample retains its readings, corrective actions, retests and independent review decisions. Superseded chains remain exportable. History backups include source JSON and digests. Older versions cannot read the new evidence records. The application does not extract measurements from PDFs or verify a person's authority to sign.
 
 Beta.7 introduces the [Stillwater interface](design-review/selection.md) and [one traceable DVP&R plan](seat-dvp.md). The chart compares registered inputs before confirmation. The host resolves the latest completed Legion DV against the ledger, assigns the test engineer to planning and the requirements role to trace review, verifies the knowledge binding and writes a Markdown draft in the private artifact directory. The ledger retains the exact source run, source revision, plan revision, criterion and unrun report. A returned submission never starts the model. Old plans can be inspected after supersession but cannot be retried. Historical exports are snapshots. Earlier builds cannot parse new DVP&R receipts.
 
@@ -12,7 +14,7 @@ The [beta.5 verification record](weekly-reports/2026-12-28.md) covers the manage
 
 Beta.6 implements [versioned handoff for one seat actuator travel requirement](seat-handoff.md). The existing Mission chart binds the requirements specialist to registration and the Legion captain to input review. The host checks both roles, records the receipt with the run, replays it during recovery and dispatches accepted input through managed Plan. A scoped ID plus a higher revision supersedes older inputs even if that revision still needs corrections. A review names a reviewer and an evidence reference and must explicitly accept the exact pending fields. These are user declarations. No identity or source verification is implied.
 
-The [stage table](weekly-reports/2026-12-28.md#研发交接路线) describes later handoffs. The next step is to bind measured evidence to a specific plan and sample revision. Test execution, CAD binding, multi-model scheduling, customer sign-off and manufacturing release remain open.
+The [stage table](weekly-reports/2026-12-28.md#研发交接路线) describes later handoffs. The next step is to assess which previous measurements and open deviations need new tests after an engineering change. Bench execution, CAD binding, multi-model scheduling, customer sign-off and manufacturing release remain open.
 
 ### Historical checkpoints
 

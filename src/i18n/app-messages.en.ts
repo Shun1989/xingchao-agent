@@ -1880,7 +1880,7 @@ export const enMessages = {
   ...skillsMessages.en,
   "missionStorage.title": "Mission history backups",
   "missionStorage.retention":
-    "Mission records are retained without automatic deletion. Backups include goals, blueprints and events, but not chats, attachments or API keys. Store them carefully.",
+    "Mission records are retained until removed. Backups include goals, blueprints, events and imported test JSON. Original PDFs, chats, other attachments and API keys are excluded. Store backups securely.",
   "missionStorage.usage": "Retaining {count} records; capacity is {max} records.",
   "missionStorage.capacity":
     "History is nearing capacity. Export a backup first. Export does not clear records; new runs cannot be recorded once capacity is reached.",

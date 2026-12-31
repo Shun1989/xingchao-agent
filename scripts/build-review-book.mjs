@@ -32,8 +32,9 @@ const checks = (await read("docs/software-review/checks.tsv"))
   .split(/\r?\n/)
   .slice(1)
   .map((row) => row.split("\t"))
-assert.equal(checks.length, 600)
+assert.ok(checks.length >= 600)
 const passed = new Set([...report.matchAll(/\*\*(XC\d{3}) · 通过\*\*/g)].map((m) => m[1]))
+assert.equal(passed.size, checks.length)
 assert.ok(checks.every((row) => passed.has(row[0])))
 const escape = (x) =>
   x.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
@@ -68,7 +69,7 @@ small,code{font:14px/1.6 Consolas,monospace}strong{font-weight:550}output{displa
 </style><main><header><small>星潮航局　/　${version}</small><h1>设计与验收手册</h1>
 <p>入选方案 001「静水航台」　98 分。以任务连续性、证据追溯、可读性、舰队识别和工程兼容性评选，权重依次为 35%、25%、15%、10%、15%。分数来自设计评估。</p>
 <p>软件审查按独立行为问题计数。展开条目可查验收依据与测试文件。覆盖范围限于记录的测试，不含实物验证或安装器验收。</p></header>
-<nav><button aria-pressed="true">100 套设计</button><button aria-pressed="false">600 项审查</button>
+<nav><button aria-pressed="true">100 套设计</button><button aria-pressed="false">${checks.length} 项审查</button>
 <input type="search" placeholder="搜索编号、任务或风险" aria-label="搜索条目">
 <select aria-label="审查领域" hidden><option value="">全部领域</option>${[...new Set(checks.map((r) => r[1]))].map((g) => "<option>" + escape(g) + "</option>").join("")}</select></nav>
 <output aria-live="polite"></output><div id="choices">${entries}</div><div id="checks" hidden>${tests}</div></main>

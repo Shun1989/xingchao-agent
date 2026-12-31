@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "planId": "DEMO/SEAT-97@B/DV-01/P1",
+  "planRunId": "DEMO-PLAN-B-1",
+  "demo": true,
+  "date": "2026-12-25",
+  "kind": "review",
+  "id": "DEMO-RV-01",
+  "author": "示例系统工程师",
+  "reference": "演练独立复核记录 RV-01 第 1 项",
+  "retestId": "DEMO-RT-02",
+  "sampleId": "S2-003",
+  "decision": "accept",
+  "comment": "已核对同一编号的初测、两轮整改与复验。末次行程在计划范围内，同意关闭本次演练异常。"
+}

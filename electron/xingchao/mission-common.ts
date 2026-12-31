@@ -1,4 +1,5 @@
 import type { DvpReceipt } from "../../src/domain/xingchao/seat-dvp.ts"
+import type { EvidenceFileResult, TestEvidenceSummary } from "../../src/domain/xingchao/seat-evidence.ts"
 import type { SeatHandoff } from "../../src/domain/xingchao/seat-handoff.ts"
 import type { Mission } from "../../src/domain/xingchao/types.ts"
 
@@ -39,6 +40,7 @@ export interface MissionRunEvent {
 }
 
 export interface MissionRunSummary {
+  evidence?: TestEvidenceSummary
   dvp?: DvpReceipt
   dvpStale?: string
   handoff?: SeatHandoff
@@ -96,6 +98,9 @@ export const MissionRunService = defineService<{
     storageStatus(): Promise<MissionStorageStatus>
     exportHistory(): Promise<MissionFileResult>
     restoreHistory(): Promise<MissionFileResult>
+    importTestEvidence(runId: string): Promise<EvidenceFileResult>
+    exportTestEvidence(runId: string): Promise<EvidenceFileResult>
+    exportTestTemplate(runId: string, sampleId?: string): Promise<EvidenceFileResult>
   }
 }>(serviceName("mission-run-service"), {
   list: true,
@@ -103,4 +108,7 @@ export const MissionRunService = defineService<{
   storageStatus: true,
   exportHistory: true,
   restoreHistory: true,
+  importTestEvidence: true,
+  exportTestEvidence: true,
+  exportTestTemplate: true,
 })

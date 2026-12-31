@@ -1,13 +1,16 @@
 // @vitest-environment happy-dom
 import type { MissionRunSummary } from "../../../electron/xingchao/mission-common.ts"
+import type { DvpPlan } from "@/domain/xingchao/seat-dvp.ts"
+import type { EvidenceFileResult, TestEvidenceDocument, TestEvidenceSummary } from "@/domain/xingchao/seat-evidence.ts"
 import type { MissionHistoryState } from "@/hooks/useMissionRuns.ts"
 
 import * as React from "react"
 import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { afterEach, expect, it, vi } from "vitest"
-import { seatGoal, changedSeatGoal } from "../../../scripts/seat-handoff-fixture.ts"
+import { seatGoal, changedSeatGoal, dvpGoal } from "../../../scripts/seat-handoff-fixture.ts"
 import { MissionHistoryView } from "./MissionHistory.tsx"
+import { readDvpInput } from "@/domain/xingchao/seat-dvp.ts"
 import { readSeatInput } from "@/domain/xingchao/seat-handoff.ts"
 import { I18nContext, translate } from "@/i18n/i18n"
 
@@ -31,17 +34,25 @@ async function mount(
     activeSessionId?: string
     fleetRevision?: string
     onRetry?: (run: MissionRunSummary) => Promise<void>
+    error?: MissionHistoryState["error"]
+    busy?: string
   } = {},
 ) {
   const onRetry = options.onRetry ?? vi.fn(async () => undefined)
   const repair = vi.fn(async () => undefined)
+  const refresh = vi.fn(async () => undefined)
+  const actions = {
+    importReport: vi.fn(async (_runId: string): Promise<EvidenceFileResult> => "done"),
+    exportTrace: vi.fn(async (_runId: string): Promise<EvidenceFileResult> => "done"),
+    exportTemplate: vi.fn(async (_runId: string, _sampleId?: string): Promise<EvidenceFileResult> => "done"),
+  }
   const open = vi.fn()
   const history: MissionHistoryState = {
     items,
     loading: false,
-    error: null,
-    busy: null,
-    refresh: async () => undefined,
+    error: options.error ?? null,
+    busy: options.busy ?? null,
+    refresh,
     repair,
   }
   const host = document.createElement("div")
@@ -58,6 +69,7 @@ async function mount(
           activeSessionId={options.activeSessionId ?? "s1"}
           onRetry={onRetry}
           onOpenSession={open}
+          evidenceActions={actions}
         />
       </I18nContext.Provider>,
     ),
@@ -67,7 +79,7 @@ async function mount(
     if (!button) throw new Error(`Missing button ${label}`)
     await act(async () => button.click())
   }
-  return { host, click, onRetry, repair, open }
+  return { host, click, onRetry, repair, open, actions, refresh }
 }
 afterEach(() => {
   act(() => root?.unmount())
@@ -199,3 +211,248 @@ it("retains history and a generic error when execution is rejected", async () =>
   expect(host.textContent).toContain("测试任务")
   expect(host.textContent).not.toContain("secret-local-path")
 })
+
+const plan: DvpPlan = {
+  id: "DEMO/SEAT-97@A/DV-01/P1",
+  identity: "DEMO/SEAT-97",
+  sourceRunId: "source",
+  sourceMissionId: "source-mission",
+  knowledgeBinding: "demo",
+  requirement: readSeatInput(seatGoal).input,
+  review: null,
+  designInputId: "DI-01",
+  riskId: "R-01",
+  risk: "间隙",
+  criterion: "20 ± 1 mm",
+  limits: { minimumMm: "19", maximumMm: "21" },
+  input: readDvpInput(dvpGoal).input,
+  from: "design",
+  to: "validation",
+  method: "测量行程",
+  preconditions: ["确认工况"],
+  report: { status: "not-run", actualDate: null, measured: null, reportReference: null, verdict: null, approval: null },
+}
+const planned: MissionRunSummary = {
+  ...run,
+  runId: "plan-run",
+  status: "completed",
+  goal: dvpGoal,
+  dvp: { schema: 1, decision: "planned", issues: [], plan },
+}
+
+function report(decision?: "return" | "accept"): TestEvidenceSummary {
+  const demo = decision !== "accept"
+  const base = {
+    schema: 1 as const,
+    demo,
+    planId: plan.id,
+    planRunId: planned.runId,
+    date: "2026-12-01",
+    author: "试验员",
+    reference: "DOC-20",
+  }
+  const setup = {
+    configuration: plan.input.样件配置,
+    method: plan.input.方法依据,
+    equipment: plan.input.测量设备,
+    unit: "mm" as const,
+  }
+  const sampleId = "SL-02"
+  const first = [
+    { sampleId: "SL-01", measuredMm: "19.0" },
+    { sampleId, measuredMm: "21.000000001" },
+    { sampleId: "SL-03", measuredMm: "20.5" },
+  ]
+  const latest = { sampleId, measuredMm: "20.120" }
+  const docs: TestEvidenceDocument[] = [
+    { ...base, ...setup, id: "INIT", kind: "initial", samples: first, pdfSha256: "a".repeat(64) },
+    { ...base, id: "C1", kind: "correction", sampleId, failureId: "INIT", cause: "夹具偏移", action: "重新定位" },
+    { ...base, ...setup, id: "R1", kind: "retest", correctionId: "C1", samples: [{ sampleId, measuredMm: "21.7" }] },
+    { ...base, id: "C2", kind: "correction", sampleId, failureId: "R1", cause: "定位销间隙", action: "更换定位销" },
+    { ...base, ...setup, id: "R2", kind: "retest", correctionId: "C2", samples: [latest] },
+  ]
+  if (decision)
+    docs.push({
+      ...base,
+      id: "V1",
+      author: "独立复核员",
+      kind: "review",
+      sampleId,
+      retestId: "R2",
+      decision,
+      comment: decision === "return" ? "复验方法待澄清" : "核对原件",
+    })
+  return {
+    demo,
+    status: decision === "accept" ? "closed" : "open",
+    records: docs.map((document, i) => ({
+      document,
+      importedAt: Date.parse(base.date),
+      sequence: i + 1,
+      sha256: String(i).repeat(64),
+    })),
+    samples: [
+      { ...first[0], status: "within-limits", lastId: "INIT" },
+      {
+        ...latest,
+        status: decision === "accept" ? "closed" : decision === "return" ? "needs-correction" : "needs-review",
+        lastId: decision === "accept" ? "V1" : "R2",
+      },
+      { ...first[2], status: "within-limits", lastId: "INIT" },
+    ],
+  }
+}
+
+it("binds the initial template and import to the plan run, serializes clicks and refreshes only after a write", async () => {
+  const { host, actions, refresh, click } = await mount([planned])
+  expect(host.textContent).toContain("计划任务编号　plan-run")
+  expect(host.textContent).toContain("demo 设为 false")
+  await click("导出初测模板")
+  expect(actions.exportTemplate).toHaveBeenCalledExactlyOnceWith("plan-run")
+  let finish!: (result: EvidenceFileResult) => void
+  actions.importReport.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+  )
+  const button = [...host.querySelectorAll("button")].find((b) => b.textContent === "导入试验记录")!
+  act(() => {
+    button.click()
+    button.click()
+  })
+  expect(actions.importReport).toHaveBeenCalledExactlyOnceWith("plan-run")
+  expect(button.disabled).toBe(true)
+  await act(async () => finish("cancelled"))
+  expect(host.textContent).toContain("已取消")
+  actions.importReport
+    .mockResolvedValueOnce("duplicate")
+    .mockResolvedValueOnce("attachment")
+    .mockRejectedValueOnce(new Error("secret-local-path"))
+  await click("导入试验记录")
+  expect(host.textContent).toContain("未重复写入")
+  await click("导入试验记录")
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain("PDF")
+  await click("导入试验记录")
+  expect(host.textContent).not.toContain("secret-local-path")
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain("文件操作未完成")
+  expect(refresh).not.toHaveBeenCalled()
+  await click("导入试验记录")
+  expect(refresh).toHaveBeenCalledOnce()
+  expect(host.textContent).toContain("试验记录已导入")
+})
+
+it("keeps a superseded plan exportable, shows the failed retest and preserves review history and raw precision", async () => {
+  const { host, actions, click } = await mount([{ ...planned, dvpStale: "已有新版计划", evidence: report("return") }])
+  expect(host.textContent).not.toMatch(/导入试验记录|导出整改模板|均未取得|试验待验证/)
+  for (const label of [
+    "演练数据",
+    "未取得制造批准",
+    "计划已过期",
+    "21.000000001",
+    "20.120",
+    "复验超差",
+    "21.7",
+    "更换定位销",
+    "复验在判据内",
+    "复核退回，待整改",
+    "复验方法待澄清",
+    "独立复核员",
+    "a".repeat(64),
+    "0".repeat(64),
+  ])
+    expect(host.textContent).toContain(label)
+  await click("导出追溯记录")
+  expect(actions.exportTrace).toHaveBeenCalledExactlyOnceWith("plan-run")
+})
+
+it("shows a closed formal record without offering a new template or implying manufacturing approval", async () => {
+  const { host } = await mount([
+    { ...planned, evidence: report("accept") },
+    { ...planned, runId: "another", missionId: "m2" },
+  ])
+  expect(host.textContent).not.toMatch(/演练数据|导入试验记录|导出初测模板|试验待验证|均未取得/)
+  expect(host.textContent).toContain("正式报告 · 异常已闭环")
+  expect(host.textContent).toContain("未取得制造批准")
+  expect(host.textContent).toContain("同版计划的试验记录见任务　plan-run")
+})
+
+it("offers only the appropriate per-sample next step and filters the record log with the sample table", async () => {
+  const evidence = report()
+  const initial = evidence.records[0].document
+  if (initial.kind !== "initial") throw new Error("Expected initial record")
+  initial.samples[0].measuredMm = "17"
+  evidence.samples[0] = { ...initial.samples[0], status: "needs-correction", lastId: "INIT" }
+  const { host, click, actions } = await mount([{ ...planned, evidence }])
+  expect(host.textContent).toContain("演练记录 · 异常未闭环")
+  await click("导出整改模板")
+  await click("导出复核模板")
+  expect(actions.exportTemplate.mock.calls).toEqual([
+    ["plan-run", "SL-01"],
+    ["plan-run", "SL-02"],
+  ])
+  act(() => host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click())
+  expect(host.querySelectorAll("tbody tr")).toHaveLength(2)
+  const input = host.querySelector<HTMLInputElement>('input[type="search"]')!
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "sl-01")
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  expect(host.querySelectorAll("tbody tr")).toHaveLength(1)
+  expect(host.textContent).not.toContain("夹具偏移")
+  expect(host.textContent).not.toContain("导出复核模板")
+})
+
+it("keeps the sample table bounded, including unresolved samples beyond page one", async () => {
+  const evidence = report()
+  const initial = evidence.records[0].document
+  if (initial.kind !== "initial") throw new Error("Expected initial record")
+  for (let index = 4; index <= 1000; index++) {
+    const reading = { sampleId: "SL-" + index, measuredMm: index === 21 ? "25" : "20" }
+    initial.samples.push(reading)
+    evidence.samples.push({ ...reading, lastId: "INIT", status: index === 21 ? "needs-correction" : "within-limits" })
+  }
+  const { host, click, actions } = await mount([
+    {
+      ...planned,
+      evidence,
+      dvp: {
+        schema: 1,
+        decision: "planned",
+        issues: [],
+        plan: { ...plan, input: { ...plan.input, 样件数量: "1000" } },
+      },
+    },
+  ])
+  expect(host.querySelectorAll("tbody tr")).toHaveLength(20)
+  expect(host.textContent).not.toContain("SL-21")
+  await click("下一页")
+  expect(host.querySelectorAll("tbody tr")).toHaveLength(20)
+  expect(host.textContent).toContain("SL-21")
+  await click("导出整改模板")
+  expect(actions.exportTemplate).toHaveBeenCalledExactlyOnceWith("plan-run", "SL-21")
+  act(() => host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click())
+  expect(host.querySelectorAll("tbody tr")).toHaveLength(2)
+  expect(host.textContent).toContain("SL-02")
+})
+
+it.each([
+  [[run], {}],
+  [[{ ...planned, status: "running" as const }], {}],
+  [[{ ...planned, dvp: { schema: 1 as const, decision: "returned" as const, issues: ["缺项"], plan: null } }], {}],
+  [[{ ...planned, persistencePending: true }], {}],
+  [[planned], { fleetRevision: "other" }],
+  [[planned], { error: "read" as const }],
+  [[planned], { busy: run.runId }],
+  [[planned, { ...planned, runId: "new", attempt: 2, status: "running" as const }], {}],
+])(
+  "does not allow imports on ordinary, incomplete, returned, unsaved, stale or busy history",
+  async (items, options) => {
+    const { host } = await mount(items, options)
+    expect(
+      [...host.querySelectorAll("button")].some(
+        (button) => !button.disabled && /导入试验记录|导出初测模板/.test(button.textContent ?? ""),
+      ),
+    ).toBe(false)
+  },
+)

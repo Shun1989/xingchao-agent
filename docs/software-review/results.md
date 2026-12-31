@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.7 · 软件行为审查
+# 星潮航局 0.1.0-beta.8 · 软件行为审查
 
-测试开始时间为 2026-12-31T12:36:05.717Z。应有 388 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2026-12-31T13:33:10.457Z。应有 391 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 600 个问题，覆盖 21 个领域、208 个测试文件。通过 600 项，失败 0 项，未执行或未匹配 0 项。共匹配 606 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 626 个问题，覆盖 22 个领域、211 个测试文件。通过 626 项，失败 0 项，未执行或未匹配 0 项。共匹配 632 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3176 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3210 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `b5e2806db8dcc3d764ea5172eda6de857bab45924cf4af5f54bb5a5d08a51c61`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `3658fcb182c4f0191a2902426ac1ba714efab4a7442132330053c55c00bab188`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -31,6 +31,7 @@
 - 模型凭据、团队与外部连接　18 / 18
 - 技能安装、读取与发布　16 / 16
 - 桌面运行与发行准备　18 / 18
+- 试验报告与样件闭环　26 / 26
 
 ## 座椅需求、设计与验证
 
@@ -43,7 +44,7 @@
 - **XC007 · 通过**　否决或残缺的复核是否保留原差异并继续待评？ [测试 L328](../../electron/xingchao/seat-handoff.test.ts#L328)　keeps a negative or incomplete review pending, preserves the original differences and isolates evidence text
 - **XC008 · 通过**　验证计划缺项时航海图是否展示三方职责并保留原文？ [测试 L224](../../src/routes/Voyage/index.test.tsx#L224)　routes DVP&R through the installed Legion, test engineer and requirements reviewer and preserves missing inputs
 - **XC009 · 通过**　补齐退回字段后是否必须重新生成航海图？ [测试 L250](../../src/routes/Voyage/index.test.tsx#L250)　routes an explicit requirement, keeps returned inputs editable and requires a fresh chart after correction
-- **XC010 · 通过**　过期交接能否追溯影响项而不再提供重试？ [测试 L113](../../src/routes/Voyage/MissionHistory.test.tsx#L113)　keeps a superseded receipt visible as evidence but disables retries and shows affected entries
+- **XC010 · 通过**　过期交接能否追溯影响项而不再提供重试？ [测试 L125](../../src/routes/Voyage/MissionHistory.test.tsx#L125)　keeps a superseded receipt visible as evidence but disables retries and shows affected entries
 - **XC011 · 通过**　真实知识目录是否提供正文和可引用的来源编号？ [测试 L58](../../electron/xingchao/actuator-knowledge.test.ts#L58)　returns the verified public document bodies and source IDs from the real directory
 - **XC012 · 通过**　换到应用副本后知识校验能否脱离仓库路径？ [测试 L69](../../electron/xingchao/actuator-knowledge.test.ts#L69)　loads an identical app-owned copy without relying on the repository path or public index
 - **XC013 · 通过**　目录中的额外文件会不会混入固定知识集？ [测试 L131](../../electron/xingchao/actuator-knowledge.test.ts#L131)　does not read or reject files outside the fixed document allowlist
@@ -77,11 +78,11 @@
 - **XC038 · 通过**　多个并发登记是否保全每个事件序号？ [测试 L456](../../electron/xingchao/mission-service.test.ts#L456)　serializes concurrent admissions without losing runs or event sequences
 - **XC039 · 通过**　落盘失败是否阻止内存状态超前？ [测试 L473](../../electron/xingchao/mission-service.test.ts#L473)　does not advance in-memory state when a durable write fails
 - **XC040 · 通过**　全局序号重复或逆序时能否识别损坏？ [测试 L129](../../electron/xingchao/mission-store.test.ts#L129)　rejects duplicate or non-monotonic global event sequences
-- **XC041 · 通过**　再次执行是否需要确认且连点不会重复发送？ [测试 L77](../../src/routes/Voyage/MissionHistory.test.tsx#L77)　requires confirmation, cancels without sending, and guards repeated confirmation clicks
-- **XC042 · 通过**　历史事件是否按持久序号呈现？ [测试 L162](../../src/routes/Voyage/MissionHistory.test.tsx#L162)　orders event history by durable sequence
-- **XC043 · 通过**　历史找不到原对话时是否指向重新规划？ [测试 L177](../../src/routes/Voyage/MissionHistory.test.tsx#L177)　directs a record without an original chat to replanning
-- **XC044 · 通过**　失败记录能否补写并打开原会话？ [测试 L182](../../src/routes/Voyage/MissionHistory.test.tsx#L182)　repairs a failed write without offering another execution and opens the original chat
-- **XC045 · 通过**　执行遭拒后历史是否保留且隐藏内部异常？ [测试 L190](../../src/routes/Voyage/MissionHistory.test.tsx#L190)　retains history and a generic error when execution is rejected
+- **XC041 · 通过**　再次执行是否需要确认且连点不会重复发送？ [测试 L89](../../src/routes/Voyage/MissionHistory.test.tsx#L89)　requires confirmation, cancels without sending, and guards repeated confirmation clicks
+- **XC042 · 通过**　历史事件是否按持久序号呈现？ [测试 L174](../../src/routes/Voyage/MissionHistory.test.tsx#L174)　orders event history by durable sequence
+- **XC043 · 通过**　历史找不到原对话时是否指向重新规划？ [测试 L189](../../src/routes/Voyage/MissionHistory.test.tsx#L189)　directs a record without an original chat to replanning
+- **XC044 · 通过**　失败记录能否补写并打开原会话？ [测试 L194](../../src/routes/Voyage/MissionHistory.test.tsx#L194)　repairs a failed write without offering another execution and opens the original chat
+- **XC045 · 通过**　执行遭拒后历史是否保留且隐藏内部异常？ [测试 L202](../../src/routes/Voyage/MissionHistory.test.tsx#L202)　retains history and a generic error when execution is rejected
 
 ## 历史导出与恢复
 
@@ -564,8 +565,8 @@
 - **XC483 · 通过**　固定知识库是否避免在上下文中暴露路径？ [测试 L5](../../electron/chat/context-system.test.ts#L5)　buildContextMentionsSystem describes a pinned knowledge base without exposing a path
 - **XC484 · 通过**　浏览器不可用时会否移除相关工具指引？ [测试 L80](../../electron/chat/context-system.test.ts#L80)　buildPermissionModeSystem omits integrated browser guidance when unavailable
 - **XC485 · 通过**　含空格的图片路径能否正确显示？ [测试 L4](../../electron/chat/markdown-images.test.ts#L4)　normalizeLocalImageMarkdown wraps local image paths containing spaces
-- **XC486 · 通过**　助手文件附件能否在结束后进入托管产物区？ [测试 L2057](../../electron/chat/node.test.ts#L2057)　message completion materializes assistant file attachments into managed artifact storage
-- **XC487 · 通过**　未受信任的文件是否无法直接预览？ [测试 L4742](../../electron/chat/node.test.ts#L4742)　getAttachmentPreview rejects untrusted files
+- **XC486 · 通过**　助手文件附件能否在结束后进入托管产物区？ [测试 L2072](../../electron/chat/node.test.ts#L2072)　message completion materializes assistant file attachments into managed artifact storage
+- **XC487 · 通过**　未受信任的文件是否无法直接预览？ [测试 L4757](../../electron/chat/node.test.ts#L4757)　getAttachmentPreview rejects untrusted files
 - **XC488 · 通过**　预览租约是否仅用于底层资源支持的类型？ [测试 L8](../../electron/chat/previews.test.ts#L8)　localArtifactPreview only grants leases for resource-backed previews
 - **XC489 · 通过**　独立交付文件能否在可见项目目录找到？ [测试 L34](../../electron/chat/project-output-publisher.test.ts#L34)　publishes a single deliverable directly into the visible project folder
 - **XC490 · 通过**　多层目录产物能否完整保留子目录结构？ [测试 L72](../../electron/chat/project-output-publisher.test.ts#L72)　preserves a generated directory tree and allocates the collection as one unit
@@ -594,15 +595,15 @@
 - **XC510 · 通过**　外接会话在临时目录内写文件是否仍需批准？ [测试 L840](../../electron/chat/local-access-policy.test.ts#L840)　external sessions prompt for file writes even inside the scratch cwd
 - **XC511 · 通过**　外接Agent的已有授权能否阻止敏感越界？ [测试 L900](../../electron/chat/local-access-policy.test.ts#L900)　external session grants cannot cross sensitive or high-risk boundaries
 - **XC512 · 通过**　重试军团任务是否保留原先确认的公开知识？ [测试 L41](../../electron/chat/node.test.ts#L41)　Actuator Mission delivers verified public knowledge to the real chat pipeline and preserves it on retry
-- **XC513 · 通过**　任务重试是否复用蓝图、会话且仅增加一次尝试？ [测试 L411](../../electron/chat/node.test.ts#L411)　Mission retry uses the stored blueprint, original session and only one new attempt
-- **XC514 · 通过**　切换团队时能否等待宿主范围同步？ [测试 L845](../../electron/chat/node.test.ts#L845)　setAgentTeam waits for the scope synchronization callback
-- **XC515 · 通过**　同一团队不同会话能否并行生成？ [测试 L1189](../../electron/chat/node.test.ts#L1189)　sendMessage allows concurrent generations in the same team scope
-- **XC516 · 通过**　已停止代次的迟到空闲事件会否被忽略？ [测试 L1495](../../electron/chat/node.test.ts#L1495)　a late idle from a stopped generation does not complete the retried generation
-- **XC517 · 通过**　重复消息开始和累计文本是否经事件桥合并？ [测试 L1595](../../electron/chat/node.test.ts#L1595)　event bridge deduplicates message starts and coalesces text updates
-- **XC518 · 通过**　内核拒绝取消提问时是否保留正在运行的任务？ [测试 L2770](../../electron/chat/node.test.ts#L2770)　rejectQuestion does not stop the generation when OpenCode rejects the cancellation
-- **XC519 · 通过**　子任务缺少信任范围时是否仍将授权请求带到父任务？ [测试 L3424](../../electron/chat/node.test.ts#L3424)　task subagent permission prompts are displayed on the parent run without trusted project context
-- **XC520 · 通过**　权限自动回复暂时失败后是否先重试？ [测试 L3827](../../electron/chat/node.test.ts#L3827)　automatic permission replies retry a transient sidecar failure before prompting
-- **XC521 · 通过**　有风险的安装命令是否仍需用户确认？ [测试 L4317](../../electron/chat/node.test.ts#L4317)　default command approvals still prompt unsafe package mutations
+- **XC513 · 通过**　任务重试是否复用蓝图、会话且仅增加一次尝试？ [测试 L426](../../electron/chat/node.test.ts#L426)　Mission retry uses the stored blueprint, original session and only one new attempt
+- **XC514 · 通过**　切换团队时能否等待宿主范围同步？ [测试 L860](../../electron/chat/node.test.ts#L860)　setAgentTeam waits for the scope synchronization callback
+- **XC515 · 通过**　同一团队不同会话能否并行生成？ [测试 L1204](../../electron/chat/node.test.ts#L1204)　sendMessage allows concurrent generations in the same team scope
+- **XC516 · 通过**　已停止代次的迟到空闲事件会否被忽略？ [测试 L1510](../../electron/chat/node.test.ts#L1510)　a late idle from a stopped generation does not complete the retried generation
+- **XC517 · 通过**　重复消息开始和累计文本是否经事件桥合并？ [测试 L1610](../../electron/chat/node.test.ts#L1610)　event bridge deduplicates message starts and coalesces text updates
+- **XC518 · 通过**　内核拒绝取消提问时是否保留正在运行的任务？ [测试 L2785](../../electron/chat/node.test.ts#L2785)　rejectQuestion does not stop the generation when OpenCode rejects the cancellation
+- **XC519 · 通过**　子任务缺少信任范围时是否仍将授权请求带到父任务？ [测试 L3439](../../electron/chat/node.test.ts#L3439)　task subagent permission prompts are displayed on the parent run without trusted project context
+- **XC520 · 通过**　权限自动回复暂时失败后是否先重试？ [测试 L3842](../../electron/chat/node.test.ts#L3842)　automatic permission replies retry a transient sidecar failure before prompting
+- **XC521 · 通过**　有风险的安装命令是否仍需用户确认？ [测试 L4332](../../electron/chat/node.test.ts#L4332)　default command approvals still prompt unsafe package mutations
 - **XC522 · 通过**　并发保存停止记录是否避免会话丢失？ [测试 L30](../../electron/chat/output-persistence.test.ts#L30)　concurrent stopped-generation records are serialized without losing a session
 - **XC523 · 通过**　移除停止状态失败时能否恢复原授权记录？ [测试 L110](../../electron/chat/output-persistence.test.ts#L110)　restores authorization records when stopped-state removal fails
 - **XC524 · 通过**　规划技能登记能否避免信任渲染层声称的权限？ [测试 L26](../../electron/chat/planning-skill-context.test.ts#L26)　uses the actual registered document and provenance, never renderer labels or new permissions
@@ -694,3 +695,32 @@
 - **XC598 · 通过**　测试版暂存区是否包含校验清单和准确的签名说明？ [测试 L71](../../scripts/windows-beta-stage.test.ts#L71)　stages exactly the beta update assets, unsigned status, notices, release notes, and checksums
 - **XC599 · 通过**　未知签名状态能否避免误标为未签名？ [测试 L133](../../scripts/windows-beta-stage.test.ts#L133)　rejects an unknown application signature status instead of mislabeling it unsigned
 - **XC600 · 通过**　候选包含稳定更新元数据时是否拒绝进入测试版发布？ [测试 L147](../../scripts/windows-beta-stage.test.ts#L147)　rejects a build that contains stable update metadata
+
+## 试验报告与样件闭环
+
+- **XC601 · 通过**　四类记录的可选 PDF 摘要和转义字符能否准确读取？ [测试 L78](../../electron/xingchao/seat-evidence.test.ts#L78)　parses each strict document type, including an optional PDF reference and escaped punctuation
+- **XC602 · 通过**　嵌套或转义写法的同名 JSON 键能否被识别且不泄露原文？ [测试 L85](../../electron/xingchao/seat-evidence.test.ts#L85)　rejects duplicate keys at both levels, even when escaped, without exposing the submitted data
+- **XC603 · 通过**　能否拒绝外填结论、缺项、无效日历日期和不规范摘要？ [测试 L96](../../electron/xingchao/seat-evidence.test.ts#L96)　does not accept a verdict, partial schema, invalid calendar dates, empty explanations or malformed digests
+- **XC604 · 通过**　能否拒绝会被隐式转换或静默舍入的行程值？ [测试 L121](../../electron/xingchao/seat-evidence.test.ts#L121)　admits nonnegative decimal strings only, without coercion or silent rounding
+- **XC605 · 通过**　行程精度超出浮点表示能力时能否仍准确处理含端点判据？ [测试 L145](../../electron/xingchao/seat-evidence.test.ts#L145)　applies inclusive per-piece bounds even where conversion to Number would erase a deviation
+- **XC606 · 通过**　整批初测是否同时绑定任务、版本、配置、设备、数量和演练模式？ [测试 L157](../../electron/xingchao/seat-evidence.test.ts#L157)　binds the entire history to one plan version, run, mode, test setup and a complete set of unique pieces
+- **XC607 · 通过**　重放备份时能否识别重复编号、重复内容和断号？ [测试 L174](../../electron/xingchao/seat-evidence.test.ts#L174)　rejects duplicate identities, repeated bytes, broken sequence and malformed historical records
+- **XC608 · 通过**　能否拦截跳步关闭或重复使用同一张整改单？ [测试 L188](../../electron/xingchao/seat-evidence.test.ts#L188)　never moves an exception past its next gate or consumes an action twice
+- **XC609 · 通过**　多件同时超差时能否各自推进且保留最初的读数？ [测试 L210](../../electron/xingchao/seat-evidence.test.ts#L210)　keeps multiple failures separate and preserves the original readings when all exceptions close
+- **XC610 · 通过**　复验超差或复核退回后是否必须针对最近复验重新整改？ [测试 L228](../../electron/xingchao/seat-evidence.test.ts#L228)　requires a fresh action against the latest retest after either a failure or a review return
+- **XC611 · 通过**　模板能否随样件状态推进且保留空白判定和原计划？ [测试 L92](../../electron/xingchao/mission-evidence.test.ts#L92)　derives blank templates from current sample state, never rewrites a plan, and replays the closure
+- **XC612 · 通过**　错版、未来记录和未校验的附件能否在写盘前被拒绝？ [测试 L135](../../electron/xingchao/mission-evidence.test.ts#L135)　rejects mismatched provenance, duplicate IDs, future records and unauthenticated attachments without writing
+- **XC613 · 通过**　并发和落盘失败时能否防止重复写入与错误通知？ [测试 L153](../../electron/xingchao/mission-evidence.test.ts#L153)　serializes concurrent admission and rolls back failed persistence before broadcasting
+- **XC614 · 通过**　选择文件期间发生升版时能否阻止追加并继续导出旧记录？ [测试 L166](../../electron/xingchao/mission-evidence.test.ts#L166)　rechecks revisions after a file dialog, preserves historical export and blocks a parallel run of P1
+- **XC615 · 通过**　恢复备份是否重查原文字节、顺序和计划资格？ [测试 L184](../../electron/xingchao/mission-evidence.test.ts#L184)　checks original bytes, import order and plan eligibility when restoring a backup
+- **XC616 · 通过**　含字节顺序标记的文件能否保留原摘要并排除 PDF 路径和内容？ [测试 L205](../../electron/xingchao/mission-evidence.test.ts#L205)　checks PDF bytes and preserves UTF-8 BOM, admitting only JSON and digests into history
+- **XC617 · 通过**　追溯文件在关闭异常后能否仍查到两次超差和每轮措施？ [测试 L49](../../electron/xingchao/seat-evidence-export.test.ts#L49)　keeps both out-of-range readings and their individual corrections after the exercise closes
+- **XC618 · 通过**　历史快照能否区分待复核、退回与已关闭？ [测试 L93](../../electron/xingchao/seat-evidence-export.test.ts#L93)　distinguishes a pending recheck and a returned review from closure on an obsolete plan
+- **XC619 · 通过**　外部报告引用能否按纯文本导出且保留 PDF 摘要？ [测试 L111](../../electron/xingchao/seat-evidence-export.test.ts#L111)　keeps original references inert and the PDF digest visible for declared non-demo records
+- **XC620 · 通过**　文件确认框能否列出演练标记、读数并默认取消？ [测试 L53](../../electron/xingchao/mission-file-dialogs.test.ts#L53)　previews the test mode and readings and requires confirmation before returning report bytes
+- **XC621 · 通过**　另存时能否保护原始报告、应用目录和文件格式？ [测试 L68](../../electron/xingchao/mission-file-dialogs.test.ts#L68)　never overwrites a test report, writes into the application profile or substitutes an export extension
+- **XC622 · 通过**　界面是否绑定正确计划并防止重复点击触发多次导入？ [测试 L306](../../src/routes/Voyage/MissionHistory.test.tsx#L306)　binds the initial template and import to the plan run, serializes clicks and refreshes only after a write
+- **XC623 · 通过**　旧计划能否查看精确读数、复验失败和复核历史并导出？ [测试 L345](../../src/routes/Voyage/MissionHistory.test.tsx#L345)　keeps a superseded plan exportable, shows the failed retest and preserves review history and raw precision
+- **XC624 · 通过**　正式记录闭环后是否停止提供模板并保留制造批准边界？ [测试 L369](../../src/routes/Voyage/MissionHistory.test.tsx#L369)　shows a closed formal record without offering a new template or implying manufacturing approval
+- **XC625 · 通过**　样件筛选是否同步收窄记录并只提供下一步所需模板？ [测试 L380](../../src/routes/Voyage/MissionHistory.test.tsx#L380)　offers only the appropriate per-sample next step and filters the record log with the sample table
+- **XC626 · 通过**　翻页时能否找到首屏以外的未闭环样件？ [测试 L406](../../src/routes/Voyage/MissionHistory.test.tsx#L406)　keeps the sample table bounded, including unresolved samples beyond page one

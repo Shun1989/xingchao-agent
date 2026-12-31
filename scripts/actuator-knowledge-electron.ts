@@ -3,7 +3,8 @@ import assert from "node:assert/strict"
 import { readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { loadActuatorLegionKnowledge } from "../electron/xingchao/actuator-knowledge.ts"
-import { MissionRunServiceImpl } from "../electron/xingchao/mission-service.ts"
+import { readEvidenceSelection } from "../electron/xingchao/evidence-files.ts"
+import { MissionRunQueryService, MissionRunServiceImpl } from "../electron/xingchao/mission-service.ts"
 import { MissionRunStore } from "../electron/xingchao/mission-store.ts"
 import { ContentPackRuntimeManager } from "../electron/xingchao/runtime-manager.ts"
 import { draftMission, draftMissionForCrews } from "../src/domain/xingchao/routing.ts"
@@ -13,7 +14,7 @@ import { seatGoal, changedSeatGoal, reviewedSeatGoal, revisedDvpGoal } from "./s
 const root = process.env["XINGCHAO_KNOWLEDGE_SMOKE_ROOT"]!
 const phase = process.env["XINGCHAO_KNOWLEDGE_SMOKE_PHASE"]!
 const appVersion = process.env["XINGCHAO_KNOWLEDGE_SMOKE_VERSION"]!
-if (!root || !["seed", "retry", "verification"].includes(phase) || !appVersion)
+if (!root || !["seed", "retry", "verification", "evidence", "reopen"].includes(phase) || !appVersion)
   throw new Error("Invalid isolated smoke configuration")
 app.setPath("userData", path.join(root, "profile"))
 
@@ -30,9 +31,52 @@ async function run() {
   const knowledgeDirectory = path.join(root, "knowledge/actuator-design-legion/1.0.0")
   const manager = new MissionRunServiceImpl({
     store,
+    now: () => Date.UTC(2026, 11, 31, 4),
     runtimeFleet: async () => fleet,
     actuatorKnowledge: () => loadActuatorLegionKnowledge(knowledgeDirectory),
   })
+  const receive = async (runId: string, files: string[]) => {
+    let selection = ""
+    const query = new MissionRunQueryService(manager, {
+      save: async () => "cancelled",
+      chooseBackup: async () => null,
+      chooseTestEvidence: () => readEvidenceSelection(selection, async () => null),
+      saveTestFile: async (contents, template) => {
+        assert.equal(template, false)
+        await writeFile(path.join(root, "trace.md"), contents, { flag: "wx" })
+        return "done"
+      },
+    })
+    try {
+      for (const filename of files) {
+        const text = await readFile(path.join("docs/examples/seat-evidence", filename), "utf8")
+        selection = path.join(root, filename)
+        await writeFile(selection, text.replace("DEMO-PLAN-B-1", runId), { flag: "wx" })
+        assert.equal(await query.importTestEvidence(runId), "done")
+      }
+      if (!files.length) assert.equal(await query.exportTestEvidence(runId), "done")
+    } finally {
+      query.dispose()
+    }
+  }
+  if (phase === "evidence" || phase === "reopen") {
+    const run = (await manager.list()).find((item) => item.evidence)
+    assert.ok(run?.evidence?.demo)
+    assert.equal(run.dvp?.plan?.report.approval, null)
+    if (phase === "evidence") {
+      assert.equal(run.evidence.records.length, 3)
+      assert.equal(run.evidence.samples[2]!.status, "needs-correction")
+      assert.equal(run.evidence.samples[2]!.measuredMm, "20.90")
+      await receive(run.runId, ["04-correction.json", "05-retest.json", "06-review.json"])
+    } else {
+      assert.equal(run.evidence.records.length, 6)
+      assert.equal(run.evidence.status, "closed")
+      assert.equal(run.evidence.samples[2]!.measuredMm, "22.10")
+      assert.equal(run.dvp?.plan?.report.status, "not-run")
+      await receive(run.runId, [])
+    }
+    return
+  }
   if (phase === "seed") {
     const mission = draftMissionForCrews(
       "准备设计输入清单与检查计划，不执行CAD",
@@ -69,6 +113,14 @@ async function run() {
     const retry = await manager.admitRetry(run.runId, "verification-chat")
     assert.deepEqual(retry.dvp, run.dvp)
     assert.match(await manager.launchPrompt(retry.runId), /DEMO\/SEAT-97@B\/DV-01\/P1/)
+    await manager.start({ runId: retry.runId, sessionId: "verification-chat", generationId: "validation-2" })
+    await manager.settleChatTurn({
+      sessionId: "verification-chat",
+      generationId: "validation-2",
+      outcome: "completed",
+      reason: "message_completed",
+    })
+    await receive(retry.runId, ["01-initial.json", "02-correction.json", "03-retest.json"])
     await writeFile(
       path.join(root, "verification.json"),
       JSON.stringify({

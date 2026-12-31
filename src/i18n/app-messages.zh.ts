@@ -1793,7 +1793,7 @@ export const zhCNMessages = {
   ...skillsMessages["zh-CN"],
   "missionStorage.title": "任务记录备份",
   "missionStorage.retention":
-    "任务记录默认持续保留，不会自动删除。备份包含任务目标、执行蓝图和事件，不包含对话、附件或 API Key；请妥善保存。",
+    "任务记录不会自动删除。备份含任务目标、执行蓝图、事件和已导入的试验 JSON 原文，不含 PDF 原件、对话、其他附件或 API Key。请妥善保存。",
   "missionStorage.usage": "当前保留 {count} 条记录，容量上限 {max} 条。",
   "missionStorage.capacity": "任务记录接近容量限制，请先导出备份。导出不会清空记录；达到容量上限后无法新增任务记录。",
   "missionStorage.pending": "有记录尚未保存，请先在运行历史中重试保存，再导出备份。",

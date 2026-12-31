@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "planId": "DEMO/SEAT-97@B/DV-01/P1",
+  "planRunId": "DEMO-PLAN-B-1",
+  "demo": true,
+  "date": "2026-12-20",
+  "kind": "initial",
+  "id": "DEMO-TR-01",
+  "author": "示例试验工程师",
+  "reference": "演练初测单 TR-01 第 1 页，记录 1–3",
+  "configuration": "示例座椅滑轨总成 S2",
+  "method": "DEMO-TEST-04 rev 1 §3",
+  "equipment": "位移计 L-01",
+  "unit": "mm",
+  "samples": [
+    {
+      "sampleId": "S2-001",
+      "measuredMm": "21.00"
+    },
+    {
+      "sampleId": "S2-002",
+      "measuredMm": "23.00"
+    },
+    {
+      "sampleId": "S2-003",
+      "measuredMm": "20.60"
+    }
+  ]
+}

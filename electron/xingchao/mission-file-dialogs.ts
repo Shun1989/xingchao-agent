@@ -2,10 +2,20 @@ import type { AppLocale } from "../app-locale.ts"
 import type { MissionFileDialogs } from "./mission-service.ts"
 
 import { dialog } from "electron"
-import { readFile, realpath, stat } from "node:fs/promises"
+import { readFile, realpath, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { atomicWriteText } from "../atomic-file.ts"
+import { readEvidenceSelection } from "./evidence-files.ts"
 import { parseMissionBackup } from "./mission-store.ts"
+import { parseEvidenceDocument } from "./seat-evidence.ts"
+
+async function outsideProfile(file: string, userData: string) {
+  const [parent, profile] = await Promise.all([realpath(path.dirname(file)), realpath(userData)])
+  const relative = path.relative(profile, parent)
+  if (!relative || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative)))
+    throw new Error("Export must be outside application storage")
+  return path.join(parent, path.basename(file))
+}
 
 export function createMissionFileDialogs(userData: string, locale: () => AppLocale): MissionFileDialogs {
   return {
@@ -17,12 +27,76 @@ export function createMissionFileDialogs(userData: string, locale: () => AppLoca
         filters: [{ name: "JSON", extensions: ["json"] }],
       })
       if (picked.canceled || !picked.filePath) return "cancelled"
-      const [parent, profile] = await Promise.all([realpath(path.dirname(picked.filePath)), realpath(userData)])
-      const relative = path.relative(profile, parent)
-      if (!relative || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative)))
-        throw new Error("Export must be outside application storage")
-      await atomicWriteText(path.join(parent, path.basename(picked.filePath)), contents, { mode: 0o600 })
+      await atomicWriteText(await outsideProfile(picked.filePath, userData), contents, { mode: 0o600 })
       return "done"
+    },
+    async saveTestFile(contents, template) {
+      const zh = locale() === "zh-CN"
+      const extension = template ? "json" : "md"
+      const result = await dialog.showSaveDialog({
+        title: zh ? "另存试验记录（请使用新文件名）" : "Save evidence to a new file",
+        defaultPath: (template ? "DVP-R-input-" : "DVP-R-trace-") + Date.now() + "." + extension,
+        filters: [{ name: template ? "JSON" : "Markdown", extensions: [extension] }],
+      })
+      if (result.canceled || !result.filePath) return "cancelled"
+      if (path.extname(result.filePath).toLowerCase() !== "." + extension) throw new Error("invalid")
+      await writeFile(await outsideProfile(result.filePath, userData), contents, { flag: "wx", mode: 0o600 })
+      return "done"
+    },
+    async chooseTestEvidence() {
+      const zh = locale() === "zh-CN"
+      const choose = async (pdf: boolean) => {
+        const picked = await dialog.showOpenDialog({
+          title: pdf
+            ? zh
+              ? "选择报告对应的原始 PDF"
+              : "Select the referenced PDF"
+            : zh
+              ? "选择试验、整改或复核记录"
+              : "Select a test, correction or review record",
+          properties: ["openFile"],
+          filters: [{ name: pdf ? "PDF" : "JSON", extensions: [pdf ? "pdf" : "json"] }],
+        })
+        return picked.canceled ? null : (picked.filePaths[0] ?? null)
+      }
+      const file = await choose(false)
+      if (!file) return null
+      const picked = await readEvidenceSelection(file, () => choose(true))
+      if (!picked) return null
+      const doc = parseEvidenceDocument(picked.text)
+      const kind = { initial: "初测", correction: "整改", retest: "复验", review: "复核" }[doc.kind]
+      const subject =
+        "samples" in doc
+          ? doc.samples
+              .slice(0, 5)
+              .map((s) => s.sampleId + " · " + s.measuredMm + " mm")
+              .join(", ") +
+            " (" +
+            doc.samples.length +
+            ")"
+          : doc.sampleId
+      const confirmation = await dialog.showMessageBox({
+        type: "question",
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+        buttons: zh ? ["取消", "确认追加"] : ["Cancel", "Append"],
+        message: zh
+          ? `追加${doc.demo ? "演练" : "正式"}${kind}记录？`
+          : `Append ${doc.demo ? "demo" : "actual"} ${doc.kind} record?`,
+        detail: [
+          doc.planId,
+          doc.planRunId,
+          doc.id + " · " + doc.date + " · " + doc.author,
+          subject,
+          doc.kind === "review" ? doc.decision + " · " + doc.comment : doc.reference,
+          picked.verifiedPdf ? "PDF SHA-256 " + picked.verifiedPdf : zh ? "未附 PDF" : "No PDF attached",
+          zh
+            ? "JSON 原文保存在本机任务台账中，导出历史时会包含这些数据。PDF 只核对摘要，不复制文件。"
+            : "Local history and its backups include the JSON. Only the PDF digest is retained.",
+        ].join("\n"),
+      })
+      return confirmation.response === 1 ? picked : null
     },
     async chooseBackup() {
       const zh = locale() === "zh-CN"
@@ -47,8 +121,8 @@ export function createMissionFileDialogs(userData: string, locale: () => AppLoca
           ? `恢复这份备份中的 ${snapshot.runs.length} 条任务记录？`
           : `Restore ${snapshot.runs.length} mission records from this backup?`,
         detail: zh
-          ? "当前损坏文件会先原样保留在应用数据目录。备份之后的记录不会自动补回；未完成任务会标记为中断，不会自动执行。备份只包含任务记录，不包含对话、附件或 API Key。"
-          : "The damaged file will be preserved in application storage first. Records newer than this backup cannot be recreated. Unfinished runs will be blocked, never executed automatically. Backups contain mission records, not chats, attachments or API keys.",
+          ? "当前损坏文件会先原样保留在应用数据目录。备份之后的记录不会自动补回，未完成任务会标记为中断，不会自动执行。备份含任务记录和已导入的试验 JSON 原文，不含 PDF 原件、对话或 API Key。"
+          : "The damaged file will be preserved in application storage. Later records cannot be recreated. Unfinished runs will be blocked. Backups include mission records and imported test JSON. Original PDFs, chats and API keys are excluded.",
       })
       return confirmation.response === 1 ? text : null
     },

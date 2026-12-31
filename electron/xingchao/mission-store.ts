@@ -8,6 +8,7 @@ import path from "node:path"
 import { z } from "zod"
 import { atomicWriteText } from "../atomic-file.ts"
 import { isMissingFileError, logStoreReadFailure } from "../store-diagnostics.ts"
+import { evidenceSourceSchema, verifyEvidenceHistory } from "./evidence-history.ts"
 import { validateDvpHistory } from "./seat-dvp.ts"
 import { validateHandoffs } from "./seat-handoff.ts"
 
@@ -100,6 +101,7 @@ const missionRunEventSchema = z
 
 const persistedMissionRunSchema = z
   .object({
+    evidenceSources: z.array(evidenceSourceSchema).min(1).optional(),
     // validateHandoffs checks the entire value against an independent replay below.
     handoff: z.custom<SeatHandoff>((value) => typeof value === "object" && !!value).optional(),
     dvp: z.custom<DvpReceipt>((value) => typeof value === "object" && !!value).optional(),
@@ -282,6 +284,7 @@ export function normalizeMissionRunState(value: unknown): PersistedMissionRunSta
   }
   validateHandoffs(state.runs)
   validateDvpHistory(state.runs)
+  verifyEvidenceHistory(state)
   return state
 }
 

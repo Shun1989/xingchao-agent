@@ -1,4 +1,5 @@
 import type { RuntimeFleetSnapshot } from "../../src/domain/xingchao/runtime-fleet.ts"
+import type { EvidenceFileResult } from "../../src/domain/xingchao/seat-evidence.ts"
 import type { IConnectionService } from "../ipc/connection.ts"
 import type { ActuatorKnowledgeBundle } from "./actuator-knowledge.ts"
 import type {
@@ -29,6 +30,7 @@ import { isSeatDvp } from "../../src/domain/xingchao/seat-dvp.ts"
 import { legionCrew } from "../../src/domain/xingchao/seat-handoff.ts"
 import { ConnectionService } from "../ipc/connection.ts"
 import { ServiceEvent } from "../service-events.ts"
+import { evidenceDigest, evidenceRecord, evidenceSummary, evidenceTemplate } from "./evidence-history.ts"
 import { MissionRunService as MissionRunServiceName } from "./mission-common.ts"
 import {
   missionRunBlueprintNodeSchema,
@@ -38,6 +40,7 @@ import {
   parseMissionBackup,
 } from "./mission-store.ts"
 import { dvpPrompt, dvpStaleReason, registerDvp } from "./seat-dvp.ts"
+import { evidenceMarkdown } from "./seat-evidence-export.ts"
 import { assertDispatchable, handoffPrompt, registerHandoff, supersededBy } from "./seat-handoff.ts"
 
 const admissionNodeSchema = missionRunBlueprintNodeSchema
@@ -182,6 +185,7 @@ function publicRun(run: PersistedMissionRun, runs: PersistedMissionRun[] = []): 
   const userMessageId = run.events.find((event) => event.type === "mission-started")?.userMessageId
   const sessionId = originalSession(run, runs)
   return {
+    ...(run.evidenceSources ? { evidence: evidenceSummary(run) } : {}),
     ...(run.handoff ? { handoff: structuredClone(run.handoff), supersededBy: supersededBy(run, runs) } : {}),
     ...(run.dvp
       ? {
@@ -409,6 +413,71 @@ export class MissionRunServiceImpl {
           ...publicRun(run, state.runs),
           ...(this.#pendingSettlements.has(run.runId) ? { persistencePending: true } : {}),
         }))
+    })
+  }
+
+  async #activeEvidencePlan(run: PersistedMissionRun | undefined, state: PersistedMissionRunState) {
+    if (
+      !run?.dvp?.plan ||
+      run.status !== "completed" ||
+      this.#pendingSettlements.has(run.runId) ||
+      dvpStaleReason(run.dvp.plan, state.runs)
+    )
+      throw new Error("stale")
+    const plan = run.dvp.plan
+    if (
+      state.runs.some((other) => other.runId !== run.runId && other.dvp?.plan?.id === plan.id && other.evidenceSources)
+    )
+      throw new Error("conflict")
+    const fleet = await this.#deps.runtimeFleet()
+    if (run.mission.fleetRevision !== fleet.revision) throw new Error("stale")
+    assertMissionAgainstFleet(run.mission, fleet)
+    await this.#checkDvpBinding(run)
+    return plan
+  }
+
+  /** Main-only. The renderer never provides a path, bytes, decision or result. */
+  public async appendTestEvidence(runId: string, picked: PickedEvidence): Promise<"done" | "duplicate"> {
+    let duplicate = false
+    await this.#mutate(async (state) => {
+      const run = state.runs.find((r) => r.runId === runId)
+      if (!run) throw new Error("stale")
+      await this.#activeEvidencePlan(run, state)
+      const sources = run.evidenceSources ?? []
+      const sha256 = evidenceDigest(picked.text)
+      const importedAt = this.#now()
+      const item = {
+        text: picked.text,
+        sha256,
+        importedAt,
+        utcOffsetMinutes: -new Date(importedAt).getTimezoneOffset(),
+        afterEvent: state.nextSequence - 1,
+        sequence: sources.length + 1,
+        ...(picked.verifiedPdf ? { verifiedPdf: picked.verifiedPdf } : {}),
+      }
+      evidenceRecord(item)
+      if (sources.some((source) => source.sha256 === sha256)) {
+        duplicate = true
+        return { changed: false, value: null }
+      }
+      run.evidenceSources = [...sources, item]
+      return { changed: true, value: publicRun(run, state.runs) }
+    })
+    return duplicate ? "duplicate" : "done"
+  }
+
+  public async testEvidenceFile(runId: string, template: boolean, sampleId?: string): Promise<string> {
+    return this.#enqueue(async () => {
+      const state = await this.#initialize()
+      const run = state.runs.find((r) => r.runId === runId)
+      if (!run?.dvp?.plan || run.status !== "completed") throw new Error("stale")
+      const evidence = evidenceSummary(run)
+      if (template) {
+        const plan = await this.#activeEvidencePlan(run, state)
+        return JSON.stringify(evidenceTemplate(plan, runId, evidence, sampleId), null, 2) + "\n"
+      }
+      if (!evidence) throw new Error("sequence")
+      return evidenceMarkdown(run.dvp.plan, runId, evidence, dvpStaleReason(run.dvp.plan, state.runs))
     })
   }
 
@@ -647,9 +716,16 @@ export class MissionRunServiceImpl {
 }
 
 /** Query/repair facade; callers cannot supply lifecycle outcomes or admission data. */
+export interface PickedEvidence {
+  text: string
+  verifiedPdf?: string
+}
+
 export interface MissionFileDialogs {
   save(contents: string): Promise<MissionFileResult>
   chooseBackup(): Promise<string | null>
+  chooseTestEvidence?(): Promise<PickedEvidence | null>
+  saveTestFile?(contents: string, template: boolean): Promise<MissionFileResult>
 }
 
 export class MissionRunQueryService
@@ -676,6 +752,48 @@ export class MissionRunQueryService
   }
   public storageStatus(): Promise<MissionStorageStatus> {
     return this.#manager.storageStatus()
+  }
+  async #evidenceOperation(operation: () => Promise<EvidenceFileResult>): Promise<EvidenceFileResult> {
+    if (this.#fileOperation) return "unavailable"
+    this.#fileOperation = true
+    try {
+      return await operation()
+    } catch (error) {
+      const code = error instanceof Error ? error.message : ""
+      if (code === "seat_handoff_dv_stale") return "stale"
+      if (
+        code === "invalid" ||
+        code === "stale" ||
+        code === "conflict" ||
+        code === "mismatch" ||
+        code === "sequence" ||
+        code === "attachment"
+      )
+        return code
+      return "unavailable"
+    } finally {
+      this.#fileOperation = false
+    }
+  }
+  public importTestEvidence(runId: string): Promise<EvidenceFileResult> {
+    return this.#evidenceOperation(async () => {
+      if (!this.#files?.chooseTestEvidence) return "unavailable"
+      const selected = await this.#files.chooseTestEvidence()
+      if (!selected) return "cancelled"
+      return this.#manager.appendTestEvidence(runId, selected)
+    })
+  }
+  public exportTestEvidence(runId: string): Promise<EvidenceFileResult> {
+    return this.#evidenceOperation(async () => {
+      if (!this.#files?.saveTestFile) return "unavailable"
+      return this.#files.saveTestFile(await this.#manager.testEvidenceFile(runId, false), false)
+    })
+  }
+  public exportTestTemplate(runId: string, sampleId?: string): Promise<EvidenceFileResult> {
+    return this.#evidenceOperation(async () => {
+      if (!this.#files?.saveTestFile) return "unavailable"
+      return this.#files.saveTestFile(await this.#manager.testEvidenceFile(runId, true, sampleId), true)
+    })
   }
   public async exportHistory(): Promise<MissionFileResult> {
     if (!this.#files || this.#fileOperation) throw new Error("History export unavailable")

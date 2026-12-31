@@ -291,13 +291,23 @@ test("Mission dispatch persists its main-owned prompt and generation before exec
   const store = new MissionRunStore(root)
   const missions = new MissionRunServiceImpl({ store, runtimeFleet: async () => builtinRuntimeFleetSnapshot })
   const bridge = createBridgeAgent()
+  bridge.artifactSessionDir.mockReturnValue(path.join(root, "artifacts"))
+  bridge.createArtifactDir.mockResolvedValue(path.join(root, "artifacts", "turn"))
+  bridge.createProcessDir.mockResolvedValue(path.join(root, "process"))
+  let off: () => void
+  const terminal = new Promise<string>((resolve) => {
+    off = missions.changed.on((event) => {
+      if (event.status !== "admitted" && event.status !== "running") resolve(event.status)
+    })
+  })
   const service = new ChatServiceImpl(bridge.agent, { missionRuns: missions })
   captureServiceEvents(service)
   service.startEventBridge()
+  // Capture the exact pre-execution read. The send RPC itself only acknowledges submission.
+  let atDispatch: ReturnType<typeof store.read> | undefined
   bridge.promptStreaming.mockImplementation(async () => {
-    const durable = await store.read()
-    expect(durable.runs[0]?.status).toBe("running")
-    expect(durable.runs[0]?.generationId).toBeTruthy()
+    atDispatch = store.read()
+    await atDispatch
   })
   try {
     await service.sendMessage({
@@ -308,13 +318,18 @@ test("Mission dispatch persists its main-owned prompt and generation before exec
     })
     expect(bridge.promptStreaming.mock.calls[0]?.[1]).toContain("审计任务")
     expect(bridge.promptStreaming.mock.calls[0]?.[1]).not.toContain("renderer substitute")
+    const started = (await atDispatch)?.runs[0]
+    expect(started?.status).toBe("running")
+    expect(started?.generationId).toBeTruthy()
     bridge.emit({
       type: "message.updated",
       properties: { info: { id: "mission-answer", sessionID: "mission-chat", role: "assistant" } },
     })
     bridge.emit({ type: "session.idle", properties: { sessionID: "mission-chat" } })
-    await vi.waitFor(async () => expect((await store.read()).runs[0]?.status).toBe("completed"))
+    expect(await terminal).toBe("completed")
+    expect((await store.read()).runs[0]).toMatchObject({ runId: started!.runId, status: "completed" })
   } finally {
+    off!()
     service.dispose()
     await rm(root, { recursive: true, force: true })
   }

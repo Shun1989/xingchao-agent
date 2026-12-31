@@ -464,3 +464,45 @@
     outline: 2px solid currentColor;
   }
 }
+.xc-samples {
+  container: samples / inline-size;
+}
+.xc-samples tr {
+  border-color: var(--xc-edge);
+}
+@container samples (max-width: 32rem) {
+  .xc-samples :is(table, thead, tbody) {
+    display: block;
+  }
+  .xc-samples tr {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.05fr) minmax(0, 1.2fr);
+    padding: 0.45rem 0.25rem;
+    align-items: baseline;
+  }
+  .xc-samples :is(th, td) {
+    width: auto;
+    padding: 0.125rem 0.25rem;
+    min-width: 0;
+  }
+  /* Retain the fourth column header for assistive technology. */
+  .xc-samples thead th:last-child,
+  .xc-samples td:last-child p > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .xc-samples td:last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.625rem;
+  }
+  .xc-samples td button {
+    margin: 0 0 0 auto;
+  }
+}
