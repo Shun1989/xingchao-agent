@@ -43,6 +43,8 @@ export function MissionHistoryView({
     history.items.flatMap(({ handoff }) => (handoff?.previousRunId ? [handoff.previousRunId] : [])),
   )
   const handoffLabel = (run: MissionRunSummary) => {
+    if (run.dvpStale) return " · 计划已过期，待重评"
+    if (run.dvp) return run.dvp.plan ? " · 计划已登记，试验待验证" : " · 验证计划已退回"
     if (!run.handoff) return ""
     if (run.supersededBy) return ` · 已被 ${run.supersededBy} 版替代`
     if (run.handoff.decision === "accepted") return " · 输入已接收，试验待验证"
@@ -52,6 +54,8 @@ export function MissionHistoryView({
   const canRetry = (run: MissionRunSummary) =>
     ["blocked", "failed", "cancelled"].includes(run.status) &&
     !run.supersededBy &&
+    !run.dvpStale &&
+    run.dvp?.decision !== "returned" &&
     (!run.handoff || run.handoff.decision === "accepted") &&
     !run.persistencePending &&
     run.attempt === latest.get(run.missionId) &&
@@ -122,6 +126,26 @@ export function MissionHistoryView({
             <summary className="cursor-pointer rounded focus-visible:ring-2 focus-visible:ring-ring">
               {t("missionHistory.events")}
             </summary>
+            {run.dvp && (
+              <div className="mt-2 space-y-1 break-words">
+                <p>执行器设计军团 · 衡舟 → 试验验证组 · 秦校 → 舵序团 · 许蓝图</p>
+                {run.dvpStale && <p>{run.dvpStale}</p>}
+                {run.dvp.issues.length > 0 && <p>{run.dvp.issues.join("、")}</p>}
+                {run.dvp.plan && (
+                  <>
+                    <p>
+                      {run.dvp.plan.id} · 来源回执 {run.dvp.plan.sourceRunId}
+                    </p>
+                    <p>
+                      {run.dvp.plan.designInputId} · {run.dvp.plan.riskId} · {run.dvp.plan.criterion}
+                    </p>
+                    <p>{run.dvp.plan.method}</p>
+                    <p>试验前待确认　{run.dvp.plan.preconditions.join("、")}</p>
+                    <p>实测值、试验报告和批准均未取得。</p>
+                  </>
+                )}
+              </div>
+            )}
             {run.handoff && (
               <div className="mt-2 space-y-1 break-words">
                 <p>舵序团 · 许蓝图 → 执行器设计军团 · 衡舟</p>
@@ -170,7 +194,7 @@ export function MissionHistoryView({
           run.sessionId !== activeSessionId ? (
             <p className="text-sm text-muted-foreground">{t("missionHistory.openOriginalFirst")}</p>
           ) : null}
-          {["blocked", "failed", "cancelled"].includes(run.status) && !run.sessionId && !run.handoff ? (
+          {["blocked", "failed", "cancelled"].includes(run.status) && !run.sessionId && !run.handoff && !run.dvp ? (
             <p className="text-sm text-muted-foreground">{t("missionHistory.missingSession")}</p>
           ) : null}
           <div className="flex flex-wrap gap-2">

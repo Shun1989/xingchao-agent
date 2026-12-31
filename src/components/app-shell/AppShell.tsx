@@ -101,7 +101,7 @@ import { useSkillInventoryResource } from "@/components/AppDataHooks"
 import { AppUpdateTitlebarEntry } from "@/components/AppUpdateTitlebarEntry"
 import { useRuntimeFleet } from "@/components/runtime-fleet-context.ts"
 import { missionLaunchPrompt } from "@/domain/xingchao/routing.ts"
-import { isSeatHandoff } from "@/domain/xingchao/seat-handoff.ts"
+import { isManagedSeatGoal } from "@/domain/xingchao/seat-dvp.ts"
 import { useAppSettings } from "@/hooks/useAppSettings"
 import { useAppUpdate } from "@/hooks/useAppUpdate"
 import { useAttention } from "@/hooks/useAttention"
@@ -209,6 +209,7 @@ export function AppShell({ auth }: { auth: UseAuth }) {
   const browserService = useBrowserService()
   const chatService = useChatService()
   const missionRunService = useMissionRunService()
+  const readMissionHistory = React.useCallback(() => missionRunService.invoke("list"), [missionRunService])
   const captainLifecycleSource = React.useMemo(
     () => createCaptainLifecycleSource(chatService.serverEvents),
     [chatService.serverEvents],
@@ -1546,7 +1547,7 @@ export function AppShell({ auth }: { auth: UseAuth }) {
         throw new Error(t("voyage.fleetChanged"))
       }
       if (activeChatSessionId && !chatTurnAllowsDirectSend(activeChatTurnState)) throw new Error(t("voyage.chatBusy"))
-      const handoff = isSeatHandoff(mission.goal)
+      const handoff = isManagedSeatGoal(mission.goal)
       const result = await sendNow({
         text: missionLaunchPrompt(mission, runtimeFleet.index),
         mode: handoff ? "plan" : "build",
@@ -1589,7 +1590,7 @@ export function AppShell({ auth }: { auth: UseAuth }) {
         throw new Error(t("missionHistory.retryFailed"))
       const request: ChatSendRequest = {
         text: t("missionHistory.retryPrompt", { goal: run.goal }),
-        mode: run.handoff ? "plan" : "build",
+        mode: run.handoff || run.dvp ? "plan" : "build",
         missionRetryRunId: run.runId,
       }
       const result = await sendNow(request)
@@ -2361,6 +2362,7 @@ export function AppShell({ auth }: { auth: UseAuth }) {
                     <FleetHarborRoute onOpenVoyage={() => setRoute("voyage")} />
                   ) : route === "voyage" ? (
                     <VoyageRoute
+                      loadHistory={readMissionHistory}
                       onLaunch={handleMissionLaunch}
                       onRetry={handleMissionRetry}
                       onOpenSession={handleMissionOpenSession}

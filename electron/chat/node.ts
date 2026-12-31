@@ -67,10 +67,10 @@ import type { StoredTurnOutputRecord, TurnOutputRecords, TurnOutputStore } from 
 import type { UserAttachmentStore } from "./user-attachments.ts"
 
 import { clipboard, dialog, nativeImage, shell } from "electron"
-import { copyFile, readFile, rm } from "node:fs/promises"
+import { copyFile, readFile, rm, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { isSeatHandoff } from "../../src/domain/xingchao/seat-handoff.ts"
+import { isManagedSeatGoal } from "../../src/domain/xingchao/seat-dvp.ts"
 import { ActivityMetrics } from "../activity-metrics.ts"
 import { externalAgentKindForSessionId } from "../agent/external/session-id.ts"
 import { createOpencodeMessageId } from "../agent/opencode-id.ts"
@@ -80,6 +80,7 @@ import { ConnectionService } from "../ipc/connection.ts"
 import { resolveRuntimeCapabilities } from "../runtime/common.ts"
 import { ServiceEvent } from "../service-events.ts"
 import { normalizeSessionScopeValue } from "../session/common.ts"
+import { dvpMarkdown } from "../xingchao/seat-dvp.ts"
 import { ActiveRunRegistry } from "./active-run-registry.ts"
 import { captureArtifactSessionBaseline } from "./artifact-bundles.ts"
 import { normalizeLocalPathCandidate } from "./artifacts.ts"
@@ -1733,7 +1734,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
   public async sendMessage(req: SendMessageRequest): Promise<void> {
     if (req.mission && req.missionRetryRunId !== undefined) throw new Error("Choose Mission launch or retry, not both")
     if (!req.mission && req.missionRetryRunId === undefined) return this.#sendMessageNow(req)
-    if (req.mission && isSeatHandoff(req.mission.goal) && externalAgentKindForSessionId(req.sessionId)) {
+    if (req.mission && isManagedSeatGoal(req.mission.goal) && externalAgentKindForSessionId(req.sessionId)) {
       throw new Error("seat_handoff_managed")
     }
     const manager = this.deps.missionRuns
@@ -1745,13 +1746,14 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       const admitted = req.mission
         ? await manager.admit({ mission: req.mission })
         : await manager.admitRetry(req.missionRetryRunId!, req.sessionId)
+      if (admitted.dvp?.decision === "returned") throw new Error("seat_handoff_dv_returned")
       if (admitted.handoff && admitted.status === "blocked") {
         throw new Error(admitted.handoff.decision === "returned" ? "seat_handoff_returned" : "seat_handoff_review")
       }
       if (admitted.status !== "admitted") throw new Error("Mission already has an active execution")
       try {
         const text = await manager.launchPrompt(admitted.runId)
-        if (admitted.handoff) {
+        if (admitted.handoff || admitted.dvp) {
           if (externalAgentKindForSessionId(req.sessionId)) throw new Error("seat_handoff_managed")
           req = { ...req, mode: "plan" }
         }
@@ -1868,13 +1870,14 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       this.connectionFailedSessions.delete(req.sessionId)
       this.clearMessageErrorSignatures(req.sessionId)
       this.emitSessionActivity(req.sessionId)
-      if (missionRunId)
-        await this.deps.missionRuns!.start({
-          runId: missionRunId,
-          sessionId: req.sessionId,
-          generationId: activeGeneration.id,
-          userMessageId,
-        })
+      const startedMission = missionRunId
+        ? await this.deps.missionRuns!.start({
+            runId: missionRunId,
+            sessionId: req.sessionId,
+            generationId: activeGeneration.id,
+            userMessageId,
+          })
+        : undefined
       this.#assertPlanningRuntime(verifiedSkill)
       if (!this.isCurrentGeneration(req.sessionId, activeGeneration.id) || activeGeneration.controller.signal.aborted)
         return
@@ -1937,6 +1940,25 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
         )
         return null
       })
+      if (startedMission?.dvp?.plan) {
+        // Only the host can create the fixed-name draft, inside this turn's private outputs.
+        if (execution.mode !== "plan" || artifactProjectRoot) throw new Error("seat_handoff_managed")
+        await writeFile(
+          path.join(artifactDir, "DVP-R-Plan.md"),
+          dvpMarkdown(startedMission.dvp.plan, startedMission.runId),
+          {
+            flag: "wx",
+            mode: 0o600,
+          },
+        )
+        if (
+          !this.isCurrentGeneration(req.sessionId, activeGeneration.id) ||
+          activeGeneration.controller.signal.aborted
+        ) {
+          await removeUnsubmittedTurnDirectories(artifactDir, processDir)
+          return
+        }
+      }
       this.turnOutputs.enqueue(req.sessionId, artifactDir, processDir)
       this.turnOutputs.set(activeGeneration.id, {
         artifactRoot: artifactDir,

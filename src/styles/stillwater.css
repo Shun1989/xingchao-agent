@@ -1,0 +1,466 @@
+/* Stillwater. Keep fleet identity in the scene, with solid reading surfaces. */
+.oo-app-chrome {
+  --xc-paper: var(--fleet-color-elevated, var(--card));
+  --xc-base: var(--fleet-color-panel, var(--background));
+  --xc-ink: var(--foreground);
+  --xc-note: color-mix(in oklab, var(--foreground) 76%, var(--background));
+  --xc-edge: color-mix(in oklab, var(--foreground) 17%, var(--background));
+  --xc-key: color-mix(in oklab, var(--primary) 38%, var(--foreground));
+  --xc-tint: color-mix(in oklab, var(--primary) 17%, var(--xc-base));
+  --xc-gutter: clamp(1rem, 2.3vw, 2.25rem);
+  --oo-font-chat: 0.9375rem;
+  --oo-line-chat: 1.68;
+  --oo-line-markdown: 1.7;
+  --oo-font-control: 0.875rem;
+  --oo-font-empty-title: clamp(1.45rem, 2.25vw, 2rem);
+  --oo-line-empty-title: 1.32;
+  --oo-prompt-input-surface: var(--xc-paper);
+  --oo-prompt-input-border: var(--xc-edge);
+  --oo-prompt-input-placeholder: var(--xc-note);
+  --oo-prompt-input-shadow: 0 8px 24px color-mix(in srgb, var(--background) 36%, transparent);
+  --oo-divider: var(--xc-edge);
+  --oo-frame-border: var(--xc-edge);
+  --oo-input-surface: var(--xc-base);
+  --oo-radius-control: 10px;
+  --oo-radius-panel: 16px;
+  --oo-radius-shell: 18px;
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+}
+
+:root[data-fleet-contrast="high"] .oo-app-chrome {
+  --xc-paper: var(--card);
+  --xc-base: var(--background);
+  --xc-key: var(--foreground);
+  --xc-edge: var(--border);
+  --xc-note: var(--foreground);
+}
+
+.oo-app-chrome .oo-sidebar {
+  background: color-mix(in oklab, var(--xc-base) 90%, var(--background));
+  border-inline-end: 1px solid var(--xc-edge);
+  box-shadow: none;
+}
+.oo-sidebar .fleet-navigation .oo-sidebar-nav-item {
+  position: relative;
+  padding-inline: 12px;
+  gap: 11px;
+  border-radius: 10px;
+  color: var(--xc-note);
+}
+.oo-sidebar .fleet-navigation .oo-sidebar-nav-item[aria-current="page"] {
+  color: var(--xc-ink);
+  background: var(--xc-tint);
+  font-weight: 650;
+  box-shadow: none;
+}
+.oo-sidebar .fleet-navigation .oo-sidebar-nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  width: 3px;
+  height: 55%;
+  border-radius: 2px;
+  background: var(--xc-key);
+}
+.oo-sidebar .fleet-navigation .oo-sidebar-nav-item:hover,
+.oo-app-chrome .oo-toolbar-button:hover {
+  background-color: color-mix(in oklab, var(--foreground) 9%, var(--xc-base));
+  color: var(--foreground);
+}
+.oo-app-chrome .oo-toolbar {
+  transition-property: border-color;
+  background: var(--xc-base);
+  border-color: var(--xc-edge);
+  box-shadow: none;
+}
+.oo-app-chrome .oo-toolbar-title,
+.oo-app-chrome .oo-text-page-title {
+  font-family: inherit;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.oo-app-chrome .oo-prompt-input-surface {
+  border-radius: 16px;
+}
+.oo-app-chrome .oo-prompt-input-surface:focus-within {
+  --oo-prompt-input-border: var(--xc-key);
+  --oo-prompt-input-shadow: 0 0 0 3px color-mix(in srgb, var(--xc-key) 18%, transparent);
+}
+.oo-app-chrome :is(.oo-modal-surface, .fleet-dialog) {
+  border-color: var(--xc-edge);
+  background: var(--xc-paper);
+  border-radius: 16px;
+}
+.oo-app-chrome :is(.oo-text-caption, .oo-text-micro, time, code) {
+  font-variant-numeric: tabular-nums;
+}
+.oo-app-chrome :is(button, a, textarea, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--xc-key);
+  outline-offset: 3px;
+}
+.oo-app-chrome .oo-markdown :is(h2, h3) {
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.oo-app-chrome .oo-markdown th {
+  background: var(--xc-base);
+}
+.oo-app-chrome .oo-markdown :is(td, th) {
+  font-variant-numeric: tabular-nums;
+  border-color: var(--xc-edge);
+}
+.oo-app-chrome .oo-markdown a {
+  text-underline-offset: 0.22em;
+}
+.xc-chat-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 4px 10px;
+}
+.xc-chat-heading h2 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+.xc-chat-start {
+  background: color-mix(in oklab, var(--background) 82%, transparent);
+}
+.xc-chat-start > div {
+  min-width: 0;
+}
+.xc-chat-start .oo-text-control {
+  white-space: normal;
+  flex-wrap: wrap;
+}
+.xc-chat-start .oo-text-control,
+.xc-chat-start .text-muted-foreground {
+  color: var(--xc-note);
+}
+.xc-port,
+.xc-chart,
+.xc-depot {
+  container: workspace / inline-size;
+  background: var(--background);
+  color: var(--foreground);
+  scrollbar-gutter: stable;
+  --muted-foreground: var(--xc-note);
+}
+.xc-port .fleet-page,
+.xc-chart .fleet-page {
+  max-width: 86rem;
+  gap: 1.6rem;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--xc-gutter);
+  padding-block-end: 4rem;
+}
+.xc-panorama {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 18px;
+  padding: clamp(1.25rem, 3.7cqi, 2.7rem);
+  color: var(--foreground);
+  background: var(--xc-base);
+  border: 1px solid var(--xc-edge);
+  box-shadow: none;
+}
+.xc-panorama::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      var(--xc-base) 4%,
+      color-mix(in oklab, var(--xc-base) 94%, transparent) 34%,
+      transparent 85%
+    ),
+    var(--fleet-scene-midground, none) 70% 43% / cover,
+    var(--fleet-scene-backdrop, none) center 45% / cover;
+}
+.xc-panorama > :is(header, div) {
+  max-width: min(58%, 38rem);
+}
+.xc-panorama h1 {
+  font-size: clamp(1.75rem, 3.5cqi, 2.5rem);
+  line-height: 1.25;
+  letter-spacing: 0.015em;
+  text-wrap: balance;
+}
+.xc-panorama p {
+  text-wrap: pretty;
+  line-height: 1.65;
+}
+.xc-kicker {
+  font-size: 0.875rem;
+  color: var(--xc-note);
+  font-weight: 550;
+}
+.xc-depot .xc-panorama > div {
+  max-width: none;
+}
+.xc-depot .xc-panorama::before {
+  opacity: 0.12;
+}
+.xc-port .fleet-crew-grid,
+.xc-teams .fleet-crew-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.65rem;
+}
+.xc-port .fleet-crew-card {
+  /* Switch text and surface as a pair, even on the first dark-skin paint. */
+  transition-property: border-color;
+  position: relative;
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  min-height: 5.5rem;
+  padding: 0.95rem;
+  border-radius: 12px;
+  background: var(--xc-base);
+  color: var(--xc-ink);
+  border: 1px solid var(--xc-edge);
+  box-shadow: none;
+}
+.xc-port .fleet-crew-card:hover {
+  background: var(--xc-paper);
+  border-color: var(--xc-key);
+  transform: none;
+}
+.xc-port .fleet-crew-card.is-active {
+  background: var(--xc-tint);
+  border-color: var(--xc-key);
+  padding-inline-end: 1.75rem;
+}
+.xc-selected {
+  position: absolute;
+  inset-inline-end: 0.65rem;
+  top: 0.75rem;
+  color: var(--xc-key);
+}
+.xc-crest {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: color-mix(in oklab, var(--crew-accent) 60%, var(--foreground));
+  background: color-mix(in oklab, var(--crew-accent) 12%, var(--background));
+}
+.xc-crest > span {
+  width: 1.9rem;
+  height: 1.9rem;
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+.xc-team-profile {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.xc-members {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1px;
+  border: 1px solid var(--xc-edge);
+  background: var(--xc-edge);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.xc-members .fleet-panel {
+  border-radius: 0;
+  background: var(--xc-base);
+  box-shadow: none;
+}
+.xc-members .text-primary,
+.xc-chart .text-primary {
+  color: var(--xc-key);
+}
+.xc-members .bg-muted {
+  background: var(--xc-paper);
+  font-size: 0.75rem;
+}
+.xc-chart .fleet-panel,
+.xc-depot [data-slot="card"] {
+  background: var(--xc-base);
+  border: 1px solid var(--xc-edge);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.xc-chart :is(.fleet-panel, article, fieldset, section) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.xc-chart .fleet-input {
+  background: var(--background);
+  border: 1px solid var(--xc-edge);
+  border-radius: 10px;
+  line-height: 1.65;
+  min-width: 0;
+}
+.xc-chart .fleet-input::placeholder {
+  color: var(--xc-note);
+}
+.xc-chart-actions,
+.xc-starters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.xc-chart-actions {
+  justify-content: space-between;
+}
+.xc-starters button,
+.xc-teams .fleet-crew-grid button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 8px;
+  background: var(--xc-paper);
+  border: 1px solid var(--xc-edge);
+  color: var(--foreground);
+  min-height: 2.25rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8125rem;
+}
+.xc-starters button:hover,
+.xc-teams .fleet-crew-grid button[aria-pressed="true"] {
+  background: var(--xc-tint);
+  border-color: var(--xc-key);
+}
+.xc-teams .fleet-crew-grid > div {
+  background: var(--background);
+  border-color: var(--xc-edge);
+}
+.xc-teams .fleet-crew-grid > div:has(button[aria-pressed="true"]) {
+  border-color: var(--xc-key);
+}
+.xc-sequence article {
+  background: var(--background);
+  border-color: var(--xc-edge);
+}
+.xc-chart .xc-confirm button {
+  color: var(--foreground);
+}
+.xc-chart details,
+.xc-chart article h3 {
+  user-select: text;
+}
+.xc-chart summary {
+  min-height: 2rem;
+  line-height: 2;
+}
+.xc-review {
+  display: grid;
+  gap: 0.85rem;
+  line-height: 1.6;
+  user-select: text;
+  font-size: 0.9375rem;
+}
+.xc-review table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.xc-review :is(th, td) {
+  padding: 0.62rem 0.5rem;
+  vertical-align: top;
+  text-align: start;
+  border-bottom: 1px solid var(--xc-edge);
+  overflow-wrap: anywhere;
+}
+.xc-review tr > :first-child {
+  width: 23%;
+}
+.xc-review td:last-child {
+  background: var(--xc-tint);
+  font-weight: 600;
+}
+.xc-attention {
+  padding: 0.25rem 0.75rem;
+  border-left: 3px solid var(--warning);
+  font-weight: 600;
+}
+.xc-chart [role="alert"] {
+  color: var(--foreground);
+  border-inline-start: 3px solid var(--destructive);
+  padding-inline-start: 0.85rem;
+}
+.xc-chart .fleet-button-primary,
+.xc-port .fleet-button-primary {
+  border-radius: 10px;
+  justify-content: center;
+}
+.xc-chart .fleet-button-primary:disabled {
+  opacity: 1;
+  background: var(--xc-paper);
+  color: var(--xc-note);
+  border: 1px solid var(--xc-edge);
+}
+.captain-stage-layout:has(.captain-host--stage) :is(.xc-chart, .xc-port) .fleet-page,
+.captain-stage-layout:has(.captain-host--stage) .xc-chat-start {
+  padding-inline-end: calc(clamp(360px, var(--fleet-captain-stage-width, 35vw), 520px) + 3rem);
+}
+.captain-stage-layout:has(.captain-host--stage) .xc-panorama {
+  padding-inline-end: 1.5rem;
+}
+@container workspace (max-width: 780px) {
+  .xc-panorama > :is(header, div) {
+    max-width: 100%;
+  }
+  .xc-panorama::before {
+    opacity: 0.2;
+  }
+  .xc-teams .fleet-crew-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .xc-teams .fleet-crew-grid button {
+    flex: 1;
+    padding-inline: 0.35rem;
+  }
+  .xc-chart .fleet-panel {
+    padding: 1rem;
+  }
+}
+@container workspace (max-width: 510px) {
+  .xc-chart-actions .fleet-button-primary,
+  .xc-confirm button {
+    width: 100%;
+  }
+  .xc-sequence article {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.65rem;
+    padding: 0.85rem;
+  }
+  .xc-sequence article > :last-child {
+    grid-column: 2;
+  }
+  .xc-teams .fleet-crew-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+  .xc-chart .fleet-page,
+  .xc-port .fleet-page {
+    gap: 1.25rem;
+  }
+  .xc-port .fleet-page section > div:first-child {
+    gap: 0.9rem;
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .xc-panorama::before {
+    display: none;
+  }
+  .xc-port [aria-pressed="true"],
+  .xc-chart [aria-pressed="true"] {
+    outline: 2px solid currentColor;
+  }
+}

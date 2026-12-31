@@ -1,3 +1,4 @@
+import type { DvpReceipt } from "../../src/domain/xingchao/seat-dvp.ts"
 import type { SeatHandoff } from "../../src/domain/xingchao/seat-handoff.ts"
 import type { Mission } from "../../src/domain/xingchao/types.ts"
 
@@ -38,6 +39,8 @@ export interface MissionRunEvent {
 }
 
 export interface MissionRunSummary {
+  dvp?: DvpReceipt
+  dvpStale?: string
   handoff?: SeatHandoff
   supersededBy?: string
   userMessageId?: string

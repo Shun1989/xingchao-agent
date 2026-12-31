@@ -372,6 +372,16 @@ test.each(["user-stop", "prompt-error", "preparation-error"])(
     const store = new MissionRunStore(root)
     const missions = new MissionRunServiceImpl({ store, runtimeFleet: async () => builtinRuntimeFleetSnapshot })
     const bridge = createBridgeAgent()
+    // Each test owns both disposable paths. The initial send resolves before the
+    // asynchronous prompt failure is persisted, so await its terminal notification.
+    bridge.createArtifactDir.mockResolvedValue(path.join(root, "artifacts"))
+    bridge.createProcessDir.mockResolvedValue(path.join(root, "process"))
+    let off: () => void
+    const terminal = new Promise<string>((resolve) => {
+      off = missions.changed.on((event) => {
+        if (event.status === "failed" || event.status === "cancelled") resolve(event.status)
+      })
+    })
     if (scenario === "prompt-error") bridge.promptStreaming.mockRejectedValue(new Error("test provider failed"))
     if (scenario === "preparation-error") bridge.createArtifactDir.mockRejectedValue(new Error("test directory failed"))
     const service = new ChatServiceImpl(bridge.agent, { missionRuns: missions })
@@ -387,10 +397,11 @@ test.each(["user-stop", "prompt-error", "preparation-error"])(
       if (scenario === "preparation-error") await expect(sending).rejects.toThrow("test directory failed")
       else await sending
       if (scenario === "user-stop") await service.stopGeneration("mission-chat")
-      await vi.waitFor(async () =>
-        expect((await store.read()).runs[0]?.status).toBe(scenario === "user-stop" ? "cancelled" : "failed"),
-      )
+      const expected = scenario === "user-stop" ? "cancelled" : "failed"
+      expect(await terminal).toBe(expected)
+      expect((await store.read()).runs[0]?.status).toBe(expected)
     } finally {
+      off!()
       service.dispose()
       await rm(root, { recursive: true, force: true })
     }

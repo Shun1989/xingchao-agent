@@ -8,12 +8,13 @@ import { MissionRunStore } from "../electron/xingchao/mission-store.ts"
 import { ContentPackRuntimeManager } from "../electron/xingchao/runtime-manager.ts"
 import { draftMission, draftMissionForCrews } from "../src/domain/xingchao/routing.ts"
 import { indexRuntimeFleet, projectRuntimeFleetCatalog } from "../src/domain/xingchao/runtime-fleet.ts"
-import { seatGoal, changedSeatGoal, reviewedSeatGoal } from "./seat-handoff-fixture.ts"
+import { seatGoal, changedSeatGoal, reviewedSeatGoal, revisedDvpGoal } from "./seat-handoff-fixture.ts"
 
 const root = process.env["XINGCHAO_KNOWLEDGE_SMOKE_ROOT"]!
 const phase = process.env["XINGCHAO_KNOWLEDGE_SMOKE_PHASE"]!
 const appVersion = process.env["XINGCHAO_KNOWLEDGE_SMOKE_VERSION"]!
-if (!root || !["seed", "retry"].includes(phase) || !appVersion) throw new Error("Invalid isolated smoke configuration")
+if (!root || !["seed", "retry", "verification"].includes(phase) || !appVersion)
+  throw new Error("Invalid isolated smoke configuration")
 app.setPath("userData", path.join(root, "profile"))
 
 async function run() {
@@ -61,6 +62,23 @@ async function run() {
     assert.equal(b.handoff?.decision, "review-required")
     return
   }
+  if (phase === "verification") {
+    const run = (await manager.list()).find((item) => item.dvp?.plan)
+    assert.ok(run?.dvp?.plan)
+    assert.equal(run.status, "blocked")
+    const retry = await manager.admitRetry(run.runId, "verification-chat")
+    assert.deepEqual(retry.dvp, run.dvp)
+    assert.match(await manager.launchPrompt(retry.runId), /DEMO\/SEAT-97@B\/DV-01\/P1/)
+    await writeFile(
+      path.join(root, "verification.json"),
+      JSON.stringify({
+        version: run.dvp.plan.id,
+        result: run.dvp.plan.report.status,
+        sameReceipt: true,
+      }),
+    )
+    return
+  }
   const history = await manager.list()
   const first = history.find((run) => run.sessionId === "smoke-chat")!
   const prior = history.find((run) => run.sessionId === "seat-chat")!
@@ -74,6 +92,16 @@ async function run() {
   )
   assert.equal(b.handoff?.delivery?.measured, null)
   assert.match(await manager.launchPrompt(b.runId), /DEMO\/SEAT-97@B\/DV-01/)
+  await manager.start({ runId: b.runId, sessionId: "seat-chat", generationId: "seat-b" })
+  await manager.settleChatTurn({
+    sessionId: "seat-chat",
+    generationId: "seat-b",
+    outcome: "completed",
+    reason: "message_completed",
+  })
+  const validation = await manager.admit({ mission: draftMission(revisedDvpGoal, indexRuntimeFleet(fleet)) })
+  assert.equal(validation.dvp?.plan?.sourceRunId, b.runId)
+  await manager.start({ runId: validation.runId, sessionId: "verification-chat", generationId: "validation-1" })
   assert.equal(first.status, "cancelled")
   const retry = await manager.admitRetry(first.runId, "smoke-chat")
   const prompt = await manager.launchPrompt(retry.runId)

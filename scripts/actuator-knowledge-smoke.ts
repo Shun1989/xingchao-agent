@@ -34,7 +34,7 @@ try {
       rollupOptions: { external: ["electron"], output: { entryFileNames: "main.mjs", format: "es" } },
     },
   })
-  for (const phase of ["seed", "retry"]) {
+  for (const phase of ["seed", "retry", "verification"]) {
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       XINGCHAO_KNOWLEDGE_SMOKE_ROOT: root,
@@ -84,7 +84,15 @@ try {
   assert.equal(result.attempts, 2)
   assert.equal(result.sameKnowledge, true)
   assert.equal(result.cadExecuted, false)
-  console.log(JSON.stringify({ ...result, evidence: "two isolated Electron launches; no provider or CAD invoked" }))
+  const verification = JSON.parse(await readFile(path.join(root, "verification.json"), "utf8"))
+  assert.deepEqual(verification, { version: "DEMO/SEAT-97@B/DV-01/P1", result: "not-run", sameReceipt: true })
+  console.log(
+    JSON.stringify({
+      ...result,
+      verification,
+      evidence: "three isolated Electron launches; no provider or CAD invoked",
+    }),
+  )
 } finally {
   await rm(root, { recursive: true, force: true })
 }

@@ -12,6 +12,7 @@ import {
   requirementsCrew,
   seatHandoffNodes,
 } from "../../src/domain/xingchao/seat-handoff.ts"
+import { dvpStaleReason } from "./seat-dvp.ts"
 
 type Head = { runId: string; handoff: SeatHandoff }
 
@@ -125,6 +126,7 @@ export function validateHandoffs(runs: PersistedMissionRun[]): void {
   const baselines = new Map<string, SeatHandoff>()
   let lastSequence = 0
   for (const run of runs) {
+    if (run.dvp) continue
     const blocked = run.events.at(-1)?.type === "mission-handoff-blocked"
     if (!run.handoff && !blocked && !run.mission.nodes.some((node) => node.id === "seat-register")) continue
     if (!isSeatHandoff(run.mission.goal) || run.events[0]!.sequence <= lastSequence)
@@ -149,6 +151,9 @@ export function supersededBy(run: PersistedMissionRun, runs: PersistedMissionRun
 }
 
 export function assertDispatchable(run: PersistedMissionRun, runs: PersistedMissionRun[]): void {
+  if (run.dvp && (!run.dvp.plan || dvpStaleReason(run.dvp.plan, runs))) {
+    throw new Error("seat_handoff_dv_stale")
+  }
   if (run.handoff && (run.handoff.decision !== "accepted" || supersededBy(run, runs))) {
     throw new Error("seat_handoff_stale")
   }

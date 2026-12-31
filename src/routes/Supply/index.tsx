@@ -23,15 +23,14 @@ export function SupplyDepotRoute() {
   const packs = useContentPacks()
 
   return (
-    <div className="fleet-route h-full overflow-y-auto">
+    <div className="fleet-route xc-depot h-full overflow-y-auto">
       <div className="mx-auto grid w-full max-w-6xl gap-6 p-6 lg:p-8">
-        <section className="fleet-hero relative overflow-hidden border p-6">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,color-mix(in_oklab,var(--primary)_18%,transparent),transparent_55%)]" />
+        <section className="fleet-hero xc-panorama relative overflow-hidden border p-6">
           <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="max-w-2xl space-y-2">
-              <div className="flex items-center gap-2 text-primary">
+              <div className="xc-kicker flex items-center gap-2">
                 <PackageOpen className="size-5" />
-                <span className="text-xs font-semibold tracking-[0.18em] uppercase">Content packs</span>
+                <span className="text-sm font-medium">舰队资源</span>
               </div>
               <h1 className="text-2xl font-semibold tracking-tight">{t("supply.title")}</h1>
               <p className="text-sm leading-6 text-muted-foreground">{t("supply.description")}</p>

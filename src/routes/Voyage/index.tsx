@@ -3,15 +3,107 @@ import type { ManagedSkillGroup } from "../../../electron/skills/common.ts"
 import type { MissionRunSummary } from "../../../electron/xingchao/mission-common.ts"
 import type { CrewId, Mission } from "@/domain/xingchao/types.ts"
 
-import { CheckCircle2, Circle, GitBranch, Play, ShieldAlert, Users } from "lucide-react"
+import { CheckCircle2, Circle, GitBranch, Play, ShieldAlert, Users, ClipboardList, Ruler, Compass } from "lucide-react"
 import * as React from "react"
 import { MissionHistory } from "./MissionHistory.tsx"
 import { useRuntimeFleet } from "@/components/runtime-fleet-context.ts"
 import { useXingchaoTheme } from "@/components/xingchao-theme-context.ts"
 import { draftMissionForCrews, recommendCrews } from "@/domain/xingchao/routing.ts"
-import { isSeatHandoff, readSeatInput } from "@/domain/xingchao/seat-handoff.ts"
+import { isManagedSeatGoal, isSeatDvp, readDvpInput } from "@/domain/xingchao/seat-dvp.ts"
+import { inputFields, readSeatInput } from "@/domain/xingchao/seat-handoff.ts"
 import { useT } from "@/i18n/i18n"
 import { cn } from "@/lib/utils"
+
+const templates = [
+  {
+    id: "input",
+    label: "登记行程需求",
+    icon: Ruler,
+    text: "座椅调节执行器需求交接\n项目：\n需求ID：\n版本：A\n输入版本：\n行程：\n公差：\n单位：mm\n测量端：直线输出端\n工况：\n依据：\n未决项：",
+  },
+  {
+    id: "dvp",
+    label: "编制 DVP&R",
+    icon: ClipboardList,
+    text: "座椅调节执行器 DVP&R 验证计划\nDV项：\n计划版本：1\n样件配置：\n样件数量：\n方法依据：\n测量设备：\n试验负责人：\n复核人：\n计划日期：",
+  },
+]
+
+type HistoryPreview = MissionRunSummary[] | "unavailable" | null
+
+export function PlanReview({ goal, history }: { goal: string; history: HistoryPreview }) {
+  const dvp = isSeatDvp(goal)
+  const parsed = readSeatInput(goal)
+  const validation = readDvpInput(goal)
+  const identity = dvp ? validation.identity : parsed.identity
+  const issues = dvp ? validation.issues : parsed.issues
+  const records =
+    Array.isArray(history) && identity
+      ? history
+          .filter((run) => run.handoff?.identity === identity)
+          .sort((a, b) => b.events[0]!.sequence - a.events[0]!.sequence)
+      : []
+  const previous = records.find((run) => run.handoff?.decision === "accepted")?.handoff
+  const changed = !dvp && previous ? inputFields.filter((key) => previous.input[key] !== parsed.input[key]) : []
+  const source = records[0]
+  const delivery = source?.handoff?.delivery
+  const matching = source?.status === "completed" && delivery?.verificationId === validation.input.DV项
+  return (
+    <section className="fleet-panel xc-review p-5" aria-label="交付前核对">
+      <h2 className="text-lg font-semibold">{dvp ? "验证来源核对" : "需求版本核对"}</h2>
+      {issues.length > 0 && <p className="xc-attention">待补正 · {issues.join("、")}</p>}
+      {history === "unavailable" ? (
+        <p>暂时无法读取历史，请重新生成航海图。提交时仍会核对台账。</p>
+      ) : !history ? (
+        <p>提交时由本机台账核对当前版本。</p>
+      ) : dvp ? (
+        matching && delivery ? (
+          <>
+            <p>
+              {delivery.verificationId} · {delivery.criterion}
+            </p>
+            <p>
+              {delivery.riskId} · {delivery.risk}
+            </p>
+            <p className="text-muted-foreground">计划草案，实测值、报告和批准均待取得。</p>
+          </>
+        ) : (
+          <p>未匹配到当前已完成的军团交接。请核对完整 DV 编号与需求版次。</p>
+        )
+      ) : previous && changed.length ? (
+        <>
+          <p>
+            对照已接收的 {previous.input.版本} 版 · {changed.length} 个字段变化
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>字段</th>
+                <th>原值</th>
+                <th>本次提交</th>
+              </tr>
+            </thead>
+            <tbody>
+              {changed.map((key) => (
+                <tr key={key}>
+                  <th scope="row">{key}</th>
+                  <td>{previous.input[key]}</td>
+                  <td>{parsed.input[key] || "缺失"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>
+            需重评 · {previous.delivery?.designInputId}、{previous.delivery?.riskId}、
+            {previous.delivery?.verificationId}
+          </p>
+        </>
+      ) : (
+        <p>{previous ? "登记字段与已接收版本一致。" : "未找到可比对的已接收版本。"}</p>
+      )}
+    </section>
+  )
+}
 
 export function VoyageRoute({
   onLaunch,
@@ -19,12 +111,14 @@ export function VoyageRoute({
   onOpenSession,
   activeSessionId,
   planningSkillGroups = [],
+  loadHistory,
 }: {
   onLaunch: (mission: Mission, skills?: ChatContextMention[]) => Promise<void>
   onRetry?: (run: MissionRunSummary) => Promise<void>
   onOpenSession?: (sessionId: string) => void
   activeSessionId?: string | null
   planningSkillGroups?: ManagedSkillGroup[]
+  loadHistory?: () => Promise<MissionRunSummary[]>
 }) {
   const t = useT()
   const runtimeFleet = useRuntimeFleet()
@@ -35,6 +129,24 @@ export function VoyageRoute({
   const [mission, setMission] = React.useState<Mission | null>(null)
   const [launching, setLaunching] = React.useState(false)
   const [launchError, setLaunchError] = React.useState<string | null>(null)
+  const [comparison, setComparison] = React.useState<HistoryPreview>(null)
+  React.useEffect(() => {
+    let active = true
+    setComparison(null)
+    if (mission && loadHistory && isManagedSeatGoal(mission.goal)) {
+      void loadHistory().then(
+        (items) => {
+          if (active) setComparison(items)
+        },
+        () => {
+          if (active) setComparison("unavailable")
+        },
+      )
+    }
+    return () => {
+      active = false
+    }
+  }, [loadHistory, mission])
   const goalRef = React.useRef<HTMLTextAreaElement>(null)
   const errorId = React.useId()
   const [selectedSkillIds, setSelectedSkillIds] = React.useState<string[]>([])
@@ -111,7 +223,7 @@ export function VoyageRoute({
 
   const launch = async () => {
     if (!mission || mission.fleetRevision !== runtimeFleet.snapshot.revision) return
-    if ((isSeatHandoff(mission.goal) || isSeatHandoff(goal)) && mission.goal !== goal.trim()) {
+    if ((isManagedSeatGoal(mission.goal) || isManagedSeatGoal(goal)) && mission.goal !== goal.trim()) {
       setLaunchError("需求已修改，请重新生成航海图并确认版本。")
       goalRef.current?.focus()
       return
@@ -127,9 +239,15 @@ export function VoyageRoute({
       await onLaunch(mission, selectedSkills)
       setSelectedSkillIds([])
     } catch (error) {
-      if (isSeatHandoff(mission.goal) && error instanceof Error) {
+      if (isManagedSeatGoal(mission.goal) && error instanceof Error) {
         const code = error.message.match(/\bseat_handoff_[a-z_]+\b/)?.[0]
         const errors: Record<string, string> = {
+          seat_handoff_dv_returned:
+            "验证计划已退回。" +
+            (readDvpInput(mission.goal).issues.join("、") ||
+              "请展开任务历史中的事件，核对军团回执、DV 编号和计划版本。"),
+          seat_handoff_dv_route: "请选用 1.0.1 执行器设计军团，重新生成航海图。铸舟团主责，军团与舵序团支援。",
+          seat_handoff_dv_stale: "来源或计划已更新，请按当前 DV 项重新生成航海图。",
           seat_handoff_returned:
             "已退回舵序团，请补正以下内容后重新生成航海图。" + readSeatInput(mission.goal).issues.join("、"),
           seat_handoff_review:
@@ -163,38 +281,64 @@ export function VoyageRoute({
   }
 
   return (
-    <div className="fleet-route h-full overflow-y-auto">
+    <div className="fleet-route xc-chart h-full overflow-y-auto">
       <div className="fleet-page mx-auto grid max-w-[100rem] gap-6">
         {launchError ? (
           <p id={errorId} role="alert" className="text-destructive">
             {launchError}
           </p>
         ) : null}
-        <section className="fleet-page-heading">
+        <section className="fleet-page-heading xc-panorama">
           <header className="flex flex-col justify-center">
-            <p className="text-xs tracking-[.2em] text-primary">MISSION CHART</p>
-            <h1 className="mt-1 text-3xl font-semibold">航海图</h1>
-            <p className="mt-2 text-muted-foreground">澜汐先推荐团队；你确认或修改后，主团主题才会生效并进入执行。</p>
+            <p className="xc-kicker flex items-center gap-2">
+              <Compass size={17} />
+              星潮航局 · 任务规划
+            </p>
+            <h1 className="mt-3 text-3xl font-semibold">航海图</h1>
+            <p className="mt-2 text-muted-foreground">写下目标，核对团队与执行顺序，确认后再启航。</p>
           </header>
         </section>
         <section className="fleet-panel fleet-mission-composer grid gap-4 p-6">
-          <label className="text-sm font-medium" htmlFor="mission-goal">
+          <label className="text-base font-semibold" htmlFor="mission-goal">
             这次航程要交付什么？
           </label>
+          {!goal.trim() && (
+            <div className="xc-starters">
+              {templates.map(({ id, label, icon: Icon, text }) => (
+                <button
+                  type="button"
+                  key={id}
+                  data-template={id}
+                  onClick={() => {
+                    setGoal(text)
+                    setMission(null)
+                    setLaunchError(null)
+                    goalRef.current?.focus()
+                  }}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <textarea
             id="mission-goal"
             ref={goalRef}
-            aria-describedby={launchError && isSeatHandoff(goal) ? errorId : undefined}
+            aria-describedby={launchError && isManagedSeatGoal(goal) ? errorId : undefined}
             value={goal}
             onChange={(event) => {
               setGoal(event.target.value)
               if (launchError) setLaunchError(null)
             }}
-            rows={4}
-            placeholder="例如：调研三款竞品，形成带来源的分析报告，并制作一份可演示的 PPT。"
+            rows={isManagedSeatGoal(goal) ? 10 : 4}
+            placeholder="例如：整理座椅执行器设计输入，列出风险与需要补充的证据。"
             className="fleet-input w-full resize-y border p-4 text-sm leading-6 outline-none focus:ring-2 focus:ring-ring"
           />
-          <div>
+          <div className="xc-chart-actions">
+            <span className="text-sm text-muted-foreground">
+              {isManagedSeatGoal(goal) ? "需要已选用的执行器设计军团 1.0.1" : "可直接输入任务，或选择模板填写"}
+            </span>
             <button
               type="button"
               className="fleet-button-primary"
@@ -208,8 +352,14 @@ export function VoyageRoute({
         </section>
         {mission ? (
           <>
-            <section className="fleet-panel p-5">
-              <div className="mb-4 flex items-center gap-2">
+            {isManagedSeatGoal(mission.goal) &&
+              (mission.goal === goal.trim() ? (
+                <PlanReview goal={mission.goal} history={comparison} />
+              ) : (
+                <p role="status">草稿已修改，需重新生成航海图后才能确认。</p>
+              ))}
+            <section className="fleet-panel xc-teams p-5">
+              <div className="mb-4 flex flex-wrap items-center gap-2">
                 <Users className="size-5 text-primary" />
                 <h2 className="text-lg font-semibold">确认编队</h2>
                 <span className="ml-auto text-xs text-muted-foreground">1 个主团 · 最多 2 个支援团</span>
@@ -229,7 +379,8 @@ export function VoyageRoute({
                     <div className="mt-3 flex gap-1">
                       <button
                         type="button"
-                        className="rounded-md border px-2 py-1 text-[11px]"
+                        aria-pressed={primaryCrewId === crew.id}
+                        className="rounded-md border px-2 py-1 text-xs"
                         onClick={() => choosePrimary(crew.id)}
                       >
                         主团
@@ -237,8 +388,9 @@ export function VoyageRoute({
                       <button
                         type="button"
                         disabled={primaryCrewId === crew.id}
+                        aria-pressed={supportCrewIds.includes(crew.id)}
                         className={cn(
-                          "rounded-md border px-2 py-1 text-[11px]",
+                          "rounded-md border px-2 py-1 text-xs",
                           supportCrewIds.includes(crew.id) && "bg-secondary text-secondary-foreground",
                         )}
                         onClick={() => toggleSupport(crew.id)}
@@ -250,10 +402,10 @@ export function VoyageRoute({
                 ))}
               </div>
             </section>
-            <section className="fleet-panel p-5">
+            <section className="fleet-panel xc-sequence p-5">
               <div className="mb-5 flex items-center gap-2">
                 <GitBranch className="size-5 text-primary" />
-                <h2 className="text-lg font-semibold">任务 DAG</h2>
+                <h2 className="text-lg font-semibold">执行顺序与交付物</h2>
               </div>
               <div className="grid gap-3">
                 {mission.nodes.map((node, index) => {
@@ -270,7 +422,7 @@ export function VoyageRoute({
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="font-medium">{node.title}</h3>
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px]">{crew?.name}</span>
+                          <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{crew?.name}</span>
                           {node.risk === "medium" ? <ShieldAlert className="size-3.5 text-amber-600" /> : null}
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">
@@ -335,7 +487,7 @@ export function VoyageRoute({
                 )}
               </fieldset>
             ) : null}
-            <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-primary p-5 text-primary-foreground">
+            <section className="xc-confirm flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-primary p-5 text-primary-foreground">
               <div>
                 <strong>确认后将切换至 {runtimeFleet.index.crewById.get(primaryCrewId)?.name} 主题</strong>
                 <p className="mt-1 text-sm opacity-75">随后由现有 Agent 内核执行，危险操作仍会逐项审批。</p>

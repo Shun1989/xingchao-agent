@@ -2,6 +2,7 @@ import type { RuntimeFleetAgent, RuntimeFleetCrew, RuntimeFleetIndex } from "./r
 import type { CrewId, Mission, MissionNode } from "./types.ts"
 
 import { builtinRuntimeFleetIndex } from "./runtime-fleet.ts"
+import { isSeatDvp, seatDvpNodes, verificationCrew } from "./seat-dvp.ts"
 import { isSeatHandoff, legionCrew, requirementsCrew, seatHandoffNodes } from "./seat-handoff.ts"
 
 export interface CrewRecommendation {
@@ -70,6 +71,14 @@ export function recommendCrews(input: string, fleet: RuntimeFleetIndex = builtin
         right.score - left.score || (fleetPriority.get(left.crew.id) ?? 0) - (fleetPriority.get(right.crew.id) ?? 0),
     )
   const handoff = isSeatHandoff(input) && fleet.crewById.has(legionCrew)
+  if (isSeatDvp(input) && fleet.crewById.has(legionCrew)) {
+    return {
+      primary: requiredCrew(fleet, verificationCrew, "Validation"),
+      support: [requiredCrew(fleet, legionCrew, "Design"), requiredCrew(fleet, requirementsCrew, "Requirements")],
+      scores: scores.map(({ crew, score, matchedSignals }) => ({ crewId: crew.id, score, matchedSignals })),
+      reason: "铸舟团试验验证组编制计划，执行器设计军团移交 DV 项，舵序团核对需求。",
+    }
+  }
   const primary = handoff
     ? requiredCrew(fleet, legionCrew, "Handoff")
     : scores[0]?.score
@@ -132,8 +141,14 @@ export function draftMissionForCrews(
       },
     ]
   })
-  const transfer =
-    isSeatHandoff(goal) && primary.id === legionCrew && support.length === 1 && support[0]?.id === requirementsCrew
+  const validation =
+    isSeatDvp(goal) &&
+    primary.id === verificationCrew &&
+    supportCrewIds.includes(legionCrew) &&
+    supportCrewIds.includes(requirementsCrew)
+  const transfer = validation
+    ? seatDvpNodes()
+    : isSeatHandoff(goal) && primary.id === legionCrew && support.length === 1 && support[0]?.id === requirementsCrew
       ? seatHandoffNodes()
       : undefined
   const routed = transfer?.every((node) => fleet.agentById.get(node.agentId)?.crewId === node.crewId)
@@ -144,7 +159,7 @@ export function draftMissionForCrews(
     description: "检查完整性、事实、格式、约束与未完成项",
     agentId: validatedCrews[0]!.captain.id,
     crewId: primary.id,
-    dependsOn: routed ? ["seat-receive"] : selectedCrews.map((crew) => `${crew.id}-execute`),
+    dependsOn: routed ? [nodes.at(-1)!.id] : selectedCrews.map((crew) => `${crew.id}-execute`),
     status: "pending",
     concurrencySafe: false,
     risk: "low",

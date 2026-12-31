@@ -12,16 +12,18 @@ import { test, vi } from "vitest"
 import { AgentManager } from "../electron/agent/manager.ts"
 import { OpencodeAgentAdapter } from "../electron/agent/opencode-adapter.ts"
 import { agentToolFiles } from "../electron/agent/tool-sources.ts"
+import { ArtifactBundleStore } from "../electron/chat/artifact-bundles.ts"
 import { ChatServiceImpl } from "../electron/chat/node.ts"
 import { loadActuatorLegionKnowledge } from "../electron/xingchao/actuator-knowledge.ts"
 import { MissionRunServiceImpl } from "../electron/xingchao/mission-service.ts"
 import { MissionRunStore } from "../electron/xingchao/mission-store.ts"
+import { dvpMarkdown } from "../electron/xingchao/seat-dvp.ts"
 import manifest from "../package.json" with { type: "json" }
 import { originalFleetPack, validateContentPack } from "../src/domain/xingchao/content-pack.ts"
 import { draftMission } from "../src/domain/xingchao/routing.ts"
 import { buildRuntimeContentCatalog } from "../src/domain/xingchao/runtime-catalog.ts"
 import { indexRuntimeFleet, projectRuntimeFleetCatalog } from "../src/domain/xingchao/runtime-fleet.ts"
-import { seatGoal, changedSeatGoal, reviewedSeatGoal } from "./seat-handoff-fixture.ts"
+import { seatGoal, changedSeatGoal, reviewedSeatGoal, dvpGoal, revisedDvpGoal } from "./seat-handoff-fixture.ts"
 
 // Opt in only on a host with the pinned sidecar and bundled tool runtime.
 // The provider is an in-process fixture. No customer files, login or paid calls.
@@ -164,7 +166,8 @@ test.runIf(process.env.XINGCHAO_PLAN_SMOKE === "1")(
         runtimeFleet: async () => fleet,
         actuatorKnowledge: () => loadActuatorLegionKnowledge(path.resolve("docs/actuator-design-legion")),
       })
-      service = new ChatServiceImpl(adapter, { missionRuns: missions })
+      const bundles = new ArtifactBundleStore(root)
+      service = new ChatServiceImpl(adapter, { missionRuns: missions, artifactBundleStore: bundles })
       service.startEventBridge()
       for (const mode of ["plan", "build"] as const) {
         const session = await adapter.createSession("Fixture " + mode)
@@ -241,6 +244,43 @@ test.runIf(process.env.XINGCHAO_PLAN_SMOKE === "1")(
                   p.includes("DEMO/SEAT-97@A/DV-01"),
               ),
           )
+          const beforePlanning = prompts.length
+          await assert.rejects(submit(dvpGoal), /seat_handoff_dv_returned/)
+          await assert.rejects(submit(revisedDvpGoal.replace("样件数量：3", "")), /seat_handoff_dv_returned/)
+          assert.equal(prompts.length, beforePlanning)
+          await submit(revisedDvpGoal)
+          await vi.waitFor(
+            async () => {
+              const latest = (await missions.list())[0]!
+              assert.equal(latest.status, "completed")
+              const plan = latest.dvp?.plan
+              assert.ok(plan)
+              const saved = [...((await bundles.read()).get(session.id)?.values() ?? [])]
+                .flatMap((b) => b.items)
+                .find((item) => item.name === "DVP-R-Plan.md")
+              assert.ok(saved, "The DVP&R file must be visible to the artifact service")
+              const markdown = await readFile(saved.path, "utf8")
+              assert.equal(markdown, dvpMarkdown(plan, latest.runId))
+              assert.ok(
+                markdown.includes("DEMO/SEAT-97@B/DV-01/P1") &&
+                  markdown.includes("22 ± 1 mm") &&
+                  markdown.includes("待验证"),
+              )
+            },
+            { timeout: 8000 },
+          )
+          assert.ok(
+            prompts
+              .slice(beforePlanning)
+              .some(
+                (p) =>
+                  p.includes("<seat_dvp>") &&
+                  p.includes("fv-qinjiao") &&
+                  p.includes("DEMO/SEAT-97@B/DV-01/P1") &&
+                  p.includes("not-run"),
+              ),
+          )
+          assert.ok(!observed.at(-1)?.includes("bash"))
           assert.equal(discover.mock.calls.length, 0)
         } else {
           const build = observed.at(-1)!

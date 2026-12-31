@@ -1,0 +1,601 @@
+编号	审查域	问题	测试源	验收依据
+XC001	座椅需求、设计与验证	DVP&R能定位已完成的军团回执并重算历史依据吗？	electron/xingchao/seat-handoff.test.ts	binds a validation draft to the completed Legion receipt and replays exact historical evidence
+XC002	座椅需求、设计与验证	需求换版后旧验证计划能否被阻止启动和重试？	electron/xingchao/seat-handoff.test.ts	blocks stale launches, starts and retries across a design change and accepts only the completed reviewed revision
+XC003	座椅需求、设计与验证	样件计划独立升版时能否拒收冲突参数与虚构结果？	electron/xingchao/seat-handoff.test.ts	versions sample plan changes independently and rejects conflicting or invented inputs
+XC004	座椅需求、设计与验证	需求重评是否只接受原封不动的待评输入？	electron/xingchao/seat-handoff.test.ts	routes the confirmed requirement, blocks a superseded retry and explicitly rechecks the exact change
+XC005	座椅需求、设计与验证	同一需求编号用于不同项目时是否各自维护版本？	electron/xingchao/seat-handoff.test.ts	keeps revisions separate by project, rejects malformed fields, and does not promote a returned change
+XC006	座椅需求、设计与验证	篡改岗位或写盘失败能否被挡在基线之外？	electron/xingchao/seat-handoff.test.ts	rejects forged routes and prevents failed persistence from changing the baseline
+XC007	座椅需求、设计与验证	否决或残缺的复核是否保留原差异并继续待评？	electron/xingchao/seat-handoff.test.ts	keeps a negative or incomplete review pending, preserves the original differences and isolates evidence text
+XC008	座椅需求、设计与验证	验证计划缺项时航海图是否展示三方职责并保留原文？	src/routes/Voyage/index.test.tsx	routes DVP&R through the installed Legion, test engineer and requirements reviewer and preserves missing inputs
+XC009	座椅需求、设计与验证	补齐退回字段后是否必须重新生成航海图？	src/routes/Voyage/index.test.tsx	routes an explicit requirement, keeps returned inputs editable and requires a fresh chart after correction
+XC010	座椅需求、设计与验证	过期交接能否追溯影响项而不再提供重试？	src/routes/Voyage/MissionHistory.test.tsx	keeps a superseded receipt visible as evidence but disables retries and shows affected entries
+XC011	座椅需求、设计与验证	真实知识目录是否提供正文和可引用的来源编号？	electron/xingchao/actuator-knowledge.test.ts	returns the verified public document bodies and source IDs from the real directory
+XC012	座椅需求、设计与验证	换到应用副本后知识校验能否脱离仓库路径？	electron/xingchao/actuator-knowledge.test.ts	loads an identical app-owned copy without relying on the repository path or public index
+XC013	座椅需求、设计与验证	目录中的额外文件会不会混入固定知识集？	electron/xingchao/actuator-knowledge.test.ts	does not read or reject files outside the fixed document allowlist
+XC014	座椅需求、设计与验证	填满31个用户约束后宿主绑定是否仍可幂等登记？	electron/xingchao/mission-knowledge.test.ts	reserves one constraint slot and preserves idempotence at the 31-user-constraint boundary
+XC015	座椅需求、设计与验证	第32个用户约束是否在写入前得到可解释的拒绝？	electron/xingchao/mission-knowledge.test.ts	explains the reserved slot and does not persist a 32-user-constraint mission
+XC016	座椅需求、设计与验证	来源文本是否作为转义后的数据而非权限进入任务？	electron/xingchao/mission-knowledge.test.ts	records the host-selected version and delivers escaped evidence, not permissions
+XC017	座椅需求、设计与验证	重启重试时能否拒绝已经变化的知识文件？	electron/xingchao/mission-knowledge.test.ts	reopens and retries the same version, rejecting changed evidence before another attempt
+XC018	座椅需求、设计与验证	缺少宿主知识或渲染层冒充来源时是否阻止登记？	electron/xingchao/mission-knowledge.test.ts	fails before persisting when knowledge is unavailable and rejects renderer provenance claims
+XC019	座椅需求、设计与验证	所选技能突然消失时是否禁止静默提交？	src/routes/Voyage/index.test.tsx	blocks a chosen Skill disappearing from inventory instead of silently submitting without it
+XC020	座椅需求、设计与验证	任务是否仅携带用户勾选的技能并在完成后清空？	src/routes/Voyage/index.test.tsx	carries only a user's explicit installed Skill choice into an eligible Legion launch and clears it
+XC021	座椅需求、设计与验证	切换主团后原军团的技能是否被移除？	src/routes/Voyage/index.test.tsx	does not offer Legion selection to other crews or forward a removed choice
+XC022	任务并发、恢复与历史	未绑定会话的失败是否禁止借用其他会话重试？	electron/xingchao/mission-service.test.ts	rejects retry when the interrupted attempt never bound an original chat
+XC023	任务并发、恢复与历史	同时重试同一中断任务是否只接收最新一次？	electron/xingchao/mission-service.test.ts	retries only the latest interrupted attempt and admits one concurrent retry
+XC024	任务并发、恢复与历史	重试派发失败后是否保留原会话归属？	electron/xingchao/mission-service.test.ts	preserves the original chat when a retry dispatch fails before start
+XC025	任务并发、恢复与历史	编队变化后能否阻止旧任务继续追加尝试？	electron/xingchao/mission-service.test.ts	rejects retry after the fleet changes without appending a run
+XC026	任务并发、恢复与历史	补写终态是否避免重复调用执行内核？	electron/xingchao/mission-service.test.ts	shows failed terminal persistence and repairs the original outcome without rerunning
+XC027	任务并发、恢复与历史	迟到回调会不会覆盖最初的派发失败原因？	electron/xingchao/mission-service.test.ts	preserves the first dispatch failure across late outcomes and duplicate repairs
+XC028	任务并发、恢复与历史	首次登记是否保存已确认的完整任务蓝图？	electron/xingchao/mission-service.test.ts	durably admits the exact confirmed blueprint with its first ordered event
+XC029	任务并发、恢复与历史	同一活跃任务重复提交是否避免第二次写盘？	electron/xingchao/mission-service.test.ts	returns the same active run for an identical retried admission without writing again
+XC030	任务并发、恢复与历史	一次任务正常结束后再提交是否生成新尝试号？	electron/xingchao/mission-service.test.ts	creates a new numbered attempt only after an identical prior run is terminal
+XC031	任务并发、恢复与历史	系统时间回拨是否打乱事件顺序？	electron/xingchao/mission-service.test.ts	preserves event ordering when the system clock moves backwards
+XC032	任务并发、恢复与历史	同一会话旧代次回调能否误终止当前代次？	electron/xingchao/mission-service.test.ts	ignores a late terminal callback from an older generation in the same session
+XC033	任务并发、恢复与历史	会话绑定落盘失败是否保留已登记状态？	electron/xingchao/mission-service.test.ts	keeps the admitted state when session-binding persistence fails
+XC034	任务并发、恢复与历史	是否仅按主进程确认的对话结果结算一次？	electron/xingchao/mission-service.test.ts	binds a session, settles from the main-process chat outcome, and ignores duplicates
+XC035	任务并发、恢复与历史	用户取消和执行错误是否记录为不同终态？	electron/xingchao/mission-service.test.ts	maps explicit user stop to cancellation and an Agent error to failure
+XC036	任务并发、恢复与历史	普通对话是否避免写入任务台账？	electron/xingchao/mission-service.test.ts	does not write when an ordinary chat session has no running Mission
+XC037	任务并发、恢复与历史	重启后未结束任务是否只标记一次中断？	electron/xingchao/mission-service.test.ts	recovers every non-terminal run as blocked exactly once after restart
+XC038	任务并发、恢复与历史	多个并发登记是否保全每个事件序号？	electron/xingchao/mission-service.test.ts	serializes concurrent admissions without losing runs or event sequences
+XC039	任务并发、恢复与历史	落盘失败是否阻止内存状态超前？	electron/xingchao/mission-service.test.ts	does not advance in-memory state when a durable write fails
+XC040	任务并发、恢复与历史	全局序号重复或逆序时能否识别损坏？	electron/xingchao/mission-store.test.ts	rejects duplicate or non-monotonic global event sequences
+XC041	任务并发、恢复与历史	再次执行是否需要确认且连点不会重复发送？	src/routes/Voyage/MissionHistory.test.tsx	requires confirmation, cancels without sending, and guards repeated confirmation clicks
+XC042	任务并发、恢复与历史	历史事件是否按持久序号呈现？	src/routes/Voyage/MissionHistory.test.tsx	orders event history by durable sequence
+XC043	任务并发、恢复与历史	历史找不到原对话时是否指向重新规划？	src/routes/Voyage/MissionHistory.test.tsx	directs a record without an original chat to replanning
+XC044	任务并发、恢复与历史	失败记录能否补写并打开原会话？	src/routes/Voyage/MissionHistory.test.tsx	repairs a failed write without offering another execution and opens the original chat
+XC045	任务并发、恢复与历史	执行遭拒后历史是否保留且隐藏内部异常？	src/routes/Voyage/MissionHistory.test.tsx	retains history and a generic error when execution is rejected
+XC046	历史导出与恢复	导出后重启是否仍能找回全部尝试？	electron/xingchao/mission-backup.test.ts	exports a validated complete ledger and preserves attempts on restart
+XC047	历史导出与恢复	恢复损坏台账前是否原样保留损坏字节？	electron/xingchao/mission-backup.test.ts	restores corrupt bytes only after preserving an exact copy and blocks restored active runs
+XC048	历史导出与恢复	无效备份会不会覆盖待抢救的数据？	electron/xingchao/mission-backup.test.ts	rejects invalid backup without touching the damaged ledger
+XC049	历史导出与恢复	健康或不存在的台账能否被错误替换？	electron/xingchao/mission-backup.test.ts	does not replace healthy or missing history with an imported backup
+XC050	历史导出与恢复	权限错误是否与存储损坏分开处理？	electron/xingchao/mission-backup.test.ts	treats permission failures as unavailable, not corruption eligible for recovery
+XC051	历史导出与恢复	当前进程已有活跃历史时是否拒绝外部替换？	electron/xingchao/mission-backup.test.ts	rejects recovery once this process owns live history even if the disk is changed externally
+XC052	历史导出与恢复	取消文件选择是否保留原损坏台账？	electron/xingchao/mission-backup.test.ts	cancelled native selection cannot replace the corrupt ledger
+XC053	历史导出与恢复	替换失败是否同时保留原件和保留副本？	electron/xingchao/mission-backup.test.ts	failed replacement retains the original and its preserved copy
+XC054	历史导出与恢复	尚未写入的终态能否误导导出快照？	electron/xingchao/mission-backup.test.ts	pending terminal writes prevent misleading export snapshots
+XC055	历史导出与恢复	历史是否只导出到用户在原生对话框选定的外部文件？	electron/xingchao/mission-file-dialogs.test.ts	exports only to a native-selected file outside application storage
+XC056	历史导出与恢复	备份是否先通过校验再要求本人确认？	electron/xingchao/mission-file-dialogs.test.ts	invalid backups are rejected before confirmation and valid backups require explicit confirmation
+XC057	历史导出与恢复	正常保存能否原子回读而不残留临时文件？	electron/xingchao/mission-store.test.ts	round-trips a validated event ledger atomically without temporary files
+XC058	历史导出与恢复	恢复入口是否只面向真实损坏？	src/routes/Voyage/MissionStorage.test.tsx	offers recovery only for corrupt storage and cancel leaves history untouched
+XC059	历史导出与恢复	重复点击导出是否只执行一次？	src/routes/Voyage/MissionStorage.test.tsx	deduplicates export clicks and renders no raw exception
+XC060	历史导出与恢复	恢复成功后才刷新历史吗？	src/routes/Voyage/MissionStorage.test.tsx	refreshes history only after successful recovery
+XC061	历史导出与恢复	权限不足和待写状态是否正确限制历史操作？	src/routes/Voyage/MissionStorage.test.tsx	does not offer recovery for permission failures or export with pending writes
+XC062	补给仓与安装一致性	兼容性版本损坏时是否拒绝安装？	electron/xingchao/content-pack-installer.test.ts	rejects malformed compatibility versions instead of returning NaN
+XC063	补给仓与安装一致性	内容包是否完整校验后才进入应用目录？	electron/xingchao/content-pack-installer.test.ts	installs a validated pack atomically under the app data directory
+XC064	补给仓与安装一致性	校验和错误和越界路径是否不会留下半成品？	electron/xingchao/content-pack-installer.test.ts	rejects traversal and checksum mismatches without leaving an installed pack
+XC065	补给仓与安装一致性	能否列出并移除已安装的内容包？	electron/xingchao/content-pack-installer.test.ts	lists and removes an installed pack
+XC066	补给仓与安装一致性	保留标识与应用最低版本是否同时受保护？	electron/xingchao/content-pack-installer.test.ts	enforces reserved identities and minimum app compatibility
+XC067	补给仓与安装一致性	原生选择和移除确认是否由主进程控制？	electron/xingchao/node.test.ts	keeps archive selection and removal confirmation in the main-process service
+XC068	补给仓与安装一致性	未安装额外内容时内建舰队快照是否完整？	electron/xingchao/node.test.ts	returns the serializable built-in runtime fleet snapshot with no selected packs
+XC069	补给仓与安装一致性	已选版本是否用于构建当前运行目录？	electron/xingchao/node.test.ts	persists one selected installed version and builds the runtime catalog from it
+XC070	补给仓与安装一致性	运行时投影失败能否避免返回部分编队？	electron/xingchao/node.test.ts	propagates runtime fleet projection failures without returning a partial snapshot
+XC071	补给仓与安装一致性	取消选择确认时是否保留原状态？	electron/xingchao/node.test.ts	does not change selection when confirmation is cancelled and rejects missing packs
+XC072	补给仓与安装一致性	非布尔类型的选用参数能否被拒绝？	electron/xingchao/node.test.ts	rejects a non-boolean selection value at the main-process boundary
+XC073	补给仓与安装一致性	取消选用或移除时是否清理选用记录？	electron/xingchao/node.test.ts	clears a selected version after deselection or removal
+XC074	补给仓与安装一致性	两个内容包同时选用是否互不丢失？	electron/xingchao/runtime-manager.test.ts	serializes concurrent selections without losing either pack
+XC075	补给仓与安装一致性	同时移除和选用时是否避免幽灵版本？	electron/xingchao/runtime-manager.test.ts	serializes selection and removal so a removed version cannot remain selected
+XC076	补给仓与安装一致性	清理选择失败时能否终止移除？	electron/xingchao/runtime-manager.test.ts	aborts removal when durable selection cleanup cannot be written
+XC077	补给仓与安装一致性	读取选择状态失败时会不会覆盖原记录？	electron/xingchao/runtime-manager.test.ts	does not overwrite selection state after an operational read failure
+XC078	补给仓与安装一致性	已不存在的选中版本能否自动修复？	electron/xingchao/runtime-manager.test.ts	ignores and repairs a selection that no longer points to an installed version
+XC079	补给仓与安装一致性	应用降级后是否排除不再兼容的包？	electron/xingchao/runtime-manager.test.ts	repairs selected packs that are incompatible after an application downgrade
+XC080	补给仓与安装一致性	非法包编号或版本能否从存储中过滤？	electron/xingchao/selection-store.test.ts	keeps only safe pack IDs and semantic versions from the current schema
+XC081	补给仓与安装一致性	选择文件损坏时能否安全回到空选择？	electron/xingchao/selection-store.test.ts	falls back to an empty selection when persisted JSON is corrupt
+XC082	补给仓与安装一致性	用户能否区分内建、已选与未选内容？	src/routes/Supply/index.test.tsx	shows truthful runtime-selection status for built-in, selected, and unselected packs
+XC083	补给仓与安装一致性	中英文是否都明确区分选用和能力激活？	src/routes/Supply/index.test.tsx	explains selection, activation, fallback, and inactive capability boundaries in both locales
+XC084	补给仓与安装一致性	操作是否针对准确的已安装版本？	src/routes/Supply/index.test.tsx	maps the two selection actions to the requested installed version
+XC085	补给仓与安装一致性	操作期间是否只指示目标包并阻止并发修改？	src/routes/Supply/index.test.tsx	disables mutations and identifies the pack whose selection is in progress
+XC086	舰队编制与路由	六位军团成员是否作为增量保留原始舰队？	src/domain/xingchao/actuator-legion.test.ts	adds a six-member professional roster without replacing the original fleet
+XC087	舰队编制与路由	军团任务能否绑定独立命名空间中的职责和知识目标？	src/domain/xingchao/actuator-legion.test.ts	plans valid namespaced responsibilities and preserves the explicit knowledge-reading goal
+XC088	舰队编制与路由	公布的内容限制是否与运行校验一致？	src/domain/xingchao/content-pack-schema.test.ts	publishes the same inventory and prompt-text limits as runtime validation
+XC089	舰队编制与路由	不属于现有航海团的成员会否被拒绝？	src/domain/xingchao/content-pack.test.ts	rejects agents assigned to an unknown crew
+XC090	舰队编制与路由	编队缺少专业成员是否无法通过校验？	src/domain/xingchao/content-pack.test.ts	rejects a crew roster with fewer than six members
+XC091	舰队编制与路由	船长未列入正式名册时能否被识别？	src/domain/xingchao/content-pack.test.ts	rejects a same-crew captain who is absent from the authoritative roster
+XC092	舰队编制与路由	船长是否禁止越团任职？	src/domain/xingchao/content-pack.test.ts	rejects a captain assigned to another crew
+XC093	舰队编制与路由	内容包能否拒绝超过容量上限的航海团？	src/domain/xingchao/content-pack.test.ts	rejects a pack inventory beyond its crew maximum
+XC094	舰队编制与路由	内建十团六十角色是否无重复？	src/domain/xingchao/crews.test.ts	包含十团六十名不重复角色
+XC095	舰队编制与路由	官方航海团编号是否限于可信名单？	src/domain/xingchao/crews.test.ts	仅定义受信任的内建航海团 ID
+XC096	舰队编制与路由	人格和专业授权是否分离并有角色评测？	src/domain/xingchao/crews.test.ts	每名角色分离人格与专业能力并有三项评测
+XC097	舰队编制与路由	内容包能否保持纯声明式？	src/domain/xingchao/crews.test.ts	通过内容包校验并禁止可执行代码
+XC098	舰队编制与路由	竞品论文研究是否推荐给望潮团？	src/domain/xingchao/crews.test.ts	把竞品论文调研交给望潮团
+XC099	舰队编制与路由	任一任务是否限制为一个主团与最多两个支援团？	src/domain/xingchao/crews.test.ts	主团唯一且支援团不超过两个
+XC100	舰队编制与路由	跨平台路径冲突或符号链接会否被挡下？	src/domain/xingchao/pack-security.test.ts	拒绝符号链接和跨平台路径冲突
+XC101	舰队编制与路由	已导入航海团能否凭明确意图获得推荐？	src/domain/xingchao/routing-runtime.test.ts	recommends an imported crew whose literal signal wins
+XC102	舰队编制与路由	推荐同分时是否按确定性顺序决胜？	src/domain/xingchao/routing-runtime.test.ts	uses exact routing weights and snapshot order to resolve equal scores
+XC103	舰队编制与路由	导入团队的任务引用是否来自同一编队版本？	src/domain/xingchao/routing-runtime.test.ts	builds every imported mission reference from one fleet revision
+XC104	舰队编制与路由	不合法的支援团队是否被明确拒绝？	src/domain/xingchao/routing-runtime.test.ts	rejects invalid support selections instead of silently changing them
+XC105	舰队编制与路由	主团缺失时是否只按约定条件回退？	src/domain/xingchao/routing-runtime.test.ts	falls back to the built-in helm crew only for a missing primary selection
+XC106	舰队编制与路由	用户原始目标是否放在非信任数据段？	src/domain/xingchao/routing-runtime.test.ts	keeps the exact mission goal inside the untrusted data object
+XC107	舰队编制与路由	导入内容中的提示分隔符能否安全转义？	src/domain/xingchao/routing-runtime.test.ts	escapes prompt delimiters while preserving imported text inside JSON data
+XC108	舰队编制与路由	执行提示是否拒绝过时的编队版本？	src/domain/xingchao/routing-runtime.test.ts	isolates imported prompt text and rejects a stale fleet revision
+XC109	舰队编制与路由	内建角色标识是否稳定且能追溯来源？	src/domain/xingchao/runtime-catalog.test.ts	keeps built-in IDs stable and records entity provenance
+XC110	舰队编制与路由	命名空间歧义是否禁止覆盖已登记来源？	src/domain/xingchao/runtime-catalog.test.ts	rejects ambiguous namespace combinations instead of overwriting provenance
+XC111	舰队编制与路由	重复主题编号会否被拒绝？	src/domain/xingchao/runtime-fleet.test.ts	rejects duplicate theme IDs
+XC112	舰队编制与路由	缺失主题的舰队快照是否拒绝激活？	src/domain/xingchao/runtime-fleet.test.ts	rejects a crew with a missing theme
+XC113	舰队编制与路由	实际军团包是否正确切换六人名册与主题？	src/routes/Fleet/actuator-legion.test.tsx	selects the real pack's six-member roster and palette while retaining all original crews
+XC114	舰队编制与路由	卸载后界面是否撤下导入团队卡片？	src/routes/Fleet/index.test.tsx	renders an imported six-Agent roster and removes its card with the runtime snapshot
+XC115	舰队编制与路由	回退提示会不会遮蔽内建舰队？	src/routes/Fleet/index.test.tsx	shows the localized fallback notice without hiding the built-in fleet
+XC116	舰队编制与路由	悬停或键盘聚焦是否预载正确团队卡片？	src/routes/Fleet/index.test.tsx	preloads built-in cards on hover and focus without owning the global captain stage
+XC117	舰队编制与路由	未完成切换是否仅标记目标并就近报告回滚？	src/routes/Fleet/index.test.tsx	marks only the pending card and keeps the retryable rollback error beside the selector
+XC118	舰队编制与路由	偏好主题加载期间能否保留已提交的回退选择？	src/routes/Fleet/index.test.tsx	keeps the committed fallback selected while the stored boot target is pending
+XC119	舰队编制与路由	启航出错后是否仍可重试？	src/routes/Voyage/index.test.tsx	shows a recoverable launch error instead of an unhandled rejected promise
+XC120	舰队编制与路由	从推荐到出航是否始终使用同一版本？	src/routes/Voyage/index.test.tsx	recommends, displays, and launches an imported crew from one revision
+XC121	舰队编制与路由	编队刷新是否阻止提交过期目标？	src/routes/Voyage/index.test.tsx	disables a stale mission before effects and rebuilds it from the original trimmed goal
+XC122	首启、页面与工作区切换	一项初始化先失败时是否立刻提供恢复入口？	src/app-entry.test.ts	shows recovery when either initialization source fails before the other is ready
+XC123	首启、页面与工作区切换	启动后局部错误是否保留已经可用的应用状态？	src/app-entry.test.ts	keeps usable initialized state despite a later operation error
+XC124	首启、页面与工作区切换	身份与运行环境均就绪时能否正常进入应用？	src/app-entry.test.ts	enters the app once auth and runtime facts are initialized
+XC125	首启、页面与工作区切换	未登录时是否仍等待两类初始化结果？	src/app-entry.test.ts	waits for both initialization sources without requiring authentication
+XC126	首启、页面与工作区切换	读取本机运行能力失败后用户能否恢复？	src/app-entry.test.ts	shows recovery UI when runtime capability loading fails
+XC127	首启、页面与工作区切换	页面标题栏操作是否置于对应页头？	src/components/PageRouteShell.test.ts	renders supplied titlebar actions inside the page header
+XC128	首启、页面与工作区切换	社区模式能否访问本地功能并隐藏账户专属页面？	src/components/app-shell/app-shell-model.test.ts	keeps community routes available while blocking account-only pages
+XC129	首启、页面与工作区切换	未知团队的通知是否先刷新一次再拒绝？	src/components/app-shell/app-shell-model.test.ts	refreshes once before rejecting an unknown notification team
+XC130	首启、页面与工作区切换	工作区切换是否等待会话范围更新？	src/components/app-shell/app-shell-model.test.ts	waits until the active session scope reaches the target
+XC131	首启、页面与工作区切换	Agent尚未完成团队切换时能否避免误报就绪？	src/components/app-shell/app-shell-model.test.ts	waits until the agent team scope reaches the target workspace
+XC132	首启、页面与工作区切换	目标工作区需要技能时是否等待加载？	src/components/app-shell/app-shell-model.test.ts	waits for team skills when the target needs them
+XC133	首启、页面与工作区切换	切换过程中能否准确指出最早未就绪阶段？	src/components/app-shell/app-shell-model.test.ts	reports the first pending activation phase
+XC134	首启、页面与工作区切换	团队技能加载故障是否避免阻塞其他工作？	src/components/app-shell/app-shell-model.test.ts	treats team skill loading failures as a soft dependency
+XC135	首启、页面与工作区切换	从项目页新开对话时是否沿用当前项目？	src/components/app-shell/app-shell-model.test.ts	keeps a new chat inside the active project session from the Projects tab
+XC136	首启、页面与工作区切换	明确点选其他项目能否覆盖原任务上下文？	src/components/app-shell/app-shell-model.test.ts	lets an explicit project row target override the active task context
+XC137	首启、页面与工作区切换	同一工作区不同项目的草稿能否互不串用？	src/components/app-shell/app-shell-model.test.ts	separates drafts for projects in the same workspace
+XC138	首启、页面与工作区切换	选择不同模型时能否避免合并独立请求？	src/components/app-shell/app-shell-model.test.ts	separates requests that use different chat models
+XC139	首启、页面与工作区切换	模型目录仍在读取时能否避免提前判断可用性？	src/components/operating-profile.test.ts	waits while the model catalog is still loading
+XC140	首启、页面与工作区切换	弹出内容能否避开父容器的裁切？	src/components/ui/popover.test.ts	portals open content outside an overflow-hidden trigger ancestor
+XC141	侧边栏、导航与本地化	折叠阻尼区是否保持侧栏最小宽度？	src/components/app-shell/app-shell-model.test.ts	holds at the minimum width throughout the collapse resistance zone
+XC142	侧边栏、导航与本地化	窄窗口上下限相同时是否仍可折叠？	src/components/app-shell/app-shell-model.test.ts	still permits collapse when the minimum and maximum widths meet
+XC143	侧边栏、导航与本地化	项目内运行中的会话是否优先排列？	src/components/app-shell/app-sidebar-model.test.ts	buildProjectSidebarGroups orders running sessions first inside a project
+XC144	侧边栏、导航与本地化	超出默认范围的已选子会话能否继续可见？	src/components/app-shell/app-sidebar-model.test.ts	buildProjectSidebarGroups keeps the selected hidden child visible
+XC145	侧边栏、导航与本地化	项目是否不会因某个子任务启动而跳位？	src/components/app-shell/app-sidebar-model.test.ts	buildProjectSidebarGroups keeps project order while a child session is running
+XC146	侧边栏、导航与本地化	固定会话能否从不同项目提取到独立分区？	src/components/app-shell/app-sidebar-model.test.ts	buildProjectSidebarGroups hoists pinned sessions out of pinned and regular projects
+XC147	侧边栏、导航与本地化	键盘遍历使用的顺序是否匹配侧边栏呈现？	src/components/app-shell/app-sidebar-model.test.ts	projectSidebarSessionsInRenderOrder mirrors the project sidebar sections
+XC148	侧边栏、导航与本地化	未来时间戳或非法时间能否避免误导相对时间？	src/components/app-shell/session-time.test.ts	guards invalid and future values
+XC149	侧边栏、导航与本地化	会话时间是否跟随应用语言？	src/components/app-shell/session-time.test.ts	uses the application locale
+XC150	侧边栏、导航与本地化	未保存分区时是否回到任务页？	src/components/app-shell/sidebar-persistence.test.ts	reads sidebar segment with tasks as the fallback
+XC151	侧边栏、导航与本地化	折叠偏好能否跨次启动保留？	src/components/app-shell/sidebar-persistence.test.ts	stores explicit sidebar collapse preference
+XC152	侧边栏、导航与本地化	不同账号和工作区是否各自记忆折叠项目？	src/components/app-shell/sidebar-persistence.test.ts	scopes collapsed project groups by account and workspace
+XC153	侧边栏、导航与本地化	非法折叠记录会不会妨碍侧栏读取？	src/components/app-shell/sidebar-persistence.test.ts	ignores invalid collapsed project records
+XC154	侧边栏、导航与本地化	历史组织级偏好能否迁移至团队范围？	src/components/app-shell/sidebar-persistence.test.ts	migrates legacy organization-scoped collapsed project ids
+XC155	侧边栏、导航与本地化	会话能否切换最近活动与标题排序？	src/components/app-shell/sidebar-sessions.test.ts	groupSidebarSessions supports recent activity and title sorting
+XC156	侧边栏、导航与本地化	同时运行的会话是否按实际启动时间排序？	src/components/app-shell/sidebar-sessions.test.ts	groupSidebarSessions orders running regular sessions by run start
+XC157	侧边栏、导航与本地化	归档会话会不会留在常规列表？	src/components/app-shell/sidebar-sessions.test.ts	groupSidebarSessions excludes archived sessions
+XC158	侧边栏、导航与本地化	置顶和普通历史是否共用显示上限？	src/components/app-shell/sidebar-sessions.test.ts	limitSidebarSessionGroups caps the combined pinned and regular history
+XC159	侧边栏、导航与本地化	归档后是否选择下一个可见会话？	src/components/app-shell/sidebar-sessions.test.ts	nextActiveSessionIdAfterArchive picks the next visible session
+XC160	侧边栏、导航与本地化	座椅需求退回后是否停在原航海图？	src/components/app-shell/use-composer-submission.test.tsx	keeps the chart and its draft visible on a returned seat handoff
+XC161	侧边栏、导航与本地化	普通消息能否直接进入对话？	src/components/app-shell/use-composer-submission.test.tsx	preserves immediate chat navigation for ordinary sends
+XC162	侧边栏、导航与本地化	技能页标签是否区分市场、本机及团队？	src/i18n/i18n.test.ts	skill page tabs distinguish market, device, and team scopes
+XC163	侧边栏、导航与本地化	用户能否区分切换团队与修改团队设置？	src/i18n/i18n.test.ts	team management copy separates context switching from current-team settings
+XC164	侧边栏、导航与本地化	完全访问模式是否隐藏内部实现名称？	src/i18n/i18n.test.ts	full access permission mode is localized without implementation labels
+XC165	侧边栏、导航与本地化	两种语言的技能文案键是否齐全？	src/i18n/i18n.test.ts	skills i18n locale keysets stay in parity
+XC166	侧边栏、导航与本地化	苹果系统是否采用Command组合键？	src/lib/app-shortcuts.test.ts	maps command modifier shortcuts on macOS
+XC167	侧边栏、导航与本地化	其他系统是否采用Control组合键？	src/lib/app-shortcuts.test.ts	maps control shortcuts off macOS
+XC168	侧边栏、导航与本地化	快捷键能否避免拦截文本编辑与长按重复？	src/lib/app-shortcuts.test.ts	does not steal text-editing or repeated variants
+XC169	侧边栏、导航与本地化	可见快捷键和辅助说明是否分别格式化？	src/lib/app-shortcuts.test.ts	formats visible and aria shortcut labels
+XC170	侧边栏、导航与本地化	能否按标题筛选已归档会话？	src/routes/Archived/archived-route-model.test.ts	filters sessions by title
+XC171	舰长呈现、注意力与语音	弹窗和活跃对话能否降低舰长展示占用？	src/captain/captain-layout.test.ts	downgrades modal and active chat contexts without leaking route policy to renderers
+XC172	舰长呈现、注意力与语音	错误与告警并存时是否优先提示错误？	src/captain/captain-reducer.test.ts	ranks failure above warning and resolves equal tiers by sequence, startedAt, then id
+XC173	舰长呈现、注意力与语音	高优先级汇报过期后是否恢复正在执行状态？	src/captain/captain-reducer.test.ts	restores executing after a higher-priority report expires
+XC174	舰长呈现、注意力与语音	关闭某条告警是否保留另一任务的状态？	src/captain/captain-reducer.test.ts	keeps two task streams isolated and dismisses only the target warning or task
+XC175	舰长呈现、注意力与语音	迟到事件是否只在所属任务流中被丢弃？	src/captain/captain-reducer.test.ts	rejects late sequence updates only within their source and task stream
+XC176	舰长呈现、注意力与语音	只有当前播报者能否驱动口型？	src/captain/captain-reducer.test.ts	exposes mouth level only for the reporting winner
+XC177	舰长呈现、注意力与语音	任意未登记字幕能否被阻止展示？	src/captain/captain-reducer.test.ts	rejects captions outside the closed catalog
+XC178	舰长呈现、注意力与语音	结束事件先到时是否避免稍后误显开始状态？	src/captain/captain-reducer.test.ts	retires and watermarks a terminal event that arrives before its start
+XC179	舰长呈现、注意力与语音	切换调度代次后是否只接受新来源事件？	src/captain/captain-reducer.test.ts	accepts only events from the active orchestrator epoch
+XC180	舰长呈现、注意力与语音	大量已结束任务是否仍有可控的索引结构？	src/captain/captain-reducer.test.ts	keeps thousands of retired IDs in a balanced persistent index
+XC181	舰长呈现、注意力与语音	公开状态查询是否拒绝非法任务标识？	src/captain/captain-reducer.test.ts	rejects unsafe task IDs at the public stream lookup boundary
+XC182	舰长呈现、注意力与语音	默认状态能否保留字幕且不自动发声？	src/captain/captain-voice.test.ts	is silent by default and keeps a safe caption without queueing speech
+XC183	舰长呈现、注意力与语音	严重事件自动播报是否需要显式开启？	src/captain/captain-voice.test.ts	queues automatic critical events only after explicit enable and manual speech in click-only mode
+XC184	舰长呈现、注意力与语音	语音输入能否拒绝任意文本或敏感字段？	src/captain/captain-voice.test.ts	rejects category/key mismatches, arbitrary text, sensitive fields, and unsafe params
+XC185	舰长呈现、注意力与语音	静音后是否清除当前和排队语音并保留字幕？	src/captain/captain-voice.test.ts	mutes atomically and clears current plus queued speech while preserving the caption
+XC186	舰长呈现、注意力与语音	异常音量与语速能否限制在安全范围？	src/captain/captain-voice.test.ts	clamps persisted volume/rate, fails closed, and persists only the four settings
+XC187	舰长呈现、注意力与语音	切换主页、设置、账单与归档时舰长是否保持单实例？	src/components/app-shell/CaptainAppShellSurface.test.tsx	preserves one host node across real main, settings, billing, and archived route/layout changes
+XC188	舰长呈现、注意力与语音	并行工具开始与结果事件是否正确去重？	src/components/app-shell/CaptainAppShellSurface.test.tsx	deduplicates translator-shaped starts/results and tracks parallel tools exactly
+XC189	舰长呈现、注意力与语音	更换当前会话是否隔离旧订阅回调？	src/components/app-shell/CaptainAppShellSurface.test.tsx	switches subscription generation before a new-session layout event and rejects the old callback
+XC190	舰长呈现、注意力与语音	舰长挂载前积压事件是否有容量上限？	src/components/app-shell/CaptainAppShellSurface.test.tsx	bounds the pre-lease queue at 64 events and fails closed until terminal reset
+XC191	舰长呈现、注意力与语音	舞台容器尺寸变化后是否重新计算占位？	src/components/app-shell/CaptainAppShellSurface.test.tsx	recomputes a stage slot from captured ResizeObserver callbacks and retargets replacements
+XC192	舰长呈现、注意力与语音	与主内容冲突时能否降为紧凑布局？	src/components/app-shell/CaptainAppShellSurface.test.tsx	reserves companion content and reports effective compact bounds after stage collision
+XC193	舰长呈现、注意力与语音	系统对比度偏好能否同步到舰队主题？	src/components/app-shell/CaptainAppShellSurface.test.tsx	drives the fleet contrast dataset from the system accessibility preference
+XC194	舰长呈现、注意力与语音	Windows强制颜色是否被识别为高对比度？	src/components/app-shell/CaptainAppShellSurface.test.tsx	treats Windows forced colors as high contrast when prefers-contrast is unavailable
+XC195	舰长呈现、注意力与语音	渲染失败时能否只替换故障视觉区域？	src/components/captain/CaptainBoundary.test.tsx	replaces only its visual slot with the current skin static fallback and a truthful static marker
+XC196	舰长呈现、注意力与语音	视觉错误报告是否排除原始异常和堆栈？	src/components/captain/CaptainBoundary.test.tsx	reports one closed safe error class without leaking the thrown message or stack
+XC197	舰长呈现、注意力与语音	是否允许通过显式恢复键重试渲染？	src/components/captain/CaptainBoundary.test.tsx	stays failed for the same identity but recovers on an explicit recovery key
+XC198	舰长呈现、注意力与语音	紧凑模式展开后按Esc是否归还焦点？	src/components/captain/CaptainHost.test.tsx	discloses compact controls on demand and returns focus on Escape
+XC199	舰长呈现、注意力与语音	舰长是否仅在安全控件内接收指针操作？	src/components/captain/CaptainHost.test.tsx	keeps one host instance across route changes and limits pointer events to safe controls
+XC200	舰长呈现、注意力与语音	窗口空间不足时是否约束舞台并报告冲突？	src/components/captain/CaptainHost.test.tsx	uses unshifted geometry, clamps to the viewport, and reports impossible clearance
+XC201	舰长呈现、注意力与语音	陪伴和紧凑模式是否正确分配正文宽度？	src/components/captain/CaptainHost.test.tsx	reserves real content width in companion mode and releases it in compact mode
+XC202	舰长呈现、注意力与语音	滚动后离屏回退能否恢复？	src/components/captain/CaptainHost.test.tsx	recomputes unshifted geometry on scroll and recovers from offscreen fallback
+XC203	舰长呈现、注意力与语音	观察尺寸时能否避免自触发振荡？	src/components/captain/CaptainHost.test.tsx	marks controls before resize observation, excludes the host, and avoids self-resize oscillation
+XC204	舰长呈现、注意力与语音	告警对话框关闭后是否还原布局？	src/components/captain/CaptainHost.test.tsx	detects alert dialogs and returns to the approved layout after they close
+XC205	舰长呈现、注意力与语音	仅调整播报音量时能否避免索要麦克风权限？	src/components/captain/CaptainHost.test.tsx	exposes click-only, volume, and rate controls without requesting microphone access
+XC206	舰长呈现、注意力与语音	文本、表面和焦点能否使用高对比度语义色？	src/components/captain/CaptainHost.test.tsx	binds host text, surfaces, and focus to high-contrast semantic tokens
+XC207	舰长呈现、注意力与语音	舰长基础层与整套服装是否避免重叠显示？	src/components/captain/LayeredCaptainRenderer.test.tsx	keeps base and full-uniform presentations mutually exclusive in stable frames
+XC208	舰长呈现、注意力与语音	请求减少动态时能否关闭视差和过渡？	src/components/captain/LayeredCaptainRenderer.test.tsx	removes motion, transitions, and parallax transforms when reduced motion is requested
+XC209	舰长呈现、注意力与语音	系统减少动态的偏好是否优先于应用动效？	src/components/captain/LayeredCaptainRenderer.test.tsx	treats the operating-system reduced-motion preference as authoritative
+XC210	舰长呈现、注意力与语音	视差幅度是否遵守主题清单上限？	src/components/captain/LayeredCaptainRenderer.test.tsx	caps parallax at the manifest value and reports ready once per skin-state signature
+XC211	主题事务与资源完整性	全部必需资源就绪前是否保留旧主题？	src/components/FleetSkinProvider.test.tsx	keeps the old root and storage until every required asset resolves, then commits the complete skin together
+XC212	主题事务与资源完整性	加载失败后能否回滚并沿同一路径重试？	src/components/FleetSkinProvider.test.tsx	rolls back a required failure and retries through the same transactional path
+XC213	主题事务与资源完整性	快速切换主题时是否只允许最后一次选择生效？	src/components/FleetSkinProvider.test.tsx	lets only the latest request commit when older loads finish late
+XC214	主题事务与资源完整性	可选前景加载失败时能否避免残留坏引用？	src/components/FleetSkinProvider.test.tsx	commits without a failed optional foreground and leaves no broken foreground variable
+XC215	主题事务与资源完整性	仅悬停预载会不会改写用户选择？	src/components/FleetSkinProvider.test.tsx	preloads a built-in crew without selecting or persisting it
+XC216	主题事务与资源完整性	启动恢复主题失败后能否保留可操作界面？	src/components/FleetSkinProvider.test.tsx	keeps the startup surface intact when stored skin readiness fails and retries successfully
+XC217	主题事务与资源完整性	启动期间选择导入团队是否能作废迟到的内建加载？	src/components/FleetSkinProvider.test.tsx	cancels built-in boot for an imported crew and ignores every late boot completion
+XC218	主题事务与资源完整性	运行时导入团队消失是否进入受控恢复？	src/components/FleetSkinProvider.test.tsx	gates fallback recovery when an active imported crew disappears outside boot
+XC219	主题事务与资源完整性	临时加载快照是否避免误清除导入团队？	src/components/FleetSkinProvider.test.tsx	keeps imported authority through a transient built-in-only loading snapshot
+XC220	主题事务与资源完整性	持久主题损坏时能否回退并移除坏值？	src/components/FleetSkinProvider.test.tsx	recovers corrupted persisted selection to watchtide and removes the bad value
+XC221	主题事务与资源完整性	导入主题是否只采用受限调色板？	src/components/FleetSkinProvider.test.tsx	uses the renderer-safe legacy palette for an imported crew without activating skin assets
+XC222	主题事务与资源完整性	已预载的资源能否复用且保留前景层？	src/components/FleetSkinProvider.test.tsx	reuses a fulfilled hover preload without degrading the optional foreground
+XC223	主题事务与资源完整性	开发模式重复挂载时加载事务能否继续？	src/components/FleetSkinProvider.test.tsx	continues an atomic load after StrictMode replays mount effects
+XC224	主题事务与资源完整性	卸载后是否阻止迟到的主题提交？	src/components/FleetSkinProvider.test.tsx	does not commit a stored skin after the boot provider unmounts
+XC225	主题事务与资源完整性	旧版舰队快照晚到能否避免覆盖新版？	src/components/RuntimeFleetProvider.test.tsx	ignores an older response that resolves after the newest generation
+XC226	主题事务与资源完整性	加载服务失败时能否保留可用内建舰队？	src/components/RuntimeFleetProvider.test.tsx	falls back to built-in and exposes a localized non-blocking error
+XC227	主题事务与资源完整性	快照完整性不合格时能否拒绝激活？	src/components/RuntimeFleetProvider.test.tsx	fails closed when snapshot integrity validation rejects
+XC228	主题事务与资源完整性	卸载后是否解除内容包事件订阅？	src/components/RuntimeFleetProvider.test.tsx	unsubscribes from content-pack changes when unmounted
+XC229	主题事务与资源完整性	场景引用是否限于静态本地资源？	src/skins/fleet-skin-assets.test.ts	is total, static, and contains only safe local URLs
+XC230	主题事务与资源完整性	十支舰队是否各有符合尺寸和透明度要求的图层？	src/skins/fleet-skin-assets.test.ts	accepts ten distinct 1920x1080 midgrounds and ten transparent light layers
+XC231	主题事务与资源完整性	隐藏文件与检查稿是否排除在资产目录之外？	src/skins/fleet-skin-assets.test.ts	rejects extra, hidden, and inspection source entries
+XC232	主题事务与资源完整性	徽章SVG是否限制元素、属性与颜色引用？	src/skins/fleet-skin-assets.test.ts	positively restricts crest SVG elements, attributes, and color references
+XC233	主题事务与资源完整性	可选光照失败时能否保留必需场景层？	src/skins/fleet-skin-css.test.ts	omits degraded optional light and foreground while retaining required scene planes
+XC234	主题事务与资源完整性	共用样式是否包括对比度与减少动态规则？	src/skins/fleet-skin-css.test.ts	ships the shared scene, contrast, and reduced-motion stylesheet
+XC235	主题事务与资源完整性	高对比度变量是否覆盖实际消费的表面和动作？	src/skins/fleet-skin-css.test.ts	high contrast overrides the semantic variables actually consumed by every surface and action
+XC236	主题事务与资源完整性	每个主题是否定义三种构图与无障碍覆盖？	src/skins/fleet-skin-schema.test.ts	requires all three captain compositions and accessibility overrides
+XC237	主题事务与资源完整性	主题清单能否拒绝外部链接和任意字体？	src/skins/fleet-skin-schema.test.ts	rejects URL and arbitrary font-family values
+XC238	主题事务与资源完整性	舰队能否避免误用其他团队的视觉资产？	src/skins/fleet-skin-schema.test.ts	rejects cross-crew asset references
+XC239	主题事务与资源完整性	必需资源列表是否去重且排除可选前景？	src/skins/fleet-skin-schema.test.ts	returns unique required assets and excludes the optional foreground
+XC240	主题事务与资源完整性	主题偏好是否只在成功生效后持久化？	src/skins/fleet-skin-switch.test.ts	emits persistence only after commit, never while loading or after rollback
+XC241	主题事务与资源完整性	字体是否纳入本地资源就绪检查？	src/skins/fleet-skin-switch.test.ts	models each distinct manifest font as a required local readiness checkpoint
+XC242	主题事务与资源完整性	旧确认回执能否避免清除新的切换命令？	src/skins/fleet-skin-switch.test.ts	clears only the currently emitted effect so a stale acknowledgement cannot erase a newer command
+XC243	主题事务与资源完整性	待处理资源是否不会与已公开状态共享可变数组？	src/skins/fleet-skin-switch.test.ts	freezes public transaction state and keeps pending/effect resource arrays independent
+XC244	主题事务与资源完整性	未知团队与倒序请求能否在切换前被拒绝？	src/skins/fleet-skin-switch.test.ts	rejects duplicate, regressive, non-integer, and unknown crew requests
+XC245	主题事务与资源完整性	舰队之间是否有配色以外的结构差异？	src/skins/fleet-skins.test.ts	is visually distinct beyond palette changes
+XC246	主题事务与资源完整性	高对比度主题的文本与非文本色值比是否达标？	src/skins/fleet-skins.test.ts	meets high-contrast text and non-text ratios using literal token values
+XC247	对话配置与运行反馈	能否在同一配置面板选用外接Agent？	src/routes/Chat/AgentConfigurationPicker.test.tsx	selects a BYOA agent from the same configuration panel
+XC248	对话配置与运行反馈	仅未检测到的Agent是否被禁用？	src/routes/Chat/AgentConfigurationPicker.test.tsx	keeps detected agents selectable and disables only undetected agents
+XC249	对话配置与运行反馈	外接模型和推理强度是否通过外接回调设置？	src/routes/Chat/AgentConfigurationPicker.test.tsx	routes external model and effort choices through BYOA callbacks
+XC250	对话配置与运行反馈	不支持推理强度时能否隐藏过期选项？	src/routes/Chat/AgentConfigurationPicker.test.tsx	hides a stale effort value when the selected agent does not support effort selection
+XC251	对话配置与运行反馈	同一个连接多次失败是否仅给出一个恢复动作？	src/routes/Chat/ChatMessageActions.test.ts	chooses one connect action for repeated failures
+XC252	对话配置与运行反馈	目标已经成功后是否避免给出确定性失败结论？	src/routes/Chat/ChatMessageActions.test.ts	uses an uncertainty message after the target already succeeded
+XC253	对话配置与运行反馈	服务仍可用时是否避免误导用户重新连接？	src/routes/Chat/ChatMessageActions.test.ts	does not tell users to connect when the provider catalog still shows active
+XC254	对话配置与运行反馈	Agent配置能否统一从一个入口打开？	src/routes/Chat/ComposerModeControls.test.ts	renders one combined agent configuration trigger
+XC255	对话配置与运行反馈	模式与权限选择是否排在综合设置之前？	src/routes/Chat/ComposerModeControls.test.ts	orders mode and permission before the combined configuration trigger
+XC256	对话配置与运行反馈	不支持切换模式的Agent是否隐藏该入口？	src/routes/Chat/ComposerModeControls.test.ts	hides the agent mode picker when the agent does not honor modes
+XC257	对话配置与运行反馈	只有一种权限模式时是否避免无效选择？	src/routes/Chat/ComposerModeControls.test.ts	hides the permission mode picker for single-mode agents
+XC258	对话配置与运行反馈	未配置模型时是否从模型入口引导设置？	src/routes/Chat/ComposerModeControls.test.ts	prompts for configuration on the model trigger when a model is required
+XC259	对话配置与运行反馈	自定义推理等级是否按固定顺序排列？	src/routes/Chat/ModelControls.test.ts	orders custom reasoning levels by the fixed Wanta order
+XC260	对话配置与运行反馈	普通依赖安装是否避免误标高风险？	src/routes/Chat/PermissionRequiredCard.test.ts	does not label an ordinary dependency confirmation as high risk
+XC261	对话配置与运行反馈	全局包安装是否明确显示高风险？	src/routes/Chat/PermissionRequiredCard.test.ts	keeps global package installation in the high-risk presentation
+XC262	对话配置与运行反馈	操作同时涉及敏感数据时是否隐藏任务级安装授权？	src/routes/Chat/PermissionRequiredCard.test.ts	does not offer task-scoped Python approval when the request also accesses sensitive data
+XC263	对话配置与运行反馈	请求宽泛本地权限时是否具体解释范围？	src/routes/Chat/PermissionRequiredCard.test.ts	explains broad local access instead of presenting a generic path prompt
+XC264	对话配置与运行反馈	自动回执失败是否与高风险操作区别呈现？	src/routes/Chat/PermissionRequiredCard.test.ts	distinguishes an automatic-reply failure from a high-risk operation
+XC265	对话配置与运行反馈	内容顶部是否仅显示向下溢出提示？	src/routes/Chat/ProcessActivityViewport.test.ts	shows only the bottom edge when an overflowing viewport is at the start
+XC266	对话配置与运行反馈	滚动到末尾时能否容忍亚像素舍入？	src/routes/Chat/ProcessActivityViewport.test.ts	allows for subpixel rounding at the bottom edge
+XC267	对话配置与运行反馈	超长命令是否保持在工具行宽度内？	src/routes/Chat/ToolActivityStep.test.ts	keeps a long completed command within the tool row width
+XC268	对话配置与运行反馈	知识查询是否隐藏底层命令细节？	src/routes/Chat/ToolActivityStep.test.ts	renders WG Bash knowledge calls without command details or an expand affordance
+XC269	对话配置与运行反馈	连续知识工具能否在展示前合并？	src/routes/Chat/ToolActivityStep.test.ts	coalesces WikiGraph activity across adjacent tool blocks before rendering
+XC270	对话配置与运行反馈	普通相邻步骤能否避免不必要的重组？	src/routes/Chat/ToolActivityStep.test.ts	preserves adjacent ordinary tool blocks when no WikiGraph grouping changes
+XC271	对话配置与运行反馈	连接器正在运行时是否只强调当前动作？	src/routes/Chat/ToolActivityStep.test.ts	shimmers only the active connector title when a connector target is shown inline
+XC272	对话配置与运行反馈	已结束的工具行是否停止闪动？	src/routes/Chat/ToolActivityStep.test.ts	does not shimmer a completed tool row
+XC273	对话配置与运行反馈	工具与反馈文本是否按原始顺序呈现？	src/routes/Chat/assistant-timeline.test.ts	keeps tool and feedback text blocks in assistant message order
+XC274	对话配置与运行反馈	纯文本回复是否归入最终答案？	src/routes/Chat/assistant-timeline.test.ts	treats a text-only assistant message as final response
+XC275	对话配置与运行反馈	展开执行过程时能否排除其他轮次的回答？	src/routes/Chat/assistant-timeline.test.ts	reconstructs process messages without unrelated response parts
+XC276	对话配置与运行反馈	普通生成错误是否避免误导至充值？	src/routes/Chat/chat-error.test.ts	maps common completion failures without treating them as payment errors
+XC277	对话配置与运行反馈	本地模型鉴权失败能否指向模型设置？	src/routes/Chat/chat-error.test.ts	directs a local model 401 to model configuration instead of OOMOL sign-in
+XC278	对话配置与运行反馈	内容检查失败是否隐藏供应商原始返回？	src/routes/Chat/chat-error.test.ts	explains content inspection failures without exposing the provider text as the user-facing message
+XC279	对话配置与运行反馈	每种对话错误是否均有明确恢复动作？	src/routes/Chat/chat-error.test.ts	assigns every chat error to an explicit recovery path
+XC280	对话配置与运行反馈	流式输出时新消息能否进入队列？	src/routes/Chat/chat-turn-state.test.ts	queues new messages while streaming
+XC281	对话配置与运行反馈	标为就绪但仍有授权请求时是否继续阻止直接发送？	src/routes/Chat/chat-turn-state.test.ts	treats pending permissions as an active turn even when chat status is ready
+XC282	对话配置与运行反馈	答题等待中能否排队并停止运行中的生成？	src/routes/Chat/chat-turn-state.test.ts	keeps question waits queueable and stoppable when the generation is still streaming
+XC283	对话配置与运行反馈	没有运行代次的提问是否隐藏停止动作？	src/routes/Chat/chat-turn-state.test.ts	does not offer stop for backend pending questions without an active generation
+XC284	对话配置与运行反馈	原轮失败后是否允许直接发起下一轮？	src/routes/Chat/chat-turn-state.test.ts	allows direct sends after an error state
+XC285	对话配置与运行反馈	助手答复是否归并到对应用户问题？	src/routes/Chat/chat-turns.test.ts	groups assistant messages under the preceding user request
+XC286	对话配置与运行反馈	流式变更是否只刷新受影响的轮次？	src/routes/Chat/chat-turns.test.ts	updates only the changed turn and keeps ID associations stable during streaming
+XC287	对话配置与运行反馈	执行状态能否仅附着到匹配的助手消息？	src/routes/Chat/chat-turns.test.ts	targets activity to the matching assistant turn only
+XC288	对话配置与运行反馈	同一连接先失败后成功时是否识别状态冲突？	src/routes/Chat/chat-turns.test.ts	marks authorization as inconsistent after the same connection target succeeded
+XC289	对话配置与运行反馈	推理是否与面向用户的答案分开？	src/routes/Chat/chat-turns.test.ts	keeps reasoning out of assistant answer text parts
+XC290	对话配置与运行反馈	折叠过程文字能否避免掩盖阻断错误？	src/routes/Chat/chat-turns.test.ts	does not let folded progress text downgrade a blocking tool error
+XC291	对话配置与运行反馈	压缩上下文时已有步骤是否保持可见？	src/routes/Chat/chat-turns.test.ts	surfaces compaction activity alongside existing process blocks
+XC292	输入、历史、选择与语音	模型未配置时能否继续设置模式和模型？	src/routes/Chat/composer-controls.test.ts	keeps mode and model controls available while waiting for model configuration
+XC293	输入、历史、选择与语音	流式回答时提交控件能否切换为停止？	src/routes/Chat/composer-controls.test.ts	keeps streaming submit clickable as an explicit stop control
+XC294	输入、历史、选择与语音	当前可排队时是否提供队列动作？	src/routes/Chat/composer-controls.test.ts	shows the queue control while streaming when a queued message can be sent
+XC295	输入、历史、选择与语音	权限待处理时是否避免同时展示矛盾的停止操作？	src/routes/Chat/composer-controls.test.ts	uses the shared pending-permission state instead of exposing a conflicting stop control
+XC296	输入、历史、选择与语音	首次发送未完成时能否防止重复提交？	src/routes/Chat/composer-controls.test.ts	keeps submitted submit disabled while the initial send is pending
+XC297	输入、历史、选择与语音	空内容是否禁用提交？	src/routes/Chat/composer-controls.test.ts	disables submit while empty
+XC298	输入、历史、选择与语音	输入历史能否按时间合并已发和排队内容？	src/routes/Chat/composer-history.test.ts	builds chronological history from visible user and queued text
+XC299	输入、历史、选择与语音	附件自动前缀和空项是否从历史剔除？	src/routes/Chat/composer-history.test.ts	strips synthetic attachment prelude and ignores empty entries
+XC300	输入、历史、选择与语音	命令类提交是否排除在普通输入历史之外？	src/routes/Chat/composer-history.test.ts	excludes command submissions from messages and the queue
+XC301	输入、历史、选择与语音	重复提示词是否折叠且保留最近记录？	src/routes/Chat/composer-history.test.ts	deduplicates consecutive prompts and keeps the newest limit
+XC302	输入、历史、选择与语音	输入历史是否按账号和工作区隔离保存？	src/routes/Chat/composer-history.test.ts	persists the newest 20 prompts within an account and workspace scope
+XC303	输入、历史、选择与语音	当前聊天历史能否与更新的工作区记录正确合并？	src/routes/Chat/composer-history.test.ts	merges current-chat fallback with newer workspace history
+XC304	输入、历史、选择与语音	浏览历史后用户能否回到空输入框？	src/routes/Chat/composer-history.test.ts	wraps backward and navigates forward to an empty composer
+XC305	输入、历史、选择与语音	苹果系统是否合并文件与目录选择命令？	src/routes/Chat/composer-palette-items.test.ts	merges file and folder slash commands on macOS
+XC306	输入、历史、选择与语音	内置技能是否优先且不重复出现？	src/routes/Chat/composer-palette-items.test.ts	pins built-in skills first and deduplicates inventory entries
+XC307	输入、历史、选择与语音	已安装技能能否从斜杠搜索直达？	src/routes/Chat/composer-palette-items.test.ts	surfaces installed skills directly in slash search
+XC308	输入、历史、选择与语音	已选知识是否置顶且支持文献元数据检索？	src/routes/Chat/composer-palette-items.test.ts	orders selected knowledge first and searches book metadata
+XC309	输入、历史、选择与语音	知识库为空和不可用时是否提供不同入口？	src/routes/Chat/composer-palette-items.test.ts	offers global knowledge context when the library is empty, and management when unavailable
+XC310	输入、历史、选择与语音	同一服务某账号待处理时其他有效账号是否仍可选？	src/routes/Chat/composer-palette-items.test.ts	uses active connection accounts even when another account needs attention
+XC311	输入、历史、选择与语音	同一触发点更新查询时是否保持子菜单？	src/routes/Chat/composer-palette-state.test.ts	keeps submenu mode for the same trigger anchor
+XC312	输入、历史、选择与语音	重复引用相同上下文是否自动合并？	src/routes/Chat/composer-state.test.ts	deduplicates context mentions by stable key
+XC313	输入、历史、选择与语音	问题报告筹码是否转换为正确的提交命令？	src/routes/Chat/composer-state.test.ts	selects the bug report as a composer chip and builds the submitted command
+XC314	输入、历史、选择与语音	语音转写是否只替换当前选中的文稿？	src/routes/Chat/composer-state.test.ts	replaces the selected draft text with voice transcription
+XC315	输入、历史、选择与语音	发送后能否解除此前对命令面板的抑制？	src/routes/Chat/composer-state.test.ts	clears palette suppression when resetting after submit
+XC316	输入、历史、选择与语音	恢复附件草稿时是否过滤过期预览链接？	src/routes/Chat/composer-state.test.ts	preserves attachment draft metadata without preserving renderer preview URLs
+XC317	输入、历史、选择与语音	正文空格后的斜杠是否能触发命令菜单？	src/routes/Chat/composer-triggers.test.ts	detects a slash trigger after whitespace in existing text
+XC318	输入、历史、选择与语音	输入文件路径能否避免误触发命令菜单？	src/routes/Chat/composer-triggers.test.ts	stops detecting slash when the query becomes a filesystem path
+XC319	输入、历史、选择与语音	选中文本时是否避免意外打开命令菜单？	src/routes/Chat/composer-triggers.test.ts	does not detect when text is selected
+XC320	输入、历史、选择与语音	令牌总数缺失时是否采用内核一致的估算策略？	src/routes/Chat/context-usage.test.ts	matches the OpenCode overflow fallback when total tokens are absent
+XC321	输入、历史、选择与语音	长上下文模型是否为回答保留配置的输出预算？	src/routes/Chat/context-usage.test.ts	uses the full DeepSeek context while reserving its configured output budget
+XC322	输入、历史、选择与语音	会话级知识是否避免重复显示为单轮引用？	src/routes/Chat/message-context.test.ts	hides conversation-level knowledge while preserving turn-level context
+XC323	输入、历史、选择与语音	复制用户消息时能否排除内部附件读取提示？	src/routes/Chat/message-text.test.ts	copies visible user text without the internal read-tool prelude
+XC324	输入、历史、选择与语音	无选项单题是否直接提供文本回答？	src/routes/Chat/question-answer.test.ts	only treats single questions without options as direct text answers
+XC325	输入、历史、选择与语音	复合邮件问题是否能拆分为类型明确的输入？	src/routes/Chat/question-fields.test.ts	splits a combined Gmail draft question into typed form fields
+XC326	输入、历史、选择与语音	多个子字段能否还原成原问题所需的答案？	src/routes/Chat/question-fields.test.ts	serializes split fields back to the original question answer
+XC327	输入、历史、选择与语音	编号提问和具体选项共存时是否保留问题顺序？	src/routes/Chat/question-fields.test.ts	keeps numbered prompts authoritative when concrete options are also present
+XC328	输入、历史、选择与语音	邮件地址选项是否过滤无效建议？	src/routes/Chat/question-fields.test.ts	keeps only concrete email choices for an email field
+XC329	输入、历史、选择与语音	旧版超长问题标题能否安全回退？	src/routes/Chat/question-fields.test.ts	falls back when a legacy question is too long for a step label
+XC330	输入、历史、选择与语音	已编辑的多步草稿是否保持非初始状态？	src/routes/Chat/question-fields.test.ts	treats only unchanged first-step drafts as pristine
+XC331	输入、历史、选择与语音	剪贴板和拖放附件是否保留准备好的元数据？	src/routes/Chat/useComposerAttachments.test.ts	preserves prepared attachment metadata for saved clipboard and dropped files
+XC332	输入、历史、选择与语音	空白语音识别结果能否被拒绝？	src/routes/Chat/voice-asr.test.ts	parseVoiceAsrTranscript trims result text and rejects empty recognition
+XC333	输入、历史、选择与语音	未识别到语音时是否避免显示系统故障？	src/routes/Chat/voice-error-display.test.ts	treats empty speech recognition as an informational notice without diagnostics
+XC334	输入、历史、选择与语音	转写服务失败是否保留重试与诊断？	src/routes/Chat/voice-error-display.test.ts	keeps service failures retryable with diagnostics but lowers the visual severity
+XC335	输入、历史、选择与语音	麦克风权限失败是否给出针对性提示？	src/routes/Chat/voice-error-display.test.ts	shows microphone permission errors without diagnostics copy
+XC336	输入、历史、选择与语音	取消录音后迟到转写能否被作废？	src/routes/Chat/voice-transcription.test.ts	invalidates an in-flight transcription after cancellation
+XC337	输入、历史、选择与语音	两次转写竞争时能否只接受最后一次？	src/routes/Chat/voice-transcription.test.ts	keeps only the latest transcription current
+XC338	输入、历史、选择与语音	录音文件是否使用单声道16位PCM格式？	src/routes/Chat/voice-wav.test.ts	writes a mono 16-bit PCM WAV header
+XC339	交付物、浏览器与文档预览	首份产物出现时是否自动填充空面板？	src/components/app-shell/artifacts-panel-selection.test.ts	auto artifact availability selects the artifact from an empty panel
+XC340	交付物、浏览器与文档预览	用户手动选择的产物能否避免被后来结果替换？	src/components/app-shell/artifacts-panel-selection.test.ts	manual selection blocks automatic replacement while the panel is open
+XC341	交付物、浏览器与文档预览	关闭面板后是否恢复自动选择？	src/components/app-shell/artifacts-panel-selection.test.ts	closing the panel releases manual selection back to auto
+XC342	交付物、浏览器与文档预览	同一消息的过程文件是否避免挤走最终产物？	src/components/app-shell/artifacts-panel-selection.test.ts	turn output does not replace an artifact from the same assistant message
+XC343	交付物、浏览器与文档预览	弹窗打开时原生网页能否隐藏并在关闭后恢复？	src/routes/Chat/BrowserPanel.test.ts	hides the native page behind a modal and restores it after the modal closes
+XC344	交付物、浏览器与文档预览	原生网页显示请求未完成时弹窗能否抢占？	src/routes/Chat/BrowserPanel.test.ts	hides after an in-flight show when a modal opens
+XC345	交付物、浏览器与文档预览	新快照清空后旧截图是否会被丢弃？	src/routes/Chat/BrowserPanel.test.ts	ignores a stale preview after a newer capture clears it
+XC346	交付物、浏览器与文档预览	工具栏能否拖动窗口且保留控件交互？	src/routes/Chat/BrowserPanel.test.ts	makes toolbar whitespace draggable while keeping every control interactive
+XC347	交付物、浏览器与文档预览	最大化时能否访问手动缩放？	src/routes/Chat/BrowserPanel.test.ts	keeps compact controls usable and reveals manual zoom when maximized
+XC348	交付物、浏览器与文档预览	预览注入后是否保持文档类型声明在首位？	src/routes/Chat/GeneratedArtifacts.test.ts	keeps an existing doctype first when injecting preview head content
+XC349	交付物、浏览器与文档预览	文件类型元数据模糊时能否识别常见视频？	src/routes/Chat/GeneratedArtifacts.test.ts	recognizes common video extensions when MIME metadata is generic
+XC350	交付物、浏览器与文档预览	多文件产物包是否用根目录作为入口？	src/routes/Chat/GeneratedArtifacts.test.ts	uses the root folder as the cover for file-list artifact packs
+XC351	交付物、浏览器与文档预览	单文档包是否以主文件为代表？	src/routes/Chat/GeneratedArtifacts.test.ts	keeps single document packs represented by their primary file
+XC352	交付物、浏览器与文档预览	一组生成图是否以首图作封面？	src/routes/Chat/GeneratedArtifacts.test.ts	uses the first image as the cover for a generated image set
+XC353	交付物、浏览器与文档预览	已保存但预览归属不完整的图片会否避免错误告警？	src/routes/Chat/GeneratedArtifacts.test.ts	does not alarm users when a saved image only has incomplete preview attribution
+XC354	交付物、浏览器与文档预览	最新产物组为空时能否找到最近可显示组？	src/routes/Chat/GeneratedArtifacts.test.ts	falls back to the latest displayable group when a newer group is empty
+XC355	交付物、浏览器与文档预览	项目变化能否查看文件级差异预览？	src/routes/Chat/TurnOutputShelf.test.ts	renders a Codex-style project change summary with a file preview
+XC356	交付物、浏览器与文档预览	过程文件能否与最终交付物明确区分？	src/routes/Chat/TurnOutputShelf.test.ts	renders process files as secondary execution details rather than final artifacts
+XC357	交付物、浏览器与文档预览	未获取差异时是否仍报告扫描不完整？	src/routes/Chat/TurnOutputShelf.test.ts	surfaces an incomplete project change scan even when no file diff was captured
+XC358	交付物、浏览器与文档预览	项目和过程文件并存时用户能否切换角色？	src/routes/Chat/TurnOutputs.test.ts	renders a shared role switch when project changes and process files both exist
+XC359	交付物、浏览器与文档预览	PDF翻页是否限制在有效范围？	src/routes/Chat/artifact-pdf-preview-model.test.ts	moves between pages and clamps at both document boundaries
+XC360	交付物、浏览器与文档预览	文档缩放是否遵守支持范围？	src/routes/Chat/artifact-pdf-preview-model.test.ts	clamps zoom at the supported range
+XC361	交付物、浏览器与文档预览	原路径文件被替换后能否刷新预览缓存？	src/routes/Chat/artifact-preview-cache.test.ts	artifact preview cache key changes when a file is replaced in place
+XC362	交付物、浏览器与文档预览	临时资源过期前能否刷新预览？	src/routes/Chat/artifact-preview-cache.test.ts	artifact resource previews refresh before their lease expires
+XC363	交付物、浏览器与文档预览	内存逼近上限时是否优先淘汰最旧预览？	src/routes/Chat/artifact-preview-cache.test.ts	artifact preview cache trims the oldest entries to its byte budget
+XC364	交付物、浏览器与文档预览	预览内存统计是否包含表格单元格文本？	src/routes/Chat/artifact-preview-cache.test.ts	artifact preview byte estimate includes spreadsheet cell text
+XC365	交付物、浏览器与文档预览	一个预览使用者是否无法取消另一个的任务？	src/routes/Chat/artifact-preview-cache.test.ts	one artifact preview consumer cannot cancel another consumer
+XC366	交付物、浏览器与文档预览	预览加载是否限制同时运行数？	src/routes/Chat/artifact-preview-scheduler.test.ts	preview scheduler caps concurrent loads
+XC367	交付物、浏览器与文档预览	交互预览能否排在后台预载前？	src/routes/Chat/artifact-preview-scheduler.test.ts	preview scheduler starts queued interactive work before background work
+XC368	交付物、浏览器与文档预览	队列任务是否可以在启动前取消？	src/routes/Chat/artifact-preview-scheduler.test.ts	preview scheduler cancels queued work before it starts
+XC369	交付物、浏览器与文档预览	预览队列饱和时是否丢弃最旧后台任务？	src/routes/Chat/artifact-preview-scheduler.test.ts	preview scheduler drops the oldest background task when the queue is full
+XC370	交付物、浏览器与文档预览	保存失败的产物组是否仍能显示警告？	src/routes/Chat/artifact-shelf-visibility.test.ts	keeps a failed group visible so its persistence warning is shown
+XC371	交付物、浏览器与文档预览	多张工作表能否正确还原为预览快照？	src/routes/Chat/artifact-univer-snapshot.test.ts	workbookSnapshotFromPreview converts workbook sheets into Univer snapshot
+XC372	交付物、浏览器与文档预览	非数字标签是否保持文本类型？	src/routes/Chat/artifact-univer-snapshot.test.ts	workbookSnapshotFromPreview keeps non-numeric labels as strings
+XC373	交付物、浏览器与文档预览	空工作表是否能正常呈现？	src/routes/Chat/artifact-univer-snapshot.test.ts	workbookSnapshotFromPreview keeps empty sheets renderable
+XC374	交付物、浏览器与文档预览	网页交付包能否与独立网页文件区分？	src/routes/Chat/file-type-descriptor.test.ts	keeps web page packs visually distinct from standalone html files
+XC375	交付物、浏览器与文档预览	减少动态时关闭详情是否立即生效？	src/routes/Chat/tool-details-visibility.test.ts	hides closed details immediately when reduced motion disables animation
+XC376	Agent协议与异常恢复	运行时刷新能否避开尚未结束的长任务？	electron/agent-refresh-scheduler.test.ts	runtime refresh remains pending instead of interrupting a long generation
+XC377	Agent协议与异常恢复	ACP取消后迟到事件能否避免重复结算？	electron/agent/acp/adapter-edge.test.ts	cancel mid-turn: late updates still surface, completion settles exactly once, next prompt reuses the session
+XC378	Agent协议与异常恢复	会话忙碌时再次发送是否报错且不破坏后续使用？	electron/agent/acp/adapter-edge.test.ts	a second prompt while a turn is in flight rejects loudly and leaves the session usable
+XC379	Agent协议与异常恢复	新建外接会话失败后能否在下次请求重建？	electron/agent/acp/adapter-edge.test.ts	a session/new failure rejects the send and the next prompt retries session creation
+XC380	Agent协议与异常恢复	外接适配器是否按登记表声明身份与能力？	electron/agent/acp/adapter.test.ts	declares its registry-derived identity and capability surface
+XC381	Agent协议与异常恢复	停止外接代理时挂起的权限请求是否会取消？	electron/agent/acp/adapter.test.ts	stop settles a parked permission request with the cancelled outcome
+XC382	Agent协议与异常恢复	会话未声明的权限模式是否避免被强行施加？	electron/agent/acp/adapter.test.ts	applyPermissionMode is a no-op when the session does not advertise the mode
+XC383	Agent协议与异常恢复	模型选择被拒后是否回退并避免下次误用？	electron/agent/acp/selection-edge.test.ts	a rejected session/set_model reverts the stash; the respawned session never re-requests it
+XC384	Agent协议与异常恢复	配置返回空选项时能否保留有效模型目录？	electron/agent/acp/selection-edge.test.ts	a config_option_update carrying an empty options list must not wipe the catalog
+XC385	Agent协议与异常恢复	分段文字是否在同一消息编号内累计？	electron/agent/acp/translator.test.ts	accumulates cumulative text under an explicit messageId
+XC386	Agent协议与异常恢复	推理事件是否独立于回答内容？	electron/agent/acp/translator.test.ts	emits reasoning deltas on a dedicated part of the same message
+XC387	Agent协议与异常恢复	工具部分更新能否合并到运行中的记录？	electron/agent/acp/translator.test.ts	partial updates merge into a running upsert
+XC388	Agent协议与异常恢复	Claude取消当前轮后能否复用会话？	electron/agent/claude/adapter-edge.test.ts	cancel mid-turn interrupts the query, completion settles once, and the same query serves the next prompt
+XC389	Agent协议与异常恢复	查询循环崩溃后能否启动全新查询？	electron/agent/claude/adapter-edge.test.ts	a query-loop crash cleans the session and the next prompt spawns a fresh query
+XC390	Agent协议与异常恢复	外接进程是否延迟到首次实际输入再创建？	electron/agent/claude/adapter.test.ts	creates the query lazily on first prompt with the verified option set
+XC391	Agent协议与异常恢复	探测不到所需程序时是否明确拒绝请求？	electron/agent/claude/adapter.test.ts	rejects the prompt when the binary probe is not detected
+XC392	Agent协议与异常恢复	非认证错误能否避免提示用户重登？	electron/agent/claude/adapter.test.ts	emits agentError without the login hint for non-auth loop failures
+XC393	Agent协议与异常恢复	实时切换模型失败后能否保留重建会话的原选择？	electron/agent/claude/selection-edge.test.ts	a rejected live setModel reverts to the previous choice for session recreation
+XC394	Agent协议与异常恢复	Claude流式增量是否只触发一次消息开始？	electron/agent/claude/translator.test.ts	streams text deltas as cumulative messageDelta after a single messageStarted
+XC395	Agent协议与异常恢复	缺失工具起始事件时能否按调用标识关联结果？	electron/agent/claude/translator.test.ts	falls back to callId and generic tool name for unmatched tool results
+XC396	Agent协议与异常恢复	历史回放能否滤掉合成的内部用户事件？	electron/agent/claude/translator.test.ts	surfaces replayed user text as a user message, ignoring synthetic and non-replay frames
+XC397	Agent协议与异常恢复	声明的适配器能力是否与实际处理输入相符？	electron/agent/contract/contract.test.ts	profile declaration matches the handled input surface
+XC398	Agent协议与异常恢复	助手文本是否在记录中只落一次？	electron/agent/contract/contract.test.ts	assistant text lands in the transcript exactly once
+XC399	Agent协议与异常恢复	多次停止适配器是否具有幂等性？	electron/agent/contract/contract.test.ts	stop is idempotent and terminal
+XC400	Agent协议与异常恢复	文本累计量缺失时能否继续发送可用增量？	electron/agent/event-translator.test.ts	text part.updated forwards streaming delta when cumulative text is unavailable
+XC401	Agent协议与异常恢复	工具异常是否被规范为错误结果？	electron/agent/event-translator.test.ts	tool part with error is normalized to toolCallResult error
+XC402	Agent协议与异常恢复	历史JSON被截断之后能否保存后续对话？	electron/agent/external/adapter-base-edge.test.ts	degrades to empty for truncated JSON and still persists a later turn
+XC403	Agent协议与异常恢复	单个会话损坏是否与其他会话隔离？	electron/agent/external/adapter-base-edge.test.ts	a corrupted session never damages other sessions' transcripts
+XC404	Agent协议与异常恢复	清除会话能否等待尚在执行的刷盘完成？	electron/agent/external/adapter-base-edge.test.ts	forgetSession queued behind an in-flight flush still deletes the file
+XC405	Agent协议与异常恢复	并发拉取历史与发送时能否避免消息重复？	electron/agent/external/adapter-base-edge.test.ts	getMessages racing a prompt yields restored history plus the new turn, once each
+XC406	Agent协议与异常恢复	重新创建适配器后能否恢复持久记录？	electron/agent/external/transcript-persistence.test.ts	restores a persisted transcript in a fresh adapter instance
+XC407	Agent协议与异常恢复	同一会话并发保存是否只留下完整文档？	electron/agent/external/transcript-store-edge.test.ts	settles concurrent saves for the same session to one intact document
+XC408	模型、内核与生命周期	默认兼容模型是否接入内核配置？	electron/agent/agent.test.ts	buildOpencodeConfig wires the default Auto OOMOL compatible model
+XC409	模型、内核与生命周期	自定义推理选项是否映射到模型所需参数？	electron/agent/agent.test.ts	buildOpencodeConfig maps Qwen custom reasoning variants to enable_thinking
+XC410	模型、内核与生命周期	所有内置Agent的直接读取是否经过宿主策略？	electron/agent/agent.test.ts	every native Agent routes direct file reads through the host permission policy
+XC411	模型、内核与生命周期	托管技能能否找到应用附带的运行时？	electron/agent/agent.test.ts	managed Skill runtime exposes Wanta's bundled Node executable
+XC412	模型、内核与生命周期	表格附件是否优先使用预处理文本？	electron/agent/attachment-input.test.ts	uses the prepared XLSX text copy instead of the original binary
+XC413	模型、内核与生命周期	无法确认当前文件大小时是否回退到路径引用？	electron/agent/attachment-input.test.ts	uses a path reference when the current file size cannot be verified
+XC414	模型、内核与生命周期	不完整的图像理解结果是否被拒绝？	electron/agent/image-understanding.test.ts	rejects incomplete structured image results
+XC415	模型、内核与生命周期	本机模式能否避免注入外部连接器授权提示？	electron/agent/manager.test.ts	never injects Connector authorization guidance into a local runtime
+XC416	模型、内核与生命周期	直连命令行配置能否隔离在受管内核环境？	electron/agent/manager.test.ts	isolates local direct CLI configuration in the sidecar
+XC417	模型、内核与生命周期	销毁后能否阻止已取消的查询回填缓存？	electron/agent/manager.test.ts	aborts authorized provider lookups and prevents cache refill after dispose
+XC418	模型、内核与生命周期	默认连接器身份是否跟随当前团队？	electron/agent/manager.test.ts	syncs the oo CLI default identity with the active team
+XC419	模型、内核与生命周期	身份回滚与范围写入同时失败时是否保留原始原因？	electron/agent/manager.test.ts	preserves the scope write failure when identity rollback also fails
+XC420	模型、内核与生命周期	图像理解失败后是否禁止凭空猜测视觉内容？	electron/agent/manager.test.ts	prevents visual guessing when assisted image understanding fails
+XC421	模型、内核与生命周期	标题生成超出输出预算后是否回退并保留诊断？	electron/agent/manager.test.ts	falls back with response diagnostics when title generation exhausts its output
+XC422	模型、内核与生命周期	连接器业务命令是否绑定明确团队？	electron/agent/oo-guard-core.test.ts	binds bare connector business commands to the active team
+XC423	模型、内核与生命周期	业务命令没有可用团队时是否拒绝执行？	electron/agent/oo-guard-core.test.ts	fails closed when a business command has no usable team
+XC424	模型、内核与生命周期	业务输出中的嵌套凭据是否脱敏？	electron/agent/oo-guard-core.test.ts	recursively redacts credential fields while preserving business data
+XC425	模型、内核与生命周期	规划技能能否读到内核注册的实际正文？	electron/agent/planning-skills.test.ts	returns the sidecar's loaded body and registration through the concrete adapter
+XC426	模型、内核与生命周期	成功但无技能是否与运行环境不可用区分？	electron/agent/planning-skills.test.ts	distinguishes successful empty discovery from an unavailable runtime
+XC427	模型、内核与生命周期	托管Python目录是否位于本轮私有进程目录内？	electron/agent/python-environment.test.ts	managed Python environment paths stay inside the task process directory
+XC428	模型、内核与生命周期	旧运行时是否在销毁真正结束前仍受跟踪？	electron/agent/retirement.test.ts	tracks a runtime until its disposal settles
+XC429	模型、内核与生命周期	进程退出后是否避免错误重启？	electron/agent/sidecar.test.ts	cannot restart after disposal
+XC430	模型、内核与生命周期	Windows命令搜索路径是否去除受限项并保留托管目录？	electron/agent/sidecar.test.ts	removes blocked Windows names case-insensitively and preserves managed directories
+XC431	模型、内核与生命周期	分协议网络代理是否使用对应环境变量？	electron/agent/sidecar.test.ts	turns per-protocol Windows proxies into matching env variables
+XC432	模型、内核与生命周期	进程父子关系循环是否能终止遍历？	electron/agent/sidecar.test.ts	is resilient to a ppid cycle
+XC433	模型、内核与生命周期	连接器工具是否只在存在运行时的条件下提供？	electron/agent/tool-sources.test.ts	adds Connector tools only when a Link runtime is available
+XC434	模型、内核与生命周期	切换账户后能否立即刷新授权清单？	electron/agent/tool-sources.test.ts	refreshes connection inventory immediately after an account switch
+XC435	模型、内核与生命周期	私有工作区能否准备内置技能及工具源码？	electron/agent/workspace.test.ts	ensureAgentWorkspace writes tool sources and copies bundled skills into .opencode/skill
+XC436	模型、内核与生命周期	多个相互独立的直连技能是否可以共存？	electron/agent/workspace.test.ts	ensureAgentWorkspace installs independent Lark and WeCom direct-mode skills
+XC437	模型、内核与生命周期	运行库过期时能否在启动时更新？	electron/agent/workspace.test.ts	ensureAgentWorkspace refreshes a stale tool runtime
+XC438	账户、通知与浏览器边界	未签名苹果开发版本能否如实报告通知能力？	electron/attention/notification-capability.test.ts	marks unsigned macOS development notifications as unavailable
+XC439	账户、通知与浏览器边界	原生通知被接受是否与用户看到通知区分？	electron/attention/notification-delivery.test.ts	reports the native show event as accepted rather than visibly delivered
+XC440	账户、通知与浏览器边界	系统通知历史延迟时能否随后确认交付？	electron/attention/notification-history.test.ts	confirms a notification after the native history catches up
+XC441	账户、通知与浏览器边界	应用处于前台时能否避免多余的后台通知？	electron/attention/policy.test.ts	shows background notifications only while the app is unfocused
+XC442	账户、通知与浏览器边界	未读记录中是否仅保留有效会话？	electron/attention/store.test.ts	keeps only valid unread session entries
+XC443	账户、通知与浏览器边界	浏览器登录流程能否将深链协议正确传回？	electron/auth/browser-login.test.ts	browserLoginUrl carries the deep-link protocol back to the console launcher
+XC444	账户、通知与浏览器边界	非法登录回调能否被拒绝？	electron/auth/browser-login.test.ts	parseSigninCallback rejects foreign/malformed URLs
+XC445	账户、通知与浏览器边界	用户资料是否要求有效身份编号？	electron/auth/browser-login.test.ts	normalizeLoginProfile prefers nickname and requires uid
+XC446	账户、通知与浏览器边界	登录凭据持久化失败时能否回滚账号资料？	electron/auth/node.test.ts	cookie persistence failure rolls the account profile back
+XC447	账户、通知与浏览器边界	切换账号前能否退出原团队环境？	electron/auth/node.test.ts	account switching leaves the old cloud scope before replacing its cookie and runtime
+XC448	账户、通知与浏览器边界	保存账号资料时是否排除会话令牌？	electron/auth/store.test.ts	upsertAccount inserts, replaces by id, sets current, and never persists the session token
+XC449	账户、通知与浏览器边界	启动选取账户时是否优先当前用户？	electron/auth/store.test.ts	selectAccount picks current first, then the first account, else null
+XC450	账户、通知与浏览器边界	升级旧配置时是否移除明文密钥与旧端点？	electron/auth/store.test.ts	read() migrates legacy multi-endpoint auth.json and strips both endpoint and persisted api-key
+XC451	账户、通知与浏览器边界	浏览器控制参数是否与宿主会话隔离？	electron/browser/control-server.test.ts	keeps the runtime session outside action arguments
+XC452	账户、通知与浏览器边界	自动填值能否有意将内容清空？	electron/browser/control-server.test.ts	preserves intentional empty fill text
+XC453	账户、通知与浏览器边界	页面滚动距离是否受控？	electron/browser/control-server.test.ts	bounds scroll distance
+XC454	账户、通知与浏览器边界	本地浏览器服务是否先鉴权再派发动作？	electron/browser/control-server.test.ts	requires its bearer token before dispatching a browser action
+XC455	账户、通知与浏览器边界	工具连接断开后正在处理的动作能否中止？	electron/browser/control-server.test.ts	aborts an in-flight action when the tool request disconnects
+XC456	账户、通知与浏览器边界	内嵌页面元素引用能否映射至相应框架？	electron/browser/page.test.ts	maps top-level and frame-prefixed AI snapshot refs to Playwright aria refs
+XC457	账户、通知与浏览器边界	网页缩放是否被约束在合理区间？	electron/browser/page.test.ts	clamps and rounds zoom factors
+XC458	账户、通知与浏览器边界	网页颜色方案是否沿用电子桌面主题？	electron/browser/playwright-relay.test.ts	leaves page color scheme under Electron theme control
+XC459	账户、通知与浏览器边界	本机开发地址带端口时是否保留正确目标？	electron/browser/policy.test.ts	normalizes a bare local development host with a port
+XC460	账户、通知与浏览器边界	本地文件与活动内容协议是否受限？	electron/browser/policy.test.ts	rejects local and active-content protocols
+XC461	账户、通知与浏览器边界	内嵌页面是否保持在应用可用区域内？	electron/browser/policy.test.ts	keeps a native view inside the window content bounds
+XC462	文件、隐私与交付	产物租约访问续期后能否按时失效？	electron/artifact-resource/lease-store.test.ts	artifact resource leases expire and refresh on access
+XC463	文件、隐私与交付	租约容量满时能否先释放最旧记录？	electron/artifact-resource/lease-store.test.ts	artifact resource lease store removes the oldest lease at capacity
+XC464	文件、隐私与交付	媒体预览是否支持首尾范围读取？	electron/artifact-resource/protocol.test.ts	parseSingleByteRange accepts bounded, open, and suffix ranges
+XC465	文件、隐私与交付	无效或多段字节范围能否被拒绝？	electron/artifact-resource/protocol.test.ts	parseSingleByteRange rejects invalid and multi-part ranges
+XC466	文件、隐私与交付	完整文件和局部内容能否流式传输？	electron/artifact-resource/protocol.test.ts	artifact resource response streams full and ranged file content
+XC467	文件、隐私与交付	预览失败时是否仍保留表格原始快照？	electron/attachment-dialog-handlers.test.ts	keeps the immutable snapshot when spreadsheet preview rejects
+XC468	文件、隐私与交付	导入文件时能否创建私有副本而不改原件？	electron/attachment-dialog-handlers.test.ts	creates a private immutable copy without changing the source
+XC469	文件、隐私与交付	选择文件过期后是否避免退回可变源文件？	electron/attachment-dialog-handlers.test.ts	rejects a stale selection instead of falling back to the mutable source
+XC470	文件、隐私与交付	清理附件是否仅针对已受信任的托管快照？	electron/attachment-dialog-handlers.test.ts	deletes only a picker-trusted managed snapshot
+XC471	文件、隐私与交付	无模型清单时图库能否自动识别？	electron/chat/artifact-bundles.test.ts	buildArtifactBundle infers an image gallery without a model-authored manifest
+XC472	文件、隐私与交付	缺少预览归属证据时是否标记为未核验？	electron/chat/artifact-bundles.test.ts	buildArtifactBundle marks incomplete preview attribution as unverified
+XC473	文件、隐私与交付	下载产物时是否拒绝保留网络地址？	electron/chat/artifact-bundles.test.ts	materializeAssistantArtifacts rejects reserved and documentation address ranges
+XC474	文件、隐私与交付	恢复产物时是否排除越界目录和符号链接？	electron/chat/artifact-bundles.test.ts	artifact session recovery ignores symlinks and roots outside the captured session
+XC475	文件、隐私与交付	电子表格预览是否保留多张工作表？	electron/chat/artifact-preview.test.ts	spreadsheetWorkbookPreview preserves multiple sheets for Excel-like preview
+XC476	文件、隐私与交付	路径选择是否拒绝文件系统根目录？	electron/chat/artifacts.test.ts	rejects filesystem roots
+XC477	文件、隐私与交付	文本识别是否排除二进制内容？	electron/chat/artifacts.test.ts	recognizes UTF-8 text without treating binary data as text
+XC478	文件、隐私与交付	授权搜索能否优先定位用户指定的服务？	electron/chat/authorization.test.ts	parseSearchAuthorizationSignal prefers the provider named by the search input
+XC479	文件、隐私与交付	服务名字的局部匹配会不会误导授权？	electron/chat/authorization.test.ts	parseSearchAuthorizationSignal does not match provider names as arbitrary substrings
+XC480	文件、隐私与交付	诊断报告能否遵守仅产出文件及隐私要求？	electron/chat/bug-report.test.ts	builds a file-only, privacy-aware report contract
+XC481	文件、隐私与交付	剪贴板附件名是否剔除路径成分？	electron/chat/clipboard-attachment.test.ts	clipboardAttachmentFileName sanitizes path-like clipboard names
+XC482	文件、隐私与交付	剪贴板内容是否写入应用附件目录？	electron/chat/clipboard-attachment.test.ts	saveClipboardAttachment writes bytes under the app attachment directory
+XC483	文件、隐私与交付	固定知识库是否避免在上下文中暴露路径？	electron/chat/context-system.test.ts	buildContextMentionsSystem describes a pinned knowledge base without exposing a path
+XC484	文件、隐私与交付	浏览器不可用时会否移除相关工具指引？	electron/chat/context-system.test.ts	buildPermissionModeSystem omits integrated browser guidance when unavailable
+XC485	文件、隐私与交付	含空格的图片路径能否正确显示？	electron/chat/markdown-images.test.ts	normalizeLocalImageMarkdown wraps local image paths containing spaces
+XC486	文件、隐私与交付	助手文件附件能否在结束后进入托管产物区？	electron/chat/node.test.ts	message completion materializes assistant file attachments into managed artifact storage
+XC487	文件、隐私与交付	未受信任的文件是否无法直接预览？	electron/chat/node.test.ts	getAttachmentPreview rejects untrusted files
+XC488	文件、隐私与交付	预览租约是否仅用于底层资源支持的类型？	electron/chat/previews.test.ts	localArtifactPreview only grants leases for resource-backed previews
+XC489	文件、隐私与交付	独立交付文件能否在可见项目目录找到？	electron/chat/project-output-publisher.test.ts	publishes a single deliverable directly into the visible project folder
+XC490	文件、隐私与交付	多层目录产物能否完整保留子目录结构？	electron/chat/project-output-publisher.test.ts	preserves a generated directory tree and allocates the collection as one unit
+XC491	文件、隐私与交付	表格输入是否传递全部预览工作表和原路径？	electron/chat/spreadsheet-agent-input.test.ts	serializes every previewed sheet and retains the original workbook path
+XC492	文件、隐私与交付	对外返回产出记录时是否过滤内部差异内容？	electron/chat/turn-outputs.test.ts	TurnOutputStore round trips records and strips diffs from public records
+XC493	文件、隐私与交付	公开原始附件能否与内部模型格式分开保存？	electron/chat/user-attachments.test.ts	persists public originals separately from internal model representations
+XC494	文件、隐私与交付	会话清理失败后是否保留记录以便重试？	electron/chat/user-attachments.test.ts	retains the session record when cleanup fails and retries safely
+XC495	文件、隐私与交付	归档检查能否不解压正文即读取大小信息？	electron/chat/zip-central-directory.test.ts	zipArchiveStats reads entry sizes without inflating file content
+XC496	文件、隐私与交付	压缩包注释内的假结束位置是否被忽略？	electron/chat/zip-central-directory.test.ts	zipArchiveStats ignores a false end record inside the archive comment
+XC497	审批、并发与执行安全	多项阻断请求是否要全部清除才继续运行？	electron/chat/active-run-registry.test.ts	permission blocking takes precedence until every blocking request is removed
+XC498	审批、并发与执行安全	用户消息回显时是否避免误报正在回答？	electron/chat/active-run-registry.test.ts	a user prompt echo never flips the run to answering
+XC499	审批、并发与执行安全	操作风险是否依据命令结构判断？	electron/chat/command-risk.test.ts	side-effect classification follows command structure rather than arbitrary argument text
+XC500	审批、并发与执行安全	标准依赖名称和替代来源能否正确区分？	electron/chat/dependency-policy.test.ts	registry package parsing accepts names and versions but rejects alternate sources
+XC501	审批、并发与执行安全	依赖变更是否独立于命令组合方式被识别？	electron/chat/dependency-policy.test.ts	dependency mutations are classified independently from shell composition
+XC502	审批、并发与执行安全	外接会话发送附件时是否记录后再转交？	electron/chat/external-dx-edge.test.ts	edge1: attachment send into an external session records the attachment and forwards it to the adapter
+XC503	审批、并发与执行安全	外接会话拒绝并发输入时是否保护前后两轮？	electron/chat/external-dx-edge.test.ts	edge4: a second send during an active external turn rejects; the first turn and a later third send are unaffected
+XC504	审批、并发与执行安全	新代次是否中止并替换之前的生成？	electron/chat/generation-registry.test.ts	starting a new generation aborts and replaces the previous generation
+XC505	审批、并发与执行安全	规划模式是否禁止包括项目读取在内的命令行操作？	electron/chat/local-access-policy.test.ts	managed Plan denies shell requests even for project reads
+XC506	审批、并发与执行安全	完全访问授权是否无法放宽规划模式的敏感读取限制？	electron/chat/local-access-policy.test.ts	Plan allows explicit ordinary reads and blocks sensitive, ambiguous and delegated actions even with grants
+XC507	审批、并发与执行安全	两种依赖生态是否执行一致的默认权限范围？	electron/chat/local-access-policy.test.ts	default access applies one scope-and-boundary policy across Node.js and Python
+XC508	审批、并发与执行安全	低后果清理是否只针对生成的文件？	electron/chat/local-access-policy.test.ts	default access auto-approves low-consequence generated-output cleanup
+XC509	审批、并发与执行安全	普通文件夹授权能否避免覆盖敏感子目录？	electron/chat/local-access-policy.test.ts	generic folder grants do not cover sensitive descendants
+XC510	审批、并发与执行安全	外接会话在临时目录内写文件是否仍需批准？	electron/chat/local-access-policy.test.ts	external sessions prompt for file writes even inside the scratch cwd
+XC511	审批、并发与执行安全	外接Agent的已有授权能否阻止敏感越界？	electron/chat/local-access-policy.test.ts	external session grants cannot cross sensitive or high-risk boundaries
+XC512	审批、并发与执行安全	重试军团任务是否保留原先确认的公开知识？	electron/chat/node.test.ts	Actuator Mission delivers verified public knowledge to the real chat pipeline and preserves it on retry
+XC513	审批、并发与执行安全	任务重试是否复用蓝图、会话且仅增加一次尝试？	electron/chat/node.test.ts	Mission retry uses the stored blueprint, original session and only one new attempt
+XC514	审批、并发与执行安全	切换团队时能否等待宿主范围同步？	electron/chat/node.test.ts	setAgentTeam waits for the scope synchronization callback
+XC515	审批、并发与执行安全	同一团队不同会话能否并行生成？	electron/chat/node.test.ts	sendMessage allows concurrent generations in the same team scope
+XC516	审批、并发与执行安全	已停止代次的迟到空闲事件会否被忽略？	electron/chat/node.test.ts	a late idle from a stopped generation does not complete the retried generation
+XC517	审批、并发与执行安全	重复消息开始和累计文本是否经事件桥合并？	electron/chat/node.test.ts	event bridge deduplicates message starts and coalesces text updates
+XC518	审批、并发与执行安全	内核拒绝取消提问时是否保留正在运行的任务？	electron/chat/node.test.ts	rejectQuestion does not stop the generation when OpenCode rejects the cancellation
+XC519	审批、并发与执行安全	子任务缺少信任范围时是否仍将授权请求带到父任务？	electron/chat/node.test.ts	task subagent permission prompts are displayed on the parent run without trusted project context
+XC520	审批、并发与执行安全	权限自动回复暂时失败后是否先重试？	electron/chat/node.test.ts	automatic permission replies retry a transient sidecar failure before prompting
+XC521	审批、并发与执行安全	有风险的安装命令是否仍需用户确认？	electron/chat/node.test.ts	default command approvals still prompt unsafe package mutations
+XC522	审批、并发与执行安全	并发保存停止记录是否避免会话丢失？	electron/chat/output-persistence.test.ts	concurrent stopped-generation records are serialized without losing a session
+XC523	审批、并发与执行安全	移除停止状态失败时能否恢复原授权记录？	electron/chat/output-persistence.test.ts	restores authorization records when stopped-state removal fails
+XC524	审批、并发与执行安全	规划技能登记能否避免信任渲染层声称的权限？	electron/chat/planning-skill-context.test.ts	uses the actual registered document and provenance, never renderer labels or new permissions
+XC525	审批、并发与执行安全	技能选择超过四个时能否在读取文件前拒绝？	electron/chat/planning-skill-context.test.ts	rejects more than four explicit Skills before reading documents
+XC526	审批、并发与执行安全	项目文件访问权限是否与命令权限分开？	electron/chat/project-permission.test.ts	trusted project permission actions cover file access but not shell commands
+XC527	审批、并发与执行安全	开发命令是否排除在只读检查分类之外？	electron/chat/project-read-command.test.ts	project read-only command does not allow project dev commands
+XC528	审批、并发与执行安全	用户中止后是否只取消已记录的工具片段？	electron/chat/stopped-generations.test.ts	applyStoppedGenerations marks only captured tool parts as cancelled
+XC529	审批、并发与执行安全	高频文字累计快照是否仅保留最新结果？	electron/chat/stream-event-buffer.test.ts	keeps only the latest cumulative text snapshot
+XC530	审批、并发与执行安全	等待用户处理权限时看门狗是否暂停？	electron/chat/turn-lifecycle.test.ts	inactivity watchdog pauses for user-blocking runtime requests
+XC531	审批、并发与执行安全	非受控错误是否避免误判为用户停止？	electron/chat/user-stop-tracker.test.ts	isAbortErrorMessage recognizes controlled stop errors only
+XC532	工程项目、进程隔离与资料库	未登记项目是否无法读取仓库状态？	electron/git/node.test.ts	GitServiceImpl rejects repository state for unregistered project paths
+XC533	工程项目、进程隔离与资料库	已归档项目是否无法新建分支？	electron/git/node.test.ts	GitServiceImpl rejects branch creation for archived projects
+XC534	工程项目、进程隔离与资料库	版本状态是否区分暂存、未暂存和未跟踪文件？	electron/git/status.test.ts	parsePorcelainStatus counts staged, unstaged, and untracked files
+XC535	工程项目、进程隔离与资料库	变更摘要能否反映实际增删行？	electron/git/turn-diff.test.ts	buildUnifiedDiff reports added and deleted lines
+XC536	工程项目、进程隔离与资料库	导航到子目录时变化快照是否局限于所选范围？	electron/git/turn-diff.test.ts	captureGitTurnBaseline scopes a repository snapshot to the selected subdirectory
+XC537	工程项目、进程隔离与资料库	并发进程请求是否保持结构化结果的对应关系？	electron/ipc/connection.test.ts	preserves structured values and concurrent request results
+XC538	工程项目、进程隔离与资料库	一次调用失败是否避免污染后续请求？	electron/ipc/connection.test.ts	propagates invocation failures without poisoning later requests
+XC539	工程项目、进程隔离与资料库	服务注册前发送的事件和销毁流程能否受控处理？	electron/ipc/connection.test.ts	supports services sending before registration and disposes client/server resources
+XC540	工程项目、进程隔离与资料库	外来窗口或子框架发出的请求能否在派发前被拒绝？	electron/ipc/electron-server.test.ts	rejects foreign windows and subframes before dispatch
+XC541	工程项目、进程隔离与资料库	索引失败时能否保留可读的知识资料摘要？	electron/knowledge/node.test.ts	downgrades inspect and index SDK failures while preserving metadata summary
+XC542	工程项目、进程隔离与资料库	资料覆盖度能否传递到界面摘要？	electron/knowledge/node.test.ts	preserves inspect coverage metrics in the renderer summary
+XC543	工程项目、进程隔离与资料库	复制导入到指定资料库时是否保留原始文件名？	electron/knowledge/runner.test.ts	copy-imports archives into a requested managed library directory using the original file name
+XC544	工程项目、进程隔离与资料库	升级后章节不可读时能否撤回失效副本？	electron/knowledge/runner.test.ts	fails and removes the managed copy when post-upgrade validation cannot read chapters
+XC545	工程项目、进程隔离与资料库	用户是否可以按需查看章节标题树？	electron/knowledge/runner.test.ts	reads a chapter title tree on demand
+XC546	工程项目、进程隔离与资料库	移动知识归档出现同名冲突时是否保护原件？	electron/knowledge/runner.test.ts	rejects moving archives into conflicting targets
+XC547	工程项目、进程隔离与资料库	文字覆盖度是否排除无效的零分母？	electron/knowledge/runner.test.ts	requires non-zero covered and total words
+XC548	工程项目、进程隔离与资料库	大幅封面是否在编码前先缩至受控尺寸？	electron/knowledge/thumbnail.test.ts	resizes large covers before encoding a bounded thumbnail
+XC549	模型凭据、团队与外部连接	连接授权返回地址是否使用应用自身协议？	electron/connections/domain.test.ts	createConnectorOAuthReturnUri carries the app protocol for browser callback launch
+XC550	模型凭据、团队与外部连接	格式损坏的执行日志行是否被拒绝？	electron/connections/executions.test.ts	normalizeConnectionExecutionLogs rejects malformed rows
+XC551	模型凭据、团队与外部连接	自定义连接服务能否拒绝不可靠的凭据存储？	electron/link-runtime/node.test.ts	LinkRuntimeManager rejects weak credential storage and invalid endpoint paths
+XC552	模型凭据、团队与外部连接	仅申请麦克风时是否排除更宽泛的媒体访问？	electron/media-permission-policy.test.ts	allows microphone-only requests and rejects broader media access
+XC553	模型凭据、团队与外部连接	模型密钥是否以加密形式按仅限所有者权限存储？	electron/models/credential-store.test.ts	ModelCredentialStore persists only encrypted API keys with owner-only permissions
+XC554	模型凭据、团队与外部连接	删除一个凭据时是否保留其余模型密钥？	electron/models/credential-store.test.ts	ModelCredentialStore deletes only the requested credential
+XC555	模型凭据、团队与外部连接	能否区分缺失和不可解密的密钥且不改写原密文？	electron/models/credential-store.test.ts	ModelCredentialStore reports configured, missing, and unreadable credentials without changing ciphertext
+XC556	模型凭据、团队与外部连接	更新自定义模型后图像能力是否保留？	electron/models/node.test.ts	ModelsServiceImpl preserves custom model image support on update
+XC557	模型凭据、团队与外部连接	保存模型信息失败后能否撤销新写入的密钥？	electron/models/node.test.ts	ModelsServiceImpl removes a newly stored credential when metadata save fails
+XC558	模型凭据、团队与外部连接	密钥不可读时能否阻止选择该模型？	electron/models/node.test.ts	ModelsServiceImpl refuses to select a custom model whose credential is unreadable
+XC559	模型凭据、团队与外部连接	未登录又无可用模型时是否引导完成配置？	electron/runtime/agent-runtime.test.ts	returns model_required state when signed out without custom models
+XC560	模型凭据、团队与外部连接	连接器功能是否独立于云账号能力？	electron/runtime/common.test.ts	enables Link connectors independently from OOMOL account capabilities
+XC561	模型凭据、团队与外部连接	本地元数据保存失败能否撤销新建的内核会话？	electron/session/node.test.ts	create removes the OpenCode session when local metadata persistence fails
+XC562	模型凭据、团队与外部连接	归档项目是否同步归档所属会话？	electron/session/node.test.ts	archiveProject hides the project and archives assigned sessions
+XC563	模型凭据、团队与外部连接	账单请求超时后能否释放在途缓存？	src/hooks/useBillingOverview.test.ts	billing overview in-flight cache is released after a renderer-side timeout
+XC564	模型凭据、团队与外部连接	缺少每日数据时是否避免编造支出？	src/routes/Billing/usage.test.ts	does not invent daily spend when the stats response has no daily items
+XC565	模型凭据、团队与外部连接	待处理的外部服务能否排在已连接服务前？	src/routes/Connections/connection-provider-ranking.test.ts	keeps providers needing attention ahead of connected and available providers
+XC566	模型凭据、团队与外部连接	服务要求自行配置OAuth时是否打开对应设置？	src/routes/Connections/oauth-client-config.test.ts	opens the setup dialog when the provider requires a user OAuth client
+XC567	技能安装、读取与发布	部分技能操作失败时能否阻止整体报成功？	electron/skills/actions.test.ts	assertSkillOperationSucceeded rejects partial failures
+XC568	技能安装、读取与发布	技能根和文档是否按规范化路径判断？	electron/skills/allowed-path.test.ts	allowed skill roots and documents resolve to canonical paths
+XC569	技能安装、读取与发布	本地移除计划是否包含各宿主和注册来源？	electron/skills/delete-plan.test.ts	buildLocalMachineSkillDeletePlan includes agent hosts and registry sources
+XC570	技能安装、读取与发布	指向技能根之外的链接能否被拒绝替换？	electron/skills/file-operations.test.ts	replaceDirectory rejects links that escape the external Skill root
+XC571	技能安装、读取与发布	发现嵌套技能时是否跳过依赖存储目录？	electron/skills/file-watcher.test.ts	discovers nested skill directories without descending into dependency stores
+XC572	技能安装、读取与发布	技能清单是否只在有效期内复用？	electron/skills/inventory-cache.test.ts	reuses a cached inventory until its TTL expires
+XC573	技能安装、读取与发布	分组清单能否保留实际宿主覆盖范围？	electron/skills/inventory.test.ts	groupInstalledSkills groups installed skills with agent coverage and no built-in seeding
+XC574	技能安装、读取与发布	所选规划文档是否基于实际字节与元数据解析？	electron/skills/planning-document.test.ts	resolves the selected runtime document with exact bytes and actual metadata
+XC575	技能安装、读取与发布	重复精确技能组编号是否被拒绝？	electron/skills/planning-document.test.ts	rejects duplicated exact group IDs
+XC576	技能安装、读取与发布	技能文件异常传出前能否剔除私人路径？	electron/skills/planning-document.test.ts	redacts injected filesystem errors
+XC577	技能安装、读取与发布	刷新规划技能清单时是否避免自动安装或写入清单？	electron/skills/planning-resolver.test.ts	planning resolution refreshes actual inventory without writing manifest or installing skills
+XC578	技能安装、读取与发布	技能发布名称是否带账号作用域？	electron/skills/publish-metadata.test.ts	createDefaultSkillPackageName creates a scoped package from account and skill names
+XC579	技能安装、读取与发布	重置时源目录与目标相同是否会被拒绝？	electron/skills/reset.test.ts	assertSafeResetPaths rejects identical source and target
+XC580	技能安装、读取与发布	不再启用的托管技能镜像是否清除？	electron/skills/runtime-mirrors.test.ts	reconcileExternalRuntimeSkillMirrors removes inactive managed mirrors
+XC581	技能安装、读取与发布	团队推荐和外部推荐冲突时能否采用团队设置？	src/routes/Skills/team-skill-manage-helpers.test.ts	buildTeamSkillRecommendationItems merges sources and lets team recommendations win
+XC582	技能安装、读取与发布	成员搜索定位到精确匹配时能否避免自动选人？	src/routes/Skills/use-team-member-search.test.ts	search navigation prefers an exact match without selecting it
+XC583	桌面运行与发行准备	更新通道设置损坏后能否按未设置处理？	electron/update/channel.test.ts	resolveUpdateChannel treats invalid persisted value as unset
+XC584	桌面运行与发行准备	稳定版用户主动选择测试通道后是否排除Alpha及其他自定义版本？	electron/update/github-provider.test.ts	keeps a stable install that opts into beta on beta and never selects alpha or a custom prerelease
+XC585	桌面运行与发行准备	更新通道缺失是否报告失败且限制自动重试？	electron/update/node.test.ts	reports a missing channel as failure and bounds automatic retries
+XC586	桌面运行与发行准备	缺少安装器时能否避免误报已是最新版？	electron/update/node.test.ts	recovers from a missing installer without reporting that the app is current
+XC587	桌面运行与发行准备	测试版是否只使用星潮项目更新源并禁止降级？	electron/update/node.test.ts	targets the Xingchao GitHub beta channel while still refusing downgrade
+XC588	桌面运行与发行准备	休眠恢复后是否按上次检查时间决定是否刷新？	electron/update/policy.test.ts	checks after resume when the 30 minute freshness window expired
+XC589	桌面运行与发行准备	关闭窗口后应用需要常驻时是否仅隐藏？	electron/window/window-close-behavior.test.ts	prevents close and hides the window while the app keeps running
+XC590	桌面运行与发行准备	聚焦前能否恢复最小化窗口？	electron/window/window-close-behavior.test.ts	restores minimized windows before focusing
+XC591	桌面运行与发行准备	更新就绪时托盘菜单是否提供本地化重启入口？	electron/window/windows-tray-lifecycle.test.ts	adds a localized restart action when an update is ready
+XC592	桌面运行与发行准备	生成的纯清单补给包能否由真实安装器重新打开？	scripts/build-actuator-legion-pack.test.ts	creates a deterministic manifest-only archive that the real installer can reopen
+XC593	桌面运行与发行准备	Windows应用包是否保留Chromium归属说明？	scripts/electron-builder-after-pack.test.ts	retains Chromium attribution in the Windows application payload
+XC594	桌面运行与发行准备	下载暂时性失败后是否只在限定次数内重试？	scripts/network-download.test.ts	retries transient HTTP failures with a bounded attempt count
+XC595	桌面运行与发行准备	稳定版本号自动递增时是否忽略测试标签？	scripts/release-version.test.ts	stable: auto-bump ignores beta tags entirely
+XC596	桌面运行与发行准备	渲染层的传递依赖是否保持主进程隔离？	scripts/renderer-boundary.test.ts	renderer imports only explicit pure electron modules
+XC597	桌面运行与发行准备	归档清单可解析但内容被改写时能否查出不一致？	scripts/verify-packaged-archive.test.ts	accepts an intact archive and rejects a modified entry even when the manifest still parses
+XC598	桌面运行与发行准备	测试版暂存区是否包含校验清单和准确的签名说明？	scripts/windows-beta-stage.test.ts	stages exactly the beta update assets, unsigned status, notices, release notes, and checksums
+XC599	桌面运行与发行准备	未知签名状态能否避免误标为未签名？	scripts/windows-beta-stage.test.ts	rejects an unknown application signature status instead of mislabeling it unsigned
+XC600	桌面运行与发行准备	候选包含稳定更新元数据时是否拒绝进入测试版发布？	scripts/windows-beta-stage.test.ts	rejects a build that contains stable update metadata

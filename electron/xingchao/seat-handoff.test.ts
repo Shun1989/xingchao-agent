@@ -1,6 +1,13 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { expect, it, vi } from "vitest"
+import {
+  dvpGoal,
+  revisedDvpGoal,
+  seatGoal,
+  changedSeatGoal,
+  reviewedSeatGoal,
+} from "../../scripts/seat-handoff-fixture.ts"
 import { originalFleetPack, validateContentPack } from "../../src/domain/xingchao/content-pack.ts"
 import { draftMission, draftMissionForCrews } from "../../src/domain/xingchao/routing.ts"
 import { buildRuntimeContentCatalog } from "../../src/domain/xingchao/runtime-catalog.ts"
@@ -8,6 +15,7 @@ import { indexRuntimeFleet, projectRuntimeFleetCatalog } from "../../src/domain/
 import { loadActuatorLegionKnowledge } from "./actuator-knowledge.ts"
 import { MissionRunServiceImpl } from "./mission-service.ts"
 import { emptyMissionRunState, parseMissionBackup } from "./mission-store.ts"
+import { dvpMarkdown } from "./seat-dvp.ts"
 
 const goal = `座椅调节执行器需求交接
 项目：DEMO
@@ -30,7 +38,7 @@ const fleet = projectRuntimeFleetCatalog(buildRuntimeContentCatalog(originalFlee
 const index = indexRuntimeFleet(fleet)
 const knowledge = await loadActuatorLegionKnowledge(path.resolve("docs/actuator-design-legion"))
 
-function fixture() {
+function fixture(actuatorKnowledge = async () => knowledge) {
   let state = emptyMissionRunState()
   const store = {
     read: async () => structuredClone(state),
@@ -38,12 +46,183 @@ function fixture() {
       state = structuredClone(value)
     }),
   }
-  const create = () =>
-    new MissionRunServiceImpl({ store, runtimeFleet: async () => fleet, actuatorKnowledge: async () => knowledge })
+  const create = () => new MissionRunServiceImpl({ store, runtimeFleet: async () => fleet, actuatorKnowledge })
   const service = create()
   const admit = (value: string) => service.admit({ mission: draftMission(value, index) })
   return { service, admit, create, store }
 }
+
+async function complete(service: MissionRunServiceImpl, runId: string) {
+  const sessionId = "test-chat"
+  await service.start({ runId, sessionId, generationId: runId })
+  await service.settleChatTurn({ sessionId, generationId: runId, outcome: "completed", reason: "message_completed" })
+}
+
+it("binds a validation draft to the completed Legion receipt and replays exact historical evidence", async () => {
+  const { service, admit, create } = fixture()
+  const a = await admit(seatGoal)
+  expect((await admit(dvpGoal)).dvp?.decision).toBe("returned")
+  await complete(service, a.runId)
+  const run = await admit(dvpGoal)
+  const plan = run.dvp!.plan!
+  expect(plan).toMatchObject({
+    sourceRunId: a.runId,
+    sourceMissionId: a.missionId,
+    id: "DEMO/SEAT-97@A/DV-01/P1",
+    from: "actuator-design-legion--actuator-captain",
+    to: "fv-qinjiao",
+    designInputId: "DEMO/SEAT-97@A/I-01",
+    riskId: "DEMO/SEAT-97@A/R-01",
+    requirement: { 行程: "20", 公差: "1", 单位: "mm", 依据: "DEMO-SPEC A §2" },
+    input: { 样件数量: "3" },
+    report: { status: "not-run", measured: null, verdict: null, approval: null, reportReference: null },
+  })
+  expect(dvpMarkdown(plan, run.runId)).toContain("20 ± 1 mm")
+  const text = await service.launchPrompt(run.runId)
+  expect(JSON.parse(text.split("<seat_dvp>\n")[1]!.split("\n</seat_dvp>")[0]!)).toEqual(plan)
+  await complete(service, run.runId)
+  const snapshot = JSON.parse(await service.exportHistory())
+  expect(parseMissionBackup(JSON.stringify(snapshot)).runs.at(-1)?.dvp?.plan).toEqual(plan)
+  for (const change of [
+    { sourceRunId: "other" },
+    { criterion: "passed" },
+    { report: { ...plan.report, measured: 20 } },
+  ]) {
+    const forged = structuredClone(snapshot)
+    Object.assign(forged.runs.at(-1).dvp.plan, change)
+    expect(() => parseMissionBackup(JSON.stringify(forged))).toThrow(/invalid/)
+  }
+  expect((await create().list()).find((r) => r.runId === run.runId)?.dvp?.plan).toEqual(plan)
+})
+
+it("blocks stale launches, starts and retries across a design change and accepts only the completed reviewed revision", async () => {
+  const { admit, service, create } = fixture()
+  await complete(service, (await admit(seatGoal)).runId)
+  const old = await admit(dvpGoal)
+  await service.start({ runId: old.runId, sessionId: "old", generationId: "g" })
+  await service.settleChatTurn({ sessionId: "old", generationId: "g", outcome: "cancelled", reason: "user_stopped" })
+  const inFlight = await admit(dvpGoal)
+  await admit(changedSeatGoal)
+  await expect(service.launchPrompt(inFlight.runId)).rejects.toThrow("seat_handoff_dv_stale")
+  await expect(service.start({ runId: inFlight.runId, sessionId: "other", generationId: "g2" })).rejects.toThrow(
+    "seat_handoff_dv_stale",
+  )
+  await expect(service.admitRetry(old.runId, "old")).rejects.toThrow("seat_handoff_dv_stale")
+  expect((await admit(dvpGoal)).status).toBe("blocked")
+  expect((await admit(revisedDvpGoal)).status).toBe("blocked")
+  const b = await admit(reviewedSeatGoal)
+  await complete(service, b.runId)
+  const next = await admit(revisedDvpGoal)
+  expect(next.dvp?.plan).toMatchObject({
+    sourceRunId: b.runId,
+    criterion: expect.stringContaining("22 ± 1 mm"),
+    review: { evidence: "DEMO-CR-2" },
+    report: { status: "not-run" },
+  })
+  const restarted = create()
+  expect((await restarted.list()).find((r) => r.runId === old.runId)?.dvpStale).toBeTruthy()
+  await expect(restarted.admitRetry(old.runId, "old")).rejects.toThrow("seat_handoff_dv_stale")
+})
+
+it("versions sample plan changes independently and rejects conflicting or invented inputs", async () => {
+  const { admit, service } = fixture()
+  await complete(service, (await admit(seatGoal)).runId)
+  for (const candidate of [
+    dvpGoal.replace("DEMO/", "OTHER/"),
+    dvpGoal.replace("DV-01", "DV-02"),
+    dvpGoal.replace("样件数量：3", ""),
+    dvpGoal.replace("数量：3", "数量：0"),
+    dvpGoal.replace("2027-01-15", "2027-02-29"),
+    dvpGoal.replace("位移计 L-01", "待确认"),
+    dvpGoal + "\n实测值：20",
+    dvpGoal + "\n判据：自动通过",
+    dvpGoal + "\n计划版本：2",
+  ]) {
+    const result = await admit(candidate)
+    expect(result).toMatchObject({ status: "blocked", dvp: { decision: "returned", plan: null } })
+    await expect(service.launchPrompt(result.runId)).rejects.toThrow(/not ready/)
+  }
+  const p1 = await admit(dvpGoal)
+  await service.start({ runId: p1.runId, sessionId: "dv", generationId: "first" })
+  await service.settleChatTurn({ sessionId: "dv", generationId: "first", outcome: "failed", reason: "agent_error" })
+  const retry = await service.admitRetry(p1.runId, "dv")
+  expect(retry.dvp).toEqual(p1.dvp)
+  await service.failDispatch({ runId: retry.runId, reason: "send_failed" })
+  const change = dvpGoal.replace("数量：3", "数量：5")
+  expect((await admit(change)).status).toBe("blocked")
+  expect((await admit(change.replace("计划版本：1", "计划版本：2"))).dvp?.plan?.input.样件数量).toBe("5")
+  await expect(service.admitRetry(retry.runId, "dv")).rejects.toThrow("seat_handoff_dv_stale")
+  expect((await admit(dvpGoal)).status).toBe("blocked")
+  const forged = draftMission(dvpGoal, index)
+  forged.nodes[1]!.dependsOn = []
+  await expect(service.admit({ mission: forged })).rejects.toThrow("seat_handoff_dv_route")
+})
+
+it("computes exact inclusive travel bounds and keeps supplied markup literal in the draft", async () => {
+  const { service, admit } = fixture()
+  await complete(
+    service,
+    (await admit(seatGoal.replace("行程：20", "行程：0.3").replace("公差：1", "公差：0.1001"))).runId,
+  )
+  const run = await admit(dvpGoal.replace("L-01", "L-01 | [fixture](test) <b>"))
+  const plan = run.dvp!.plan!
+  expect(plan.limits).toEqual({ minimumMm: "0.1999", maximumMm: "0.4001" })
+  const draft = dvpMarkdown(plan, run.runId)
+  expect(draft).toContain("0.1999 至 0.4001 mm")
+  expect(draft).not.toContain("[fixture](test)")
+  expect(draft).not.toContain("<b>")
+  expect(draft).toContain("未签核")
+  expect(draft).toContain("原始记录编号")
+})
+
+it("revalidates the design knowledge at admission, launch, start and retry without rewriting receipts", async () => {
+  let current = knowledge
+  const { service, admit } = fixture(async () => current)
+  await complete(service, (await admit(seatGoal)).runId)
+  const plan = await admit(dvpGoal)
+  const changed = { ...knowledge, digest: "0".repeat(64) }
+  current = changed
+  await expect(admit(dvpGoal.replace("计划版本：1", "计划版本：2"))).rejects.toThrow("seat_handoff_dv_stale")
+  await expect(service.launchPrompt(plan.runId)).rejects.toThrow("seat_handoff_dv_stale")
+  await expect(service.start({ runId: plan.runId, sessionId: "verify", generationId: "dv1" })).rejects.toThrow(
+    "seat_handoff_dv_stale",
+  )
+  current = knowledge
+  await service.start({ runId: plan.runId, sessionId: "verify", generationId: "dv1" })
+  await service.settleChatTurn({
+    sessionId: "verify",
+    generationId: "dv1",
+    outcome: "cancelled",
+    reason: "user_stopped",
+  })
+  current = changed
+  await expect(service.admitRetry(plan.runId, "verify")).rejects.toThrow("seat_handoff_dv_stale")
+  const history = parseMissionBackup(await service.exportHistory())
+  expect(history.runs).toHaveLength(2)
+  expect(history.runs.at(-1)?.dvp).toEqual(plan.dvp)
+})
+
+it("replays a valid historical start and rejects a backup relocating that start beyond a newer plan", async () => {
+  const { service, admit } = fixture()
+  await complete(service, (await admit(seatGoal)).runId)
+  const p1 = await admit(dvpGoal)
+  await service.start({ runId: p1.runId, sessionId: "dv", generationId: "first" })
+  const p2 = await admit(dvpGoal.replace("计划版本：1", "计划版本：2"))
+  await service.settleChatTurn({
+    sessionId: "dv",
+    generationId: "first",
+    outcome: "completed",
+    reason: "message_completed",
+  })
+  const backup = JSON.parse(await service.exportHistory())
+  expect(parseMissionBackup(JSON.stringify(backup)).runs[2]?.runId).toBe(p2.runId)
+  const start = backup.runs[1].events[1]
+  const admission = backup.runs[2].events[0]
+  const original = start.sequence
+  start.sequence = admission.sequence
+  admission.sequence = original
+  expect(() => parseMissionBackup(JSON.stringify(backup))).toThrow(/invalid/)
+})
 
 it.each([
   "需求ID：REQ-97",

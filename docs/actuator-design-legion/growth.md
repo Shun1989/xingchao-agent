@@ -142,3 +142,9 @@ The [seat actuator fixture](../weekly-reports/2026-12-28.md) exercised the manag
 The [versioned travel requirement](../seat-handoff.md) now passes from the requirements specialist to the Legion captain through the existing Mission ledger. The input check distinguishes a linear output measurement from motor rotation. The latest authorized design digest matched the previous review. No new private engineering data, role pack or knowledge bundle was added.
 
 With the real OpenCode runtime and a loopback model fixture, a missing unit and a pending review each sent zero requests to the model. The two accepted turns carried the respective revision, design criterion and evidence. An isolated Electron restart retained the B review, blocked the cancelled A retry and associated the B receipt with its earlier review request. The old design input, risk and proposed verification stayed traceable. Measured values remain null and tests remain unrun. The next professional handoff is a validation plan with its own acceptance record.
+
+## 2026-12-31 · CASE-SEAT-DVP-01
+
+The [travel verification plan](../seat-dvp.md) links a completed Legion receipt to the test engineer and requirements reviewer. The plan retains the requirement revision, design input, risk, DV identifier, review evidence and a separate plan version. Revisions invalidate older dispatches and retries. Per-sample limits come from the accepted travel and tolerance, without substituting motor rotation for linear displacement.
+
+The fictional B case generated a 22 ± 1 mm plan with an inclusive range of 21 to 23 mm. The fixture used three planned samples. These values are project examples only. Tests checked source and version conflicts, missing inputs, interrupted retry, historical replay, changed knowledge binding and a blank results section. No device, physical sample, CAD, customer sign-off or manufacturing gate was exercised. The content pack remains 1.0.1 and knowledge binding remains 1.0.0.

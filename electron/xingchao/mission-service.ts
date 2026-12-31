@@ -25,6 +25,8 @@ import { randomUUID } from "node:crypto"
 import { z } from "zod"
 import { missionLaunchPrompt } from "../../src/domain/xingchao/routing.ts"
 import { indexRuntimeFleet } from "../../src/domain/xingchao/runtime-fleet.ts"
+import { isSeatDvp } from "../../src/domain/xingchao/seat-dvp.ts"
+import { legionCrew } from "../../src/domain/xingchao/seat-handoff.ts"
 import { ConnectionService } from "../ipc/connection.ts"
 import { ServiceEvent } from "../service-events.ts"
 import { MissionRunService as MissionRunServiceName } from "./mission-common.ts"
@@ -35,6 +37,7 @@ import {
   MissionLedgerCorruptError,
   parseMissionBackup,
 } from "./mission-store.ts"
+import { dvpPrompt, dvpStaleReason, registerDvp } from "./seat-dvp.ts"
 import { assertDispatchable, handoffPrompt, registerHandoff, supersededBy } from "./seat-handoff.ts"
 
 const admissionNodeSchema = missionRunBlueprintNodeSchema
@@ -133,6 +136,11 @@ function assertAcyclic(nodes: MissionRunBlueprint["nodes"]): void {
 }
 
 function assertMissionAgainstFleet(mission: MissionRunBlueprint, fleet: RuntimeFleetSnapshot): void {
+  if (isSeatDvp(mission.goal)) {
+    const source = fleet.sources.crews[legionCrew]
+    if (source?.kind !== "installed" || source.packId !== "actuator-design-legion" || source.packVersion !== "1.0.1")
+      throw new Error("seat_handoff_dv_route")
+  }
   if (mission.fleetRevision !== fleet.revision) {
     throw new Error("Mission fleet revision does not match the active fleet revision")
   }
@@ -175,6 +183,12 @@ function publicRun(run: PersistedMissionRun, runs: PersistedMissionRun[] = []): 
   const sessionId = originalSession(run, runs)
   return {
     ...(run.handoff ? { handoff: structuredClone(run.handoff), supersededBy: supersededBy(run, runs) } : {}),
+    ...(run.dvp
+      ? {
+          dvp: structuredClone(run.dvp),
+          dvpStale: run.dvp.plan && runs.length ? dvpStaleReason(run.dvp.plan, runs) : undefined,
+        }
+      : {}),
     ...(userMessageId ? { userMessageId } : {}),
     attempt: run.attempt,
     createdAt: run.createdAt,
@@ -264,12 +278,13 @@ export class MissionRunServiceImpl {
         updatedAt: at,
       }
       const handoff = registerHandoff(mission, state.runs)
-      if (handoff) {
-        run.handoff = handoff
-        if (handoff.decision !== "accepted") {
-          run.status = "blocked"
-          run.events.push(eventFor(state, at, "blocked", "mission-handoff-blocked", { reason: "handoff_blocked" }))
-        }
+      if (handoff) run.handoff = handoff
+      const dvp = registerDvp(mission, state.runs, run.events[0]!.sequence)
+      if (dvp) run.dvp = dvp
+      await this.#checkDvpBinding(run)
+      if ((handoff && handoff.decision !== "accepted") || dvp?.decision === "returned") {
+        run.status = "blocked"
+        run.events.push(eventFor(state, at, "blocked", "mission-handoff-blocked", { reason: "handoff_blocked" }))
       }
       state.runs.push(run)
       return { changed: true, value: publicRun(run) }
@@ -306,6 +321,7 @@ export class MissionRunServiceImpl {
       )
       if (conflicting) throw new Error("Chat session already has a running Mission")
       assertMissionAgainstFleet(run.mission, await this.#deps.runtimeFleet())
+      await this.#checkDvpBinding(run)
       const at = Math.max(this.#now(), run.updatedAt)
       const userMessageId = z
         .string()
@@ -346,6 +362,7 @@ export class MissionRunServiceImpl {
       const fleet = await this.#deps.runtimeFleet()
       assertMissionAgainstFleet(previous.mission, fleet)
       await this.#boundKnowledge(previous.mission, fleet)
+      await this.#checkDvpBinding(previous)
       const nextRunId = this.#createRunId()
       if (state.runs.some((run) => run.runId === nextRunId)) throw new Error("Mission Run id already exists")
       const at = Math.max(this.#now(), previous.updatedAt)
@@ -360,6 +377,7 @@ export class MissionRunServiceImpl {
       }
       const handoff = registerHandoff(next.mission, state.runs)
       if (handoff) next.handoff = handoff
+      if (previous.dvp) next.dvp = structuredClone(previous.dvp)
       state.runs.push(next)
       return { changed: true, value: publicRun(next, state.runs) }
     })
@@ -582,8 +600,21 @@ export class MissionRunServiceImpl {
         indexRuntimeFleet(fleet),
       )
       if (run.handoff && !knowledge) throw new Error("seat_handoff_route")
+      if (run.dvp?.plan) {
+        await this.#checkDvpBinding(run)
+        return prompt + dvpPrompt(run.dvp.plan)
+      }
       return prompt + (run.handoff ? handoffPrompt(run.handoff) : "") + (knowledge ? knowledgePrompt(knowledge) : "")
     })
+  }
+
+  // The test team does not receive the Legion's full document set. Revalidate
+  // the source binding even when the primary crew does not inject knowledge.
+  async #checkDvpBinding(run: PersistedMissionRun): Promise<void> {
+    const plan = run.dvp?.plan
+    if (!plan) return
+    const current = await this.#deps.actuatorKnowledge?.()
+    if (!current || knowledgeBinding(current) !== plan.knowledgeBinding) throw new Error("seat_handoff_dv_stale")
   }
 
   async #knowledgeFor(

@@ -10,7 +10,8 @@ import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import manifest from "../../../content-packs/actuator-design-legion/manifest.json" with { type: "json" }
-import { VoyageRoute } from "./index.tsx"
+import { seatGoal, changedSeatGoal, dvpGoal } from "../../../scripts/seat-handoff-fixture.ts"
+import { PlanReview, VoyageRoute } from "./index.tsx"
 import { RuntimeFleetContext } from "@/components/runtime-fleet-context.ts"
 import { XingchaoThemeContext } from "@/components/xingchao-theme-context.ts"
 import { originalFleetPack, validateContentPack } from "@/domain/xingchao/content-pack.ts"
@@ -21,6 +22,7 @@ import {
   indexRuntimeFleet,
   projectRuntimeFleetCatalog,
 } from "@/domain/xingchao/runtime-fleet.ts"
+import { readSeatInput } from "@/domain/xingchao/seat-handoff.ts"
 import { I18nContext, translate } from "@/i18n/i18n"
 
 ;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -156,6 +158,95 @@ afterEach(() => {
 })
 
 describe("VoyageRoute", () => {
+  it("fills an editable template without dispatching or overwriting an existing draft", async () => {
+    const launch = vi.fn()
+    const { host } = await renderVoyage(builtinRuntimeFleetContext, launch)
+    await clickButton(host, "编制 DVP&R")
+    expect(host.querySelector("textarea")?.value).toContain("样件数量：")
+    expect(host.querySelector("[data-template]")).toBeNull()
+    expect(launch).not.toHaveBeenCalled()
+    await enterGoal(host, "自定义目标")
+    expect(host.querySelector("[data-template]")).toBeNull()
+  })
+  it("compares only the same requirement and never previews a retired DV as current", async () => {
+    const host = document.createElement("div")
+    const root = createRoot(host)
+    roots.push(root)
+    const a = {
+      runId: "A",
+      missionId: "m",
+      attempt: 1,
+      goal: seatGoal,
+      status: "completed",
+      createdAt: 1,
+      updatedAt: 2,
+      fleetRevision: "f",
+      events: [{ sequence: 1, status: "admitted", type: "mission-admitted", at: 1 }],
+      handoff: {
+        schema: 1,
+        identity: "DEMO/SEAT-97",
+        input: readSeatInput(seatGoal).input,
+        decision: "accepted",
+        from: { crewId: "helm-order", agentId: "ho-xulantu" },
+        to: { crewId: "actuator-design-legion--actuator-legion", agentId: "actuator-design-legion--actuator-captain" },
+        issues: [],
+        changedFields: [],
+        affected: [],
+        review: null,
+        previousRunId: null,
+        delivery: {
+          version: "A",
+          designInputId: "I-01",
+          riskId: "R-01",
+          risk: "间隙",
+          verificationId: "DEMO/SEAT-97@A/DV-01",
+          criterion: "20 ± 1 mm",
+          measured: null,
+          result: "not-run",
+        },
+      },
+    } satisfies import("../../../electron/xingchao/mission-common.ts").MissionRunSummary
+    await act(async () => root.render(<PlanReview goal={changedSeatGoal} history={[a]} />))
+    expect(host.querySelector("tbody")?.textContent).toContain("行程2022")
+    expect(host.textContent).toContain("R-01")
+    await act(async () => root.render(<PlanReview goal={dvpGoal} history={[a]} />))
+    expect(host.textContent).toContain("20 ± 1 mm")
+    const b = {
+      ...a,
+      runId: "B",
+      events: [{ ...a.events[0]!, sequence: 9 }],
+      handoff: { ...a.handoff, delivery: null, decision: "review-required" as const },
+    }
+    await act(async () => root.render(<PlanReview goal={dvpGoal} history={[a, b]} />))
+    expect(host.textContent).not.toContain("20 ± 1 mm")
+    expect(host.textContent).toContain("未匹配")
+  })
+  it("routes DVP&R through the installed Legion, test engineer and requirements reviewer and preserves missing inputs", async () => {
+    const snapshot = projectRuntimeFleetCatalog(
+      buildRuntimeContentCatalog(originalFleetPack, [validateContentPack(manifest)]),
+    )
+    const onLaunch = vi.fn().mockRejectedValueOnce(new Error("seat_handoff_dv_returned"))
+    const { host } = await renderVoyage(
+      { snapshot, index: indexRuntimeFleet(snapshot), status: "ready", error: null },
+      onLaunch,
+    )
+    const goal = "座椅调节执行器 DVP&R 验证计划\nDV项：DEMO/SEAT-97@B/DV-01"
+    await enterGoalAndCreatePlan(host, goal)
+    expect(host.textContent).toContain("试验验证组接收并编制 DVP&R")
+    await clickButton(host, "确认并开始执行")
+    expect(onLaunch.mock.calls[0]![0]).toMatchObject({
+      primaryCrewId: "forge-vessel",
+      supportCrewIds: ["actuator-design-legion--actuator-legion", "helm-order"],
+      nodes: [
+        { id: "dv-transfer", agentId: "actuator-design-legion--actuator-captain" },
+        { id: "dv-plan", agentId: "fv-qinjiao", dependsOn: ["dv-transfer"] },
+        { id: "dv-trace", agentId: "ho-xulantu", dependsOn: ["dv-plan"] },
+        { id: "chief-review", dependsOn: ["dv-trace"] },
+      ],
+    })
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("样件数量")
+    expect(host.querySelector("textarea")?.value).toBe(goal)
+  })
   it("routes an explicit requirement, keeps returned inputs editable and requires a fresh chart after correction", async () => {
     const snapshot = projectRuntimeFleetCatalog(
       buildRuntimeContentCatalog(originalFleetPack, [validateContentPack(manifest)]),

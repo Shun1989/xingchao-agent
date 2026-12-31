@@ -432,16 +432,16 @@ export const ChatArea = React.memo(function ChatArea({
       </div>
     </div>
   ) : showCenteredEmptyState ? (
-    <div className="grid min-h-full w-full place-items-center px-4 py-6 sm:px-5 lg:px-8">
+    <div className="xc-chat-start grid min-h-full w-full place-items-center px-4 py-6 sm:px-5 lg:px-8">
       <div
         className={cn(
           "flex w-full translate-y-[-2vh] flex-col gap-5 transition-transform duration-300 ease-out",
           EMPTY_COMPOSER_MAX_WIDTH_CLASS,
         )}
       >
-        <div className="px-4 pb-1 text-center">
-          <BrandIcon className="mx-auto mb-4 size-[72px]" aria-hidden="true" />
-          <h2 className="oo-text-empty-title mx-auto max-w-2xl">{emptyTitle ?? t("chat.emptyTitle")}</h2>
+        <div className="xc-chat-heading">
+          <BrandIcon className="size-11 shrink-0" aria-hidden="true" />
+          <h2 className="oo-text-empty-title max-w-2xl">{emptyTitle ?? t("chat.emptyTitle")}</h2>
         </div>
         <div className="flex flex-col gap-3">
           {pinnedContextBar}
