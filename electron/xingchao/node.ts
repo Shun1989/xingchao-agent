@@ -9,13 +9,16 @@ import type {
 } from "./common.ts"
 import type { ContentPackRuntimeManager } from "./runtime-manager.ts"
 
+import { createHash } from "node:crypto"
 import { readFile, stat } from "node:fs/promises"
 import path from "node:path"
+import legionManifest from "../../content-packs/actuator-design-legion/manifest.json" with { type: "json" }
 import { originalFleetPack } from "../../src/domain/xingchao/content-pack.ts"
 import { projectRuntimeFleetCatalog } from "../../src/domain/xingchao/runtime-fleet.ts"
 import { ConnectionService } from "../ipc/connection.ts"
 import { ServiceEvent } from "../service-events.ts"
 import { ContentPackService as ContentPackServiceName } from "./common.ts"
+import { buildActuatorLegionArchive } from "./legion-archive.ts"
 
 const maxArchiveBytes = 256 * 1024 * 1024
 
@@ -86,6 +89,19 @@ export class ContentPackServiceImpl
     const summary = summaryFromManifest(installed.manifest, "installed", installed.installedAt, false)
     this.#broadcastChanged("installed")
     return summary
+  }
+
+  /** No renderer-provided bytes, paths or remote source. Selection still uses the native confirmation. */
+  public async installLegion(): Promise<ContentPackSummary> {
+    const archive = await buildActuatorLegionArchive(legionManifest)
+    if (
+      createHash("sha256").update(archive).digest("hex") !==
+      "90e6f1573012fca6501cefce544017a9d66cf0d75dd41f800996fc7897d643d7"
+    )
+      throw new Error("Bundled Actuator Design Legion archive is inconsistent")
+    const installed = await this.#deps.runtimeManager.install(archive)
+    this.#broadcastChanged("installed")
+    return summaryFromManifest(installed.manifest, "installed", installed.installedAt, false)
   }
 
   public async setSelection(request: SetContentPackSelectionRequest): Promise<boolean> {

@@ -3,14 +3,18 @@ import type { EvidenceActions } from "./TestEvidence.tsx"
 import type { MissionHistoryState } from "@/hooks/useMissionRuns.ts"
 
 import * as React from "react"
+import { ActuatorDesk } from "./ActuatorDesk.tsx"
 import { MissionStorage } from "./MissionStorage.tsx"
 import { TestEvidence, TestEvidenceStatus } from "./TestEvidence.tsx"
 import { useMissionRunService } from "@/components/AppContext"
 import { Button } from "@/components/ui/button"
+import { actuatorProjects, matchesMission } from "@/domain/xingchao/actuator-desk.ts"
 import { useMissionRuns } from "@/hooks/useMissionRuns.ts"
 import { useT } from "@/i18n/i18n"
 
 export interface MissionHistoryProps {
+  onDraft?(text: string): void
+  hasDraft?: boolean
   activeSessionId?: string | null
   fleetRevision: string
   onRetry(run: MissionRunSummary): Promise<void>
@@ -33,6 +37,9 @@ export function MissionHistory(props: MissionHistoryProps) {
             sampleId === undefined
               ? service.invoke("exportTestTemplate", runId)
               : service.invoke("exportTestTemplate", runId, sampleId),
+          exportImpact: (runId) => service.invoke("exportActuatorImpact", runId),
+          exportBrief: (runId) => service.invoke("exportActuatorBrief", runId),
+          saveReminder: (runId, reminder) => service.invoke("saveProjectReminder", runId, reminder),
         }}
       />
     </>
@@ -41,6 +48,8 @@ export function MissionHistory(props: MissionHistoryProps) {
 
 export function MissionHistoryView({
   history,
+  onDraft,
+  hasDraft,
   fleetRevision,
   activeSessionId,
   onRetry,
@@ -52,10 +61,12 @@ export function MissionHistoryView({
   const [sending, setSending] = React.useState(false)
   const [failed, setFailed] = React.useState(false)
   const [limit, setLimit] = React.useState(20)
+  const [query, setQuery] = React.useState("")
   const inFlight = React.useRef(false)
   const latest = new Map<string, number>()
   const reportRuns = new Map<string, string>()
   const reportedSources = new Set<string>()
+  const projects = React.useMemo(() => actuatorProjects(history.items), [history.items])
   for (const run of history.items) {
     latest.set(run.missionId, Math.max(latest.get(run.missionId) ?? 0, run.attempt))
     if (run.dvp?.plan && run.evidence) {
@@ -107,14 +118,65 @@ export function MissionHistoryView({
       setSending(false)
     }
   }
+  const visibleItems = history.items.filter((run) => matchesMission(run, query))
+  const [located, setLocated] = React.useState<string | null>(null)
+  const section = React.useRef<HTMLElement>(null)
+  const locate = (id: string) => {
+    setQuery("")
+    setLocated(id)
+    setLimit(Math.max(20, history.items.findIndex((r) => r.runId === id) + 1))
+  }
+  React.useEffect(() => {
+    if (!located) return
+    const entry = [...(section.current?.querySelectorAll<HTMLElement>("article[data-run]") ?? [])].find(
+      (el) => el.dataset.run === located,
+    )
+    if (entry) {
+      const panel = entry.querySelectorAll("details")[1] ?? entry.querySelector("details")
+      if (panel) panel.open = true
+      entry.focus()
+      entry.scrollIntoView?.({ block: "start" })
+    }
+    setLocated(null)
+  }, [located])
   return (
-    <section className="fleet-panel min-w-0 space-y-4 p-5" aria-label={t("missionHistory.title")}>
+    <section ref={section} className="fleet-panel min-w-0 space-y-4 p-5" aria-label={t("missionHistory.title")}>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">{t("missionHistory.title")}</h2>
         <Button variant="outline" onClick={() => void history.refresh()}>
           {t("missionHistory.refresh")}
         </Button>
       </header>
+      {evidenceActions && projects.length > 0 && (
+        <ActuatorDesk
+          projects={projects}
+          actions={evidenceActions}
+          onLocate={locate}
+          onDraft={onDraft}
+          hasDraft={hasDraft}
+          refresh={history.refresh}
+          disabled={!!(history.loading || history.error || history.busy)}
+        />
+      )}
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="min-w-0 flex-1 text-sm">
+          <span className="mb-1 block">{t("missionHistory.search")}</span>
+          <input
+            className="fleet-input w-full border px-3 py-2"
+            type="text"
+            inputMode="search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setLimit(20)
+            }}
+            placeholder={t("missionHistory.searchPlaceholder")}
+          />
+        </label>
+        <span className="text-sm text-muted-foreground">
+          {visibleItems.length} / {history.items.length}
+        </span>
+      </div>
       <p className="text-sm text-muted-foreground">{t("missionHistory.description")}</p>
       {history.error || failed ? (
         <p role="alert" className="text-sm text-destructive">
@@ -129,8 +191,14 @@ export function MissionHistoryView({
       ) : null}
       {history.loading ? <p role="status">{t("missionHistory.loading")}</p> : null}
       {!history.loading && !history.error && history.items.length === 0 ? <p>{t("missionHistory.empty")}</p> : null}
-      {history.items.slice(0, limit).map((run) => (
-        <article key={run.runId} className="min-w-0 space-y-3 rounded-xl border bg-background/55 p-4">
+      {query.trim() && !visibleItems.length && <p role="status">没有匹配记录，请核对项目或单据编号。</p>}
+      {visibleItems.slice(0, limit).map((run) => (
+        <article
+          tabIndex={-1}
+          data-run={run.runId}
+          key={run.runId}
+          className="min-w-0 space-y-3 rounded-xl border bg-background/55 p-4"
+        >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h3 className="min-w-0 font-medium break-words">
               {run.dvp?.plan ? (
@@ -301,7 +369,7 @@ export function MissionHistoryView({
           ) : null}
         </article>
       ))}
-      {history.items.length > limit ? (
+      {visibleItems.length > limit ? (
         <Button variant="outline" onClick={() => setLimit((value) => value + 20)}>
           {t("missionHistory.more")}
         </Button>

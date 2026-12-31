@@ -5,12 +5,13 @@ import type { CrewId, Mission } from "@/domain/xingchao/types.ts"
 
 import { CheckCircle2, Circle, GitBranch, Play, ShieldAlert, Users, ClipboardList, Ruler, Compass } from "lucide-react"
 import * as React from "react"
+import { ActuatorSizing } from "./ActuatorSizing.tsx"
 import { MissionHistory } from "./MissionHistory.tsx"
 import { useRuntimeFleet } from "@/components/runtime-fleet-context.ts"
 import { useXingchaoTheme } from "@/components/xingchao-theme-context.ts"
 import { draftMissionForCrews, recommendCrews } from "@/domain/xingchao/routing.ts"
 import { isManagedSeatGoal, isSeatDvp, readDvpInput } from "@/domain/xingchao/seat-dvp.ts"
-import { inputFields, readSeatInput } from "@/domain/xingchao/seat-handoff.ts"
+import { inputFields, legionCrew, readSeatInput } from "@/domain/xingchao/seat-handoff.ts"
 import { useT } from "@/i18n/i18n"
 import { cn } from "@/lib/utils"
 
@@ -106,6 +107,7 @@ export function PlanReview({ goal, history }: { goal: string; history: HistoryPr
 }
 
 export function VoyageRoute({
+  onOpenSupply,
   onLaunch,
   onRetry,
   onOpenSession,
@@ -114,6 +116,7 @@ export function VoyageRoute({
   loadHistory,
 }: {
   onLaunch: (mission: Mission, skills?: ChatContextMention[]) => Promise<void>
+  onOpenSupply?: () => void
   onRetry?: (run: MissionRunSummary) => Promise<void>
   onOpenSession?: (sessionId: string) => void
   activeSessionId?: string | null
@@ -148,9 +151,29 @@ export function VoyageRoute({
     }
   }, [loadHistory, mission])
   const goalRef = React.useRef<HTMLTextAreaElement>(null)
+  const launchingRef = React.useRef(false)
+  const deskRef = React.useRef<HTMLDivElement>(null)
+  const loadDraft = (text: string) => {
+    if (goal.trim() || launchingRef.current) return
+    setGoal(text)
+    setMission(null)
+    setSelectedSkillIds([])
+    setLaunchError(null)
+    goalRef.current?.focus()
+    goalRef.current?.scrollIntoView?.({ block: "center" })
+  }
   const errorId = React.useId()
   const [selectedSkillIds, setSelectedSkillIds] = React.useState<string[]>([])
   const source = runtimeFleet.snapshot.sources.crews[primaryCrewId]
+  const installedLegion = runtimeFleet.snapshot.sources.crews[legionCrew]
+  const legionReady =
+    installedLegion?.kind === "installed" &&
+    installedLegion.packVersion === "1.0.1" &&
+    installedLegion.packId === "actuator-design-legion"
+  const assignment = React.useMemo(
+    () => (mission && primaryCrewId === legionCrew ? recommendCrews(mission.goal, runtimeFleet.index) : null),
+    [mission, runtimeFleet.index, primaryCrewId],
+  )
   const canSelectSkills =
     primaryCrewId === "actuator-design-legion--actuator-legion" &&
     source?.kind === "installed" &&
@@ -222,9 +245,14 @@ export function VoyageRoute({
   }, [buildPlan, mission, runtimeFleet.snapshot.revision])
 
   const launch = async () => {
-    if (!mission || mission.fleetRevision !== runtimeFleet.snapshot.revision) return
-    if ((isManagedSeatGoal(mission.goal) || isManagedSeatGoal(goal)) && mission.goal !== goal.trim()) {
-      setLaunchError("需求已修改，请重新生成航海图并确认版本。")
+    if (launchingRef.current || !mission || mission.fleetRevision !== runtimeFleet.snapshot.revision) return
+    if (
+      (isManagedSeatGoal(mission.goal) || isManagedSeatGoal(goal) || mission.primaryCrewId === legionCrew) &&
+      mission.goal !== goal.trim()
+    ) {
+      setLaunchError(
+        isManagedSeatGoal(mission.goal) ? "需求已修改，请重新生成航海图并确认版本。" : "目标已修改，请重新生成航海图。",
+      )
       goalRef.current?.focus()
       return
     }
@@ -232,6 +260,7 @@ export function VoyageRoute({
       setLaunchError(t("voyage.skills.selectionMissing"))
       return
     }
+    launchingRef.current = true
     setLaunching(true)
     setLaunchError(null)
     setActiveCrewId(mission.primaryCrewId)
@@ -276,6 +305,7 @@ export function VoyageRoute({
         error instanceof Error ? (skillErrors[error.message] ?? t("voyage.launchFailed")) : t("voyage.launchFailed"),
       )
     } finally {
+      launchingRef.current = false
       setLaunching(false)
     }
   }
@@ -299,9 +329,29 @@ export function VoyageRoute({
           </header>
         </section>
         <section className="fleet-panel fleet-mission-composer grid gap-4 p-6">
-          <label className="text-base font-semibold" htmlFor="mission-goal">
-            这次航程要交付什么？
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="text-base font-semibold" htmlFor="mission-goal">
+              这次航程要交付什么？
+            </label>
+            {onRetry && onOpenSession && (
+              <button
+                type="button"
+                className="rounded text-sm underline underline-offset-4"
+                onClick={() => {
+                  const target =
+                    deskRef.current?.querySelector<HTMLElement>(".xc-desk h3") ??
+                    deskRef.current?.querySelector<HTMLElement>("[aria-label] h2")
+                  if (target) {
+                    target.tabIndex = -1
+                    target.focus()
+                    target.scrollIntoView?.({ block: "start" })
+                  }
+                }}
+              >
+                前往项目与历史
+              </button>
+            )}
+          </div>
           {!goal.trim() && (
             <div className="xc-starters">
               {templates.map(({ id, label, icon: Icon, text }) => (
@@ -325,6 +375,7 @@ export function VoyageRoute({
           <textarea
             id="mission-goal"
             ref={goalRef}
+            disabled={launching}
             aria-describedby={launchError && isManagedSeatGoal(goal) ? errorId : undefined}
             value={goal}
             onChange={(event) => {
@@ -343,15 +394,43 @@ export function VoyageRoute({
               type="button"
               className="fleet-button-primary"
               data-captain-safe-control
-              disabled={!goal.trim()}
+              disabled={launching || !goal.trim()}
               onClick={createPlan}
             >
               <GitBranch className="size-4" /> 推荐团队并生成航海图
             </button>
           </div>
         </section>
+        <section className="fleet-panel min-w-0 px-5 pt-2 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <h2 className="font-semibold">智能执行器开发舰队</h2>
+            {legionReady ? (
+              <span className="text-sm text-muted-foreground">已选用六人军团 · 1.0.1</span>
+            ) : onOpenSupply ? (
+              <button
+                className="rounded text-sm underline underline-offset-4"
+                disabled={!!goal.trim() || launching}
+                onClick={onOpenSupply}
+              >
+                前往补给仓安装或选用
+              </button>
+            ) : null}
+          </div>
+          {!legionReady && (
+            <p className="mb-3 text-sm text-muted-foreground">
+              本机可直接初算。专业派工和行程交接需先选用执行器设计军团 1.0.1。
+              {goal.trim() ? "离开前请先保留并清空草稿。" : ""}
+            </p>
+          )}
+          <ActuatorSizing onDraft={loadDraft} hasDraft={!!goal.trim() || launching} />
+        </section>
         {mission ? (
           <>
+            {!isManagedSeatGoal(mission.goal) && mission.goal !== goal.trim() && (
+              <p className="xc-attention break-words" role="status">
+                目标框已修改。当前航海图仍对应「{mission.goal}」，如需使用新目标请重新生成。
+              </p>
+            )}
             {isManagedSeatGoal(mission.goal) &&
               (mission.goal === goal.trim() ? (
                 <PlanReview goal={mission.goal} history={comparison} />
@@ -402,6 +481,12 @@ export function VoyageRoute({
                 ))}
               </div>
             </section>
+            {primaryCrewId === legionCrew && !isManagedSeatGoal(mission.goal) && (
+              <p className="text-sm">
+                {assignment?.primary.id === primaryCrewId ? assignment.reason : "已手动选择执行器设计军团。"}{" "}
+                本次按一个任务派发，岗位分工见下方。
+              </p>
+            )}
             <section className="fleet-panel xc-sequence p-5">
               <div className="mb-5 flex items-center gap-2">
                 <GitBranch className="size-5 text-primary" />
@@ -506,12 +591,16 @@ export function VoyageRoute({
           </>
         ) : null}
         {onRetry && onOpenSession ? (
-          <MissionHistory
-            onRetry={onRetry}
-            onOpenSession={onOpenSession}
-            activeSessionId={activeSessionId}
-            fleetRevision={runtimeFleet.snapshot.revision}
-          />
+          <div ref={deskRef} className="grid min-w-0 gap-5">
+            <MissionHistory
+              onDraft={loadDraft}
+              hasDraft={!!goal.trim() || launching}
+              onRetry={onRetry}
+              onOpenSession={onOpenSession}
+              activeSessionId={activeSessionId}
+              fleetRevision={runtimeFleet.snapshot.revision}
+            />
+          </div>
         ) : null}
       </div>
     </div>

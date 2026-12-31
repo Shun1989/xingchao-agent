@@ -8,6 +8,7 @@ export interface UseContentPacks {
   busy: ContentPackBusyOperation | null
   error: string | null
   install: () => Promise<void>
+  installLegion: () => Promise<void>
   items: ContentPackSummary[]
   loading: boolean
   remove: (id: string, version: string) => Promise<void>
@@ -16,7 +17,7 @@ export interface UseContentPacks {
 
 export interface ContentPackBusyOperation {
   id: string | null
-  kind: "install" | "remove" | "selection"
+  kind: "install" | "legion" | "remove" | "selection"
   selected?: boolean
   version: string | null
 }
@@ -62,6 +63,19 @@ export function useContentPacks(): UseContentPacks {
     }
   }, [load, service])
 
+  const installLegion = React.useCallback(async () => {
+    setBusy({ id: null, kind: "legion", version: null })
+    try {
+      await service.invoke("installLegion")
+      await load()
+    } catch (cause) {
+      reportRendererHandledError("content-packs", "bundled legion installation failed", cause)
+      setError(errorMessage(cause))
+    } finally {
+      setBusy(null)
+    }
+  }, [load, service])
+
   const remove = React.useCallback(
     async (id: string, version: string) => {
       setBusy({ id, kind: "remove", version })
@@ -94,5 +108,5 @@ export function useContentPacks(): UseContentPacks {
     [load, service],
   )
 
-  return { busy, error, install, items, loading, remove, select }
+  return { busy, error, install, installLegion, items, loading, remove, select }
 }

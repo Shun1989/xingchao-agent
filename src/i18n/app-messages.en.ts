@@ -57,6 +57,13 @@ export const enMessages = {
   "supply.description":
     "Install and manage crews, characters, themes, and voice assets. Content packs are declarative and never gain permission to execute code.",
   "supply.install": "Import content pack",
+  "supply.legion": "Intelligent actuator engineering fleet · 1.0.1",
+  "supply.legionIntro":
+    "Install the bundled six-person team, then confirm selection for requirements handoff, transmission estimates, test plans and sample traceability.",
+  "supply.legionInstalled":
+    "This version is installed locally. Verify its source, confirm selection and open the Mission Chart to register travel requirements.",
+  "supply.addLegion": "Install bundled team",
+  "supply.enableLegion": "Select actuator team",
   "supply.security":
     "Every pack is checked in the main process for compatibility, paths, file types, size, and SHA-256 coverage before it is atomically installed in private app storage.",
   "supply.selectionNotice":
@@ -1833,6 +1840,8 @@ export const enMessages = {
   "aria.expandConnections": "Expand connections panel",
   "aria.collapseConnections": "Collapse connections panel",
   "missionHistory.title": "Mission run history",
+  "missionHistory.search": "Search projects, samples or records",
+  "missionHistory.searchPlaceholder": "For example: SEAT-97, S2-003, correction",
   "missionHistory.retryInHistory": "This is a Mission turn. Confirm a new attempt in run history.",
   "missionHistory.retryAfterConnection":
     "After connecting, confirm a new attempt in Mission Chart history. This task will not replay automatically.",
@@ -1880,7 +1889,7 @@ export const enMessages = {
   ...skillsMessages.en,
   "missionStorage.title": "Mission history backups",
   "missionStorage.retention":
-    "Mission records are retained until removed. Backups include goals, blueprints, events and imported test JSON. Original PDFs, chats, other attachments and API keys are excluded. Store backups securely.",
+    "Mission records are retained until removed. Backups include goals, blueprints, project notes, events and imported test JSON. Original PDFs, chats, other attachments and API keys are excluded. Store backups securely.",
   "missionStorage.usage": "Retaining {count} records; capacity is {max} records.",
   "missionStorage.capacity":
     "History is nearing capacity. Export a backup first. Export does not clear records; new runs cannot be recorded once capacity is reached.",

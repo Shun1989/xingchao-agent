@@ -42,6 +42,7 @@ export const ContentPackService = defineService<{
   }
   ClientInvokes: {
     install(): Promise<ContentPackSummary | null>
+    installLegion(): Promise<ContentPackSummary>
     list(): Promise<ContentPackSummary[]>
     remove(request: RemoveContentPackRequest): Promise<boolean>
     runtimeFleet(): Promise<RuntimeFleetSnapshot>
@@ -49,6 +50,7 @@ export const ContentPackService = defineService<{
   }
 }>(serviceName("content-pack-service"), {
   install: true,
+  installLegion: true,
   list: true,
   remove: true,
   runtimeFleet: true,

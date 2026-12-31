@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.8 · 软件行为审查
+# 星潮航局 0.1.0-beta.9 · 软件行为审查
 
-测试开始时间为 2026-12-31T13:33:10.457Z。应有 391 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2026-12-31T14:27:10.829Z。应有 396 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 626 个问题，覆盖 22 个领域、211 个测试文件。通过 626 项，失败 0 项，未执行或未匹配 0 项。共匹配 632 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 653 个问题，覆盖 23 个领域、216 个测试文件。通过 653 项，失败 0 项，未执行或未匹配 0 项。共匹配 659 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3210 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3243 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `3658fcb182c4f0191a2902426ac1ba714efab4a7442132330053c55c00bab188`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `23c1a88a2400bb57de956ea8d8ba8b2e73e30451169c6ae9061b2c6f2ae4259d`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -32,6 +32,7 @@
 - 技能安装、读取与发布　16 / 16
 - 桌面运行与发行准备　18 / 18
 - 试验报告与样件闭环　26 / 26
+- 专业舰队与工程变更　27 / 27
 
 ## 座椅需求、设计与验证
 
@@ -42,9 +43,9 @@
 - **XC005 · 通过**　同一需求编号用于不同项目时是否各自维护版本？ [测试 L293](../../electron/xingchao/seat-handoff.test.ts#L293)　keeps revisions separate by project, rejects malformed fields, and does not promote a returned change
 - **XC006 · 通过**　篡改岗位或写盘失败能否被挡在基线之外？ [测试 L312](../../electron/xingchao/seat-handoff.test.ts#L312)　rejects forged routes and prevents failed persistence from changing the baseline
 - **XC007 · 通过**　否决或残缺的复核是否保留原差异并继续待评？ [测试 L328](../../electron/xingchao/seat-handoff.test.ts#L328)　keeps a negative or incomplete review pending, preserves the original differences and isolates evidence text
-- **XC008 · 通过**　验证计划缺项时航海图是否展示三方职责并保留原文？ [测试 L224](../../src/routes/Voyage/index.test.tsx#L224)　routes DVP&R through the installed Legion, test engineer and requirements reviewer and preserves missing inputs
-- **XC009 · 通过**　补齐退回字段后是否必须重新生成航海图？ [测试 L250](../../src/routes/Voyage/index.test.tsx#L250)　routes an explicit requirement, keeps returned inputs editable and requires a fresh chart after correction
-- **XC010 · 通过**　过期交接能否追溯影响项而不再提供重试？ [测试 L125](../../src/routes/Voyage/MissionHistory.test.tsx#L125)　keeps a superseded receipt visible as evidence but disables retries and shows affected entries
+- **XC008 · 通过**　验证计划缺项时航海图是否展示三方职责并保留原文？ [测试 L249](../../src/routes/Voyage/index.test.tsx#L249)　routes DVP&R through the installed Legion, test engineer and requirements reviewer and preserves missing inputs
+- **XC009 · 通过**　补齐退回字段后是否必须重新生成航海图？ [测试 L275](../../src/routes/Voyage/index.test.tsx#L275)　routes an explicit requirement, keeps returned inputs editable and requires a fresh chart after correction
+- **XC010 · 通过**　过期交接能否追溯影响项而不再提供重试？ [测试 L132](../../src/routes/Voyage/MissionHistory.test.tsx#L132)　keeps a superseded receipt visible as evidence but disables retries and shows affected entries
 - **XC011 · 通过**　真实知识目录是否提供正文和可引用的来源编号？ [测试 L58](../../electron/xingchao/actuator-knowledge.test.ts#L58)　returns the verified public document bodies and source IDs from the real directory
 - **XC012 · 通过**　换到应用副本后知识校验能否脱离仓库路径？ [测试 L69](../../electron/xingchao/actuator-knowledge.test.ts#L69)　loads an identical app-owned copy without relying on the repository path or public index
 - **XC013 · 通过**　目录中的额外文件会不会混入固定知识集？ [测试 L131](../../electron/xingchao/actuator-knowledge.test.ts#L131)　does not read or reject files outside the fixed document allowlist
@@ -53,9 +54,9 @@
 - **XC016 · 通过**　来源文本是否作为转义后的数据而非权限进入任务？ [测试 L79](../../electron/xingchao/mission-knowledge.test.ts#L79)　records the host-selected version and delivers escaped evidence, not permissions
 - **XC017 · 通过**　重启重试时能否拒绝已经变化的知识文件？ [测试 L106](../../electron/xingchao/mission-knowledge.test.ts#L106)　reopens and retries the same version, rejecting changed evidence before another attempt
 - **XC018 · 通过**　缺少宿主知识或渲染层冒充来源时是否阻止登记？ [测试 L150](../../electron/xingchao/mission-knowledge.test.ts#L150)　fails before persisting when knowledge is unavailable and rejects renderer provenance claims
-- **XC019 · 通过**　所选技能突然消失时是否禁止静默提交？ [测试 L286](../../src/routes/Voyage/index.test.tsx#L286)　blocks a chosen Skill disappearing from inventory instead of silently submitting without it
-- **XC020 · 通过**　任务是否仅携带用户勾选的技能并在完成后清空？ [测试 L300](../../src/routes/Voyage/index.test.tsx#L300)　carries only a user's explicit installed Skill choice into an eligible Legion launch and clears it
-- **XC021 · 通过**　切换主团后原军团的技能是否被移除？ [测试 L314](../../src/routes/Voyage/index.test.tsx#L314)　does not offer Legion selection to other crews or forward a removed choice
+- **XC019 · 通过**　所选技能突然消失时是否禁止静默提交？ [测试 L311](../../src/routes/Voyage/index.test.tsx#L311)　blocks a chosen Skill disappearing from inventory instead of silently submitting without it
+- **XC020 · 通过**　任务是否仅携带用户勾选的技能并在完成后清空？ [测试 L325](../../src/routes/Voyage/index.test.tsx#L325)　carries only a user's explicit installed Skill choice into an eligible Legion launch and clears it
+- **XC021 · 通过**　切换主团后原军团的技能是否被移除？ [测试 L339](../../src/routes/Voyage/index.test.tsx#L339)　does not offer Legion selection to other crews or forward a removed choice
 
 ## 任务并发、恢复与历史
 
@@ -78,11 +79,11 @@
 - **XC038 · 通过**　多个并发登记是否保全每个事件序号？ [测试 L456](../../electron/xingchao/mission-service.test.ts#L456)　serializes concurrent admissions without losing runs or event sequences
 - **XC039 · 通过**　落盘失败是否阻止内存状态超前？ [测试 L473](../../electron/xingchao/mission-service.test.ts#L473)　does not advance in-memory state when a durable write fails
 - **XC040 · 通过**　全局序号重复或逆序时能否识别损坏？ [测试 L129](../../electron/xingchao/mission-store.test.ts#L129)　rejects duplicate or non-monotonic global event sequences
-- **XC041 · 通过**　再次执行是否需要确认且连点不会重复发送？ [测试 L89](../../src/routes/Voyage/MissionHistory.test.tsx#L89)　requires confirmation, cancels without sending, and guards repeated confirmation clicks
-- **XC042 · 通过**　历史事件是否按持久序号呈现？ [测试 L174](../../src/routes/Voyage/MissionHistory.test.tsx#L174)　orders event history by durable sequence
-- **XC043 · 通过**　历史找不到原对话时是否指向重新规划？ [测试 L189](../../src/routes/Voyage/MissionHistory.test.tsx#L189)　directs a record without an original chat to replanning
-- **XC044 · 通过**　失败记录能否补写并打开原会话？ [测试 L194](../../src/routes/Voyage/MissionHistory.test.tsx#L194)　repairs a failed write without offering another execution and opens the original chat
-- **XC045 · 通过**　执行遭拒后历史是否保留且隐藏内部异常？ [测试 L202](../../src/routes/Voyage/MissionHistory.test.tsx#L202)　retains history and a generic error when execution is rejected
+- **XC041 · 通过**　再次执行是否需要确认且连点不会重复发送？ [测试 L96](../../src/routes/Voyage/MissionHistory.test.tsx#L96)　requires confirmation, cancels without sending, and guards repeated confirmation clicks
+- **XC042 · 通过**　历史事件是否按持久序号呈现？ [测试 L181](../../src/routes/Voyage/MissionHistory.test.tsx#L181)　orders event history by durable sequence
+- **XC043 · 通过**　历史找不到原对话时是否指向重新规划？ [测试 L196](../../src/routes/Voyage/MissionHistory.test.tsx#L196)　directs a record without an original chat to replanning
+- **XC044 · 通过**　失败记录能否补写并打开原会话？ [测试 L201](../../src/routes/Voyage/MissionHistory.test.tsx#L201)　repairs a failed write without offering another execution and opens the original chat
+- **XC045 · 通过**　执行遭拒后历史是否保留且隐藏内部异常？ [测试 L209](../../src/routes/Voyage/MissionHistory.test.tsx#L209)　retains history and a generic error when execution is rejected
 
 ## 历史导出与恢复
 
@@ -110,13 +111,13 @@
 - **XC064 · 通过**　校验和错误和越界路径是否不会留下半成品？ [测试 L55](../../electron/xingchao/content-pack-installer.test.ts#L55)　rejects traversal and checksum mismatches without leaving an installed pack
 - **XC065 · 通过**　能否列出并移除已安装的内容包？ [测试 L66](../../electron/xingchao/content-pack-installer.test.ts#L66)　lists and removes an installed pack
 - **XC066 · 通过**　保留标识与应用最低版本是否同时受保护？ [测试 L77](../../electron/xingchao/content-pack-installer.test.ts#L77)　enforces reserved identities and minimum app compatibility
-- **XC067 · 通过**　原生选择和移除确认是否由主进程控制？ [测试 L248](../../electron/xingchao/node.test.ts#L248)　keeps archive selection and removal confirmation in the main-process service
-- **XC068 · 通过**　未安装额外内容时内建舰队快照是否完整？ [测试 L285](../../electron/xingchao/node.test.ts#L285)　returns the serializable built-in runtime fleet snapshot with no selected packs
-- **XC069 · 通过**　已选版本是否用于构建当前运行目录？ [测试 L309](../../electron/xingchao/node.test.ts#L309)　persists one selected installed version and builds the runtime catalog from it
-- **XC070 · 通过**　运行时投影失败能否避免返回部分编队？ [测试 L361](../../electron/xingchao/node.test.ts#L361)　propagates runtime fleet projection failures without returning a partial snapshot
-- **XC071 · 通过**　取消选择确认时是否保留原状态？ [测试 L380](../../electron/xingchao/node.test.ts#L380)　does not change selection when confirmation is cancelled and rejects missing packs
-- **XC072 · 通过**　非布尔类型的选用参数能否被拒绝？ [测试 L406](../../electron/xingchao/node.test.ts#L406)　rejects a non-boolean selection value at the main-process boundary
-- **XC073 · 通过**　取消选用或移除时是否清理选用记录？ [测试 L430](../../electron/xingchao/node.test.ts#L430)　clears a selected version after deselection or removal
+- **XC067 · 通过**　原生选择和移除确认是否由主进程控制？ [测试 L275](../../electron/xingchao/node.test.ts#L275)　keeps archive selection and removal confirmation in the main-process service
+- **XC068 · 通过**　未安装额外内容时内建舰队快照是否完整？ [测试 L312](../../electron/xingchao/node.test.ts#L312)　returns the serializable built-in runtime fleet snapshot with no selected packs
+- **XC069 · 通过**　已选版本是否用于构建当前运行目录？ [测试 L336](../../electron/xingchao/node.test.ts#L336)　persists one selected installed version and builds the runtime catalog from it
+- **XC070 · 通过**　运行时投影失败能否避免返回部分编队？ [测试 L388](../../electron/xingchao/node.test.ts#L388)　propagates runtime fleet projection failures without returning a partial snapshot
+- **XC071 · 通过**　取消选择确认时是否保留原状态？ [测试 L407](../../electron/xingchao/node.test.ts#L407)　does not change selection when confirmation is cancelled and rejects missing packs
+- **XC072 · 通过**　非布尔类型的选用参数能否被拒绝？ [测试 L433](../../electron/xingchao/node.test.ts#L433)　rejects a non-boolean selection value at the main-process boundary
+- **XC073 · 通过**　取消选用或移除时是否清理选用记录？ [测试 L457](../../electron/xingchao/node.test.ts#L457)　clears a selected version after deselection or removal
 - **XC074 · 通过**　两个内容包同时选用是否互不丢失？ [测试 L39](../../electron/xingchao/runtime-manager.test.ts#L39)　serializes concurrent selections without losing either pack
 - **XC075 · 通过**　同时移除和选用时是否避免幽灵版本？ [测试 L58](../../electron/xingchao/runtime-manager.test.ts#L58)　serializes selection and removal so a removed version cannot remain selected
 - **XC076 · 通过**　清理选择失败时能否终止移除？ [测试 L81](../../electron/xingchao/runtime-manager.test.ts#L81)　aborts removal when durable selection cleanup cannot be written
@@ -125,10 +126,10 @@
 - **XC079 · 通过**　应用降级后是否排除不再兼容的包？ [测试 L137](../../electron/xingchao/runtime-manager.test.ts#L137)　repairs selected packs that are incompatible after an application downgrade
 - **XC080 · 通过**　非法包编号或版本能否从存储中过滤？ [测试 L21](../../electron/xingchao/selection-store.test.ts#L21)　keeps only safe pack IDs and semantic versions from the current schema
 - **XC081 · 通过**　选择文件损坏时能否安全回到空选择？ [测试 L45](../../electron/xingchao/selection-store.test.ts#L45)　falls back to an empty selection when persisted JSON is corrupt
-- **XC082 · 通过**　用户能否区分内建、已选与未选内容？ [测试 L103](../../src/routes/Supply/index.test.tsx#L103)　shows truthful runtime-selection status for built-in, selected, and unselected packs
-- **XC083 · 通过**　中英文是否都明确区分选用和能力激活？ [测试 L113](../../src/routes/Supply/index.test.tsx#L113)　explains selection, activation, fallback, and inactive capability boundaries in both locales
-- **XC084 · 通过**　操作是否针对准确的已安装版本？ [测试 L131](../../src/routes/Supply/index.test.tsx#L131)　maps the two selection actions to the requested installed version
-- **XC085 · 通过**　操作期间是否只指示目标包并阻止并发修改？ [测试 L141](../../src/routes/Supply/index.test.tsx#L141)　disables mutations and identifies the pack whose selection is in progress
+- **XC082 · 通过**　用户能否区分内建、已选与未选内容？ [测试 L117](../../src/routes/Supply/index.test.tsx#L117)　shows truthful runtime-selection status for built-in, selected, and unselected packs
+- **XC083 · 通过**　中英文是否都明确区分选用和能力激活？ [测试 L127](../../src/routes/Supply/index.test.tsx#L127)　explains selection, activation, fallback, and inactive capability boundaries in both locales
+- **XC084 · 通过**　操作是否针对准确的已安装版本？ [测试 L145](../../src/routes/Supply/index.test.tsx#L145)　maps the two selection actions to the requested installed version
+- **XC085 · 通过**　操作期间是否只指示目标包并阻止并发修改？ [测试 L155](../../src/routes/Supply/index.test.tsx#L155)　disables mutations and identifies the pack whose selection is in progress
 
 ## 舰队编制与路由
 
@@ -165,9 +166,9 @@
 - **XC116 · 通过**　悬停或键盘聚焦是否预载正确团队卡片？ [测试 L157](../../src/routes/Fleet/index.test.tsx#L157)　preloads built-in cards on hover and focus without owning the global captain stage
 - **XC117 · 通过**　未完成切换是否仅标记目标并就近报告回滚？ [测试 L173](../../src/routes/Fleet/index.test.tsx#L173)　marks only the pending card and keeps the retryable rollback error beside the selector
 - **XC118 · 通过**　偏好主题加载期间能否保留已提交的回退选择？ [测试 L188](../../src/routes/Fleet/index.test.tsx#L188)　keeps the committed fallback selected while the stored boot target is pending
-- **XC119 · 通过**　启航出错后是否仍可重试？ [测试 L325](../../src/routes/Voyage/index.test.tsx#L325)　shows a recoverable launch error instead of an unhandled rejected promise
-- **XC120 · 通过**　从推荐到出航是否始终使用同一版本？ [测试 L334](../../src/routes/Voyage/index.test.tsx#L334)　recommends, displays, and launches an imported crew from one revision
-- **XC121 · 通过**　编队刷新是否阻止提交过期目标？ [测试 L347](../../src/routes/Voyage/index.test.tsx#L347)　disables a stale mission before effects and rebuilds it from the original trimmed goal
+- **XC119 · 通过**　启航出错后是否仍可重试？ [测试 L350](../../src/routes/Voyage/index.test.tsx#L350)　shows a recoverable launch error instead of an unhandled rejected promise
+- **XC120 · 通过**　从推荐到出航是否始终使用同一版本？ [测试 L359](../../src/routes/Voyage/index.test.tsx#L359)　recommends, displays, and launches an imported crew from one revision
+- **XC121 · 通过**　编队刷新是否阻止提交过期目标？ [测试 L372](../../src/routes/Voyage/index.test.tsx#L372)　disables a stale mission before effects and rebuilds it from the original trimmed goal
 
 ## 首启、页面与工作区切换
 
@@ -708,19 +709,49 @@
 - **XC608 · 通过**　能否拦截跳步关闭或重复使用同一张整改单？ [测试 L188](../../electron/xingchao/seat-evidence.test.ts#L188)　never moves an exception past its next gate or consumes an action twice
 - **XC609 · 通过**　多件同时超差时能否各自推进且保留最初的读数？ [测试 L210](../../electron/xingchao/seat-evidence.test.ts#L210)　keeps multiple failures separate and preserves the original readings when all exceptions close
 - **XC610 · 通过**　复验超差或复核退回后是否必须针对最近复验重新整改？ [测试 L228](../../electron/xingchao/seat-evidence.test.ts#L228)　requires a fresh action against the latest retest after either a failure or a review return
-- **XC611 · 通过**　模板能否随样件状态推进且保留空白判定和原计划？ [测试 L92](../../electron/xingchao/mission-evidence.test.ts#L92)　derives blank templates from current sample state, never rewrites a plan, and replays the closure
-- **XC612 · 通过**　错版、未来记录和未校验的附件能否在写盘前被拒绝？ [测试 L135](../../electron/xingchao/mission-evidence.test.ts#L135)　rejects mismatched provenance, duplicate IDs, future records and unauthenticated attachments without writing
-- **XC613 · 通过**　并发和落盘失败时能否防止重复写入与错误通知？ [测试 L153](../../electron/xingchao/mission-evidence.test.ts#L153)　serializes concurrent admission and rolls back failed persistence before broadcasting
-- **XC614 · 通过**　选择文件期间发生升版时能否阻止追加并继续导出旧记录？ [测试 L166](../../electron/xingchao/mission-evidence.test.ts#L166)　rechecks revisions after a file dialog, preserves historical export and blocks a parallel run of P1
-- **XC615 · 通过**　恢复备份是否重查原文字节、顺序和计划资格？ [测试 L184](../../electron/xingchao/mission-evidence.test.ts#L184)　checks original bytes, import order and plan eligibility when restoring a backup
-- **XC616 · 通过**　含字节顺序标记的文件能否保留原摘要并排除 PDF 路径和内容？ [测试 L205](../../electron/xingchao/mission-evidence.test.ts#L205)　checks PDF bytes and preserves UTF-8 BOM, admitting only JSON and digests into history
+- **XC611 · 通过**　模板能否随样件状态推进且保留空白判定和原计划？ [测试 L170](../../electron/xingchao/mission-evidence.test.ts#L170)　derives blank templates from current sample state, never rewrites a plan, and replays the closure
+- **XC612 · 通过**　错版、未来记录和未校验的附件能否在写盘前被拒绝？ [测试 L213](../../electron/xingchao/mission-evidence.test.ts#L213)　rejects mismatched provenance, duplicate IDs, future records and unauthenticated attachments without writing
+- **XC613 · 通过**　并发和落盘失败时能否防止重复写入与错误通知？ [测试 L231](../../electron/xingchao/mission-evidence.test.ts#L231)　serializes concurrent admission and rolls back failed persistence before broadcasting
+- **XC614 · 通过**　选择文件期间发生升版时能否阻止追加并继续导出旧记录？ [测试 L244](../../electron/xingchao/mission-evidence.test.ts#L244)　rechecks revisions after a file dialog, preserves historical export and blocks a parallel run of P1
+- **XC615 · 通过**　恢复备份是否重查原文字节、顺序和计划资格？ [测试 L262](../../electron/xingchao/mission-evidence.test.ts#L262)　checks original bytes, import order and plan eligibility when restoring a backup
+- **XC616 · 通过**　含字节顺序标记的文件能否保留原摘要并排除 PDF 路径和内容？ [测试 L283](../../electron/xingchao/mission-evidence.test.ts#L283)　checks PDF bytes and preserves UTF-8 BOM, admitting only JSON and digests into history
 - **XC617 · 通过**　追溯文件在关闭异常后能否仍查到两次超差和每轮措施？ [测试 L49](../../electron/xingchao/seat-evidence-export.test.ts#L49)　keeps both out-of-range readings and their individual corrections after the exercise closes
 - **XC618 · 通过**　历史快照能否区分待复核、退回与已关闭？ [测试 L93](../../electron/xingchao/seat-evidence-export.test.ts#L93)　distinguishes a pending recheck and a returned review from closure on an obsolete plan
 - **XC619 · 通过**　外部报告引用能否按纯文本导出且保留 PDF 摘要？ [测试 L111](../../electron/xingchao/seat-evidence-export.test.ts#L111)　keeps original references inert and the PDF digest visible for declared non-demo records
 - **XC620 · 通过**　文件确认框能否列出演练标记、读数并默认取消？ [测试 L53](../../electron/xingchao/mission-file-dialogs.test.ts#L53)　previews the test mode and readings and requires confirmation before returning report bytes
 - **XC621 · 通过**　另存时能否保护原始报告、应用目录和文件格式？ [测试 L68](../../electron/xingchao/mission-file-dialogs.test.ts#L68)　never overwrites a test report, writes into the application profile or substitutes an export extension
-- **XC622 · 通过**　界面是否绑定正确计划并防止重复点击触发多次导入？ [测试 L306](../../src/routes/Voyage/MissionHistory.test.tsx#L306)　binds the initial template and import to the plan run, serializes clicks and refreshes only after a write
-- **XC623 · 通过**　旧计划能否查看精确读数、复验失败和复核历史并导出？ [测试 L345](../../src/routes/Voyage/MissionHistory.test.tsx#L345)　keeps a superseded plan exportable, shows the failed retest and preserves review history and raw precision
-- **XC624 · 通过**　正式记录闭环后是否停止提供模板并保留制造批准边界？ [测试 L369](../../src/routes/Voyage/MissionHistory.test.tsx#L369)　shows a closed formal record without offering a new template or implying manufacturing approval
-- **XC625 · 通过**　样件筛选是否同步收窄记录并只提供下一步所需模板？ [测试 L380](../../src/routes/Voyage/MissionHistory.test.tsx#L380)　offers only the appropriate per-sample next step and filters the record log with the sample table
-- **XC626 · 通过**　翻页时能否找到首屏以外的未闭环样件？ [测试 L406](../../src/routes/Voyage/MissionHistory.test.tsx#L406)　keeps the sample table bounded, including unresolved samples beyond page one
+- **XC622 · 通过**　界面是否绑定正确计划并防止重复点击触发多次导入？ [测试 L377](../../src/routes/Voyage/MissionHistory.test.tsx#L377)　binds the initial template and import to the plan run, serializes clicks and refreshes only after a write
+- **XC623 · 通过**　旧计划能否查看精确读数、复验失败和复核历史并导出？ [测试 L416](../../src/routes/Voyage/MissionHistory.test.tsx#L416)　keeps a superseded plan exportable, shows the failed retest and preserves review history and raw precision
+- **XC624 · 通过**　正式记录闭环后是否停止提供模板并保留制造批准边界？ [测试 L440](../../src/routes/Voyage/MissionHistory.test.tsx#L440)　shows a closed formal record without offering a new template or implying manufacturing approval
+- **XC625 · 通过**　样件筛选是否同步收窄记录并只提供下一步所需模板？ [测试 L451](../../src/routes/Voyage/MissionHistory.test.tsx#L451)　offers only the appropriate per-sample next step and filters the record log with the sample table
+- **XC626 · 通过**　翻页时能否找到首屏以外的未闭环样件？ [测试 L477](../../src/routes/Voyage/MissionHistory.test.tsx#L477)　keeps the sample table bounded, including unresolved samples beyond page one
+
+## 专业舰队与工程变更
+
+- **XC627 · 通过**　能否排除无关项目、退回计划和同版本重复尝试？ [测试 L115](../../src/domain/xingchao/actuator-impact.test.ts#L115)　ignores unrelated runs, unidentifiable receipts, returned DVP submissions and duplicate attempts at the same revision
+- **XC628 · 通过**　时钟倒退时能否按登记顺序找到真正持有报告的任务？ [测试 L129](../../src/domain/xingchao/actuator-impact.test.ts#L129)　picks the evidence-owning attempt, orders by admission sequence and collapses obsolete versions independently
+- **XC629 · 通过**　同版重新交接是否也会触发军团来源变更？ [测试 L167](../../src/domain/xingchao/actuator-impact.test.ts#L167)　retires the former source on a same-version reissue even without a change in requirement fields
+- **XC630 · 通过**　新版被退回或待复核时能否阻止沿用旧计划？ [测试 L182](../../src/domain/xingchao/actuator-impact.test.ts#L182)　surfaces returned, review-required and uncommitted sources without reviving the previous plan
+- **XC631 · 通过**　已中断与尚未完成的计划是否保留各自状态？ [测试 L202](../../src/domain/xingchao/actuator-impact.test.ts#L202)　distinguishes an interrupted historical plan and the latest unfinished plan from usable evidence
+- **XC632 · 通过**　需求变化后能否分别标注旧版演练与新版正式记录？ [测试 L220](../../src/domain/xingchao/actuator-impact.test.ts#L220)　compares a changed requirement against its own latest DV and keeps the two report modes separate
+- **XC633 · 通过**　同号新样件闭环后是否仍保留旧版复核退回和未结异常？ [测试 L257](../../src/domain/xingchao/actuator-impact.test.ts#L257)　retains the old unresolved deviation and rejected review even after a newer sample with the same ID closes
+- **XC634 · 通过**　变更文件能否保留摘要且屏蔽输入中的链接、控制字符和伪造行？ [测试 L288](../../src/domain/xingchao/actuator-impact.test.ts#L288)　exports an inert trace snapshot without embedding links, extra rows, bidi controls or implied approval
+- **XC635 · 通过**　需求交接和验证计划是否继续优先使用专用路线？ [测试 L34](../../src/domain/xingchao/actuator-routing.test.ts#L34)　keeps seat handoff and DVP&R routes ahead of specialist selection
+- **XC636 · 通过**　否定语义、非工程任务、缺包和旧包能否避免错误指定岗位？ [测试 L44](../../src/domain/xingchao/actuator-routing.test.ts#L44)　does not specialize unrelated wording, negated phrases, an absent pack or an old pack
+- **XC637 · 通过**　路由规则是否都能解析到当前军团成员？ [测试 L62](../../src/domain/xingchao/actuator-routing.test.ts#L62)　keeps the rule list explicit and all roles attached to a known legion member
+- **XC638 · 通过**　候选电机和反求草稿能否交给传动岗位且不创建试验回执？ [测试 L10](../../src/domain/xingchao/actuator-sizing.test.ts#L10)　routes inverse and candidate worksheets to the transmission specialist without fabricating a managed receipt
+- **XC639 · 通过**　两级效率与导程换算能否识别速比无交集？ [测试 L24](../../src/domain/xingchao/actuator-sizing.test.ts#L24)　converts lead and N m correctly through both lossy stages and detects a ratio conflict
+- **XC640 · 通过**　未填候选电机时是否只显示反求结果？ [测试 L43](../../src/domain/xingchao/actuator-sizing.test.ts#L43)　permits inverse sizing before selecting a motor and withholds all candidate claims
+- **XC641 · 通过**　功率在不同减速比和效率组合下能否交叉复算？ [测试 L51](../../src/domain/xingchao/actuator-sizing.test.ts#L51)　conserves mechanical power over a range of reductions and drive efficiencies
+- **XC642 · 通过**　推力过剩和速度不足能否分开显示并保留微小偏差的方向？ [测试 L65](../../src/domain/xingchao/actuator-sizing.test.ts#L65)　reports excess force separately from a speed deficit and preserves tiny signed differences
+- **XC643 · 通过**　错单位、无效效率和不成对工作点能否清除旧计算？ [测试 L75](../../src/domain/xingchao/actuator-sizing.test.ts#L75)　rejects invalid values, mixed units and incomplete operating points without emitting stale results
+- **XC644 · 通过**　完成登记后能否生成绑定 DV 的可编辑计划？ [测试 L59](../../src/domain/xingchao/actuator-desk.test.ts#L59)　projects a completed requirement without evidence to a plan action and creates a bounded plan draft
+- **XC645 · 通过**　全局检索能否同时覆盖需求、样件与异常单号？ [测试 L67](../../src/domain/xingchao/actuator-desk.test.ts#L67)　searches across the project, sample and evidence identifiers without changing the ledger
+- **XC646 · 通过**　已有任务时能否避免覆盖原稿或自动派工？ [测试 L33](../../src/routes/Voyage/ActuatorSizing.test.tsx#L33)　opens as an empty disclosure and never writes or overwrites a prior mission without explicit action
+- **XC647 · 通过**　错误提示能否指向对应输入并保留修改过的演练标记？ [测试 L44](../../src/routes/Voyage/ActuatorSizing.test.tsx#L44)　removes invalid results, wires error feedback and keeps example provenance after edits
+- **XC648 · 通过**　便笺是否在换版时续接并拒绝并发覆盖且与模型隔离？ [测试 L93](../../electron/xingchao/mission-evidence.test.ts#L93)　keeps a note local through re-evaluation and detects out-of-date or conflicting edits
+- **XC649 · 通过**　六岗交接与变更快照能否从首次复验失败定位原始异常？ [测试 L131](../../electron/xingchao/mission-evidence.test.ts#L131)　builds a six-role handover and a host-generated impact snapshot from a failed historical retest
+- **XC650 · 通过**　离线随附军团能否独立安装并在系统确认后才激活？ [测试 L248](../../electron/xingchao/node.test.ts#L248)　adds the bundled six-person roster offline and leaves its selection under native confirmation
+- **XC651 · 通过**　补给仓是否按安装状态显示唯一合适的下一步入口？ [测试 L103](../../src/routes/Supply/index.test.tsx#L103)　offers local installation only when necessary and requires a separate selection step
+- **XC652 · 通过**　初算任务确认派工前若发生改稿是否拦截过时图？ [测试 L161](../../src/routes/Voyage/index.test.tsx#L161)　passes local screw sizing to the transmission role after explicit confirmation and refuses an edited draft
+- **XC653 · 通过**　跨项目切换能否保留未保存便笺并定位分页外试验报告？ [测试 L313](../../src/routes/Voyage/MissionHistory.test.tsx#L313)　keeps unsaved project notes across project switches and locates the matching report beyond page one

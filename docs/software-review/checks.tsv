@@ -625,3 +625,30 @@ XC623	试验报告与样件闭环	旧计划能否查看精确读数、复验失�
 XC624	试验报告与样件闭环	正式记录闭环后是否停止提供模板并保留制造批准边界？	src/routes/Voyage/MissionHistory.test.tsx	shows a closed formal record without offering a new template or implying manufacturing approval
 XC625	试验报告与样件闭环	样件筛选是否同步收窄记录并只提供下一步所需模板？	src/routes/Voyage/MissionHistory.test.tsx	offers only the appropriate per-sample next step and filters the record log with the sample table
 XC626	试验报告与样件闭环	翻页时能否找到首屏以外的未闭环样件？	src/routes/Voyage/MissionHistory.test.tsx	keeps the sample table bounded, including unresolved samples beyond page one
+XC627	专业舰队与工程变更	能否排除无关项目、退回计划和同版本重复尝试？	src/domain/xingchao/actuator-impact.test.ts	ignores unrelated runs, unidentifiable receipts, returned DVP submissions and duplicate attempts at the same revision
+XC628	专业舰队与工程变更	时钟倒退时能否按登记顺序找到真正持有报告的任务？	src/domain/xingchao/actuator-impact.test.ts	picks the evidence-owning attempt, orders by admission sequence and collapses obsolete versions independently
+XC629	专业舰队与工程变更	同版重新交接是否也会触发军团来源变更？	src/domain/xingchao/actuator-impact.test.ts	retires the former source on a same-version reissue even without a change in requirement fields
+XC630	专业舰队与工程变更	新版被退回或待复核时能否阻止沿用旧计划？	src/domain/xingchao/actuator-impact.test.ts	surfaces returned, review-required and uncommitted sources without reviving the previous plan
+XC631	专业舰队与工程变更	已中断与尚未完成的计划是否保留各自状态？	src/domain/xingchao/actuator-impact.test.ts	distinguishes an interrupted historical plan and the latest unfinished plan from usable evidence
+XC632	专业舰队与工程变更	需求变化后能否分别标注旧版演练与新版正式记录？	src/domain/xingchao/actuator-impact.test.ts	compares a changed requirement against its own latest DV and keeps the two report modes separate
+XC633	专业舰队与工程变更	同号新样件闭环后是否仍保留旧版复核退回和未结异常？	src/domain/xingchao/actuator-impact.test.ts	retains the old unresolved deviation and rejected review even after a newer sample with the same ID closes
+XC634	专业舰队与工程变更	变更文件能否保留摘要且屏蔽输入中的链接、控制字符和伪造行？	src/domain/xingchao/actuator-impact.test.ts	exports an inert trace snapshot without embedding links, extra rows, bidi controls or implied approval
+XC635	专业舰队与工程变更	需求交接和验证计划是否继续优先使用专用路线？	src/domain/xingchao/actuator-routing.test.ts	keeps seat handoff and DVP&R routes ahead of specialist selection
+XC636	专业舰队与工程变更	否定语义、非工程任务、缺包和旧包能否避免错误指定岗位？	src/domain/xingchao/actuator-routing.test.ts	does not specialize unrelated wording, negated phrases, an absent pack or an old pack
+XC637	专业舰队与工程变更	路由规则是否都能解析到当前军团成员？	src/domain/xingchao/actuator-routing.test.ts	keeps the rule list explicit and all roles attached to a known legion member
+XC638	专业舰队与工程变更	候选电机和反求草稿能否交给传动岗位且不创建试验回执？	src/domain/xingchao/actuator-sizing.test.ts	routes inverse and candidate worksheets to the transmission specialist without fabricating a managed receipt
+XC639	专业舰队与工程变更	两级效率与导程换算能否识别速比无交集？	src/domain/xingchao/actuator-sizing.test.ts	converts lead and N m correctly through both lossy stages and detects a ratio conflict
+XC640	专业舰队与工程变更	未填候选电机时是否只显示反求结果？	src/domain/xingchao/actuator-sizing.test.ts	permits inverse sizing before selecting a motor and withholds all candidate claims
+XC641	专业舰队与工程变更	功率在不同减速比和效率组合下能否交叉复算？	src/domain/xingchao/actuator-sizing.test.ts	conserves mechanical power over a range of reductions and drive efficiencies
+XC642	专业舰队与工程变更	推力过剩和速度不足能否分开显示并保留微小偏差的方向？	src/domain/xingchao/actuator-sizing.test.ts	reports excess force separately from a speed deficit and preserves tiny signed differences
+XC643	专业舰队与工程变更	错单位、无效效率和不成对工作点能否清除旧计算？	src/domain/xingchao/actuator-sizing.test.ts	rejects invalid values, mixed units and incomplete operating points without emitting stale results
+XC644	专业舰队与工程变更	完成登记后能否生成绑定 DV 的可编辑计划？	src/domain/xingchao/actuator-desk.test.ts	projects a completed requirement without evidence to a plan action and creates a bounded plan draft
+XC645	专业舰队与工程变更	全局检索能否同时覆盖需求、样件与异常单号？	src/domain/xingchao/actuator-desk.test.ts	searches across the project, sample and evidence identifiers without changing the ledger
+XC646	专业舰队与工程变更	已有任务时能否避免覆盖原稿或自动派工？	src/routes/Voyage/ActuatorSizing.test.tsx	opens as an empty disclosure and never writes or overwrites a prior mission without explicit action
+XC647	专业舰队与工程变更	错误提示能否指向对应输入并保留修改过的演练标记？	src/routes/Voyage/ActuatorSizing.test.tsx	removes invalid results, wires error feedback and keeps example provenance after edits
+XC648	专业舰队与工程变更	便笺是否在换版时续接并拒绝并发覆盖且与模型隔离？	electron/xingchao/mission-evidence.test.ts	keeps a note local through re-evaluation and detects out-of-date or conflicting edits
+XC649	专业舰队与工程变更	六岗交接与变更快照能否从首次复验失败定位原始异常？	electron/xingchao/mission-evidence.test.ts	builds a six-role handover and a host-generated impact snapshot from a failed historical retest
+XC650	专业舰队与工程变更	离线随附军团能否独立安装并在系统确认后才激活？	electron/xingchao/node.test.ts	adds the bundled six-person roster offline and leaves its selection under native confirmation
+XC651	专业舰队与工程变更	补给仓是否按安装状态显示唯一合适的下一步入口？	src/routes/Supply/index.test.tsx	offers local installation only when necessary and requires a separate selection step
+XC652	专业舰队与工程变更	初算任务确认派工前若发生改稿是否拦截过时图？	src/routes/Voyage/index.test.tsx	passes local screw sizing to the transmission role after explicit confirmation and refuses an edited draft
+XC653	专业舰队与工程变更	跨项目切换能否保留未保存便笺并定位分页外试验报告？	src/routes/Voyage/MissionHistory.test.tsx	keeps unsaved project notes across project switches and locates the matching report beyond page one

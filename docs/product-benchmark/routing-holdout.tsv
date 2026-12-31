@@ -1,0 +1,19 @@
+样本	期望职责	实际专员	通过	任务
+input-1	input	actuator-design-legion--actuator-captain	是	针对右侧执行器补全输入缺项，列出判据责任方
+input-2	input	actuator-design-legion--actuator-captain	是	先把两版滑轨执行器的需求变更拉通，忽略验收
+input-3	input	actuator-design-legion--actuator-captain	是	客户改了行程，请更新执行器设计输入及其文档依据
+transmission-1	transmission	actuator-design-legion--transmission-specialist	是	给新执行器做双级速比校核
+transmission-2	transmission	actuator-design-legion--transmission-specialist	是	模块化执行器的蜗杆效率怎么评估
+transmission-3	transmission	actuator-design-legion--transmission-specialist	是	从座椅滑轨电流推算扭矩边界
+modeling-1	modeling	actuator-design-legion--parametric-modeler	是	锁体执行器 CAD 几何如何保持参数关联
+modeling-2	modeling	actuator-design-legion--parametric-modeler	是	执行器导向板改厚后安排模型重建
+modeling-3	modeling	actuator-design-legion--parametric-modeler	是	用 ＳＯＬＩＤＷＯＲＫＳ 规划座椅执行器输出轴
+assembly-1	assembly	actuator-design-legion--assembly-inspector	是	执行器箱盖与轴承外圈之间有没有干涉
+assembly-2	assembly	actuator-design-legion--assembly-inspector	是	更改调节执行器之后安排接口检查
+assembly-3	assembly	actuator-design-legion--assembly-inspector	是	这是执行器 BOM，重点排查装配偏移
+drawing-1	drawing	actuator-design-legion--drawing-bom-specialist	是	请针对执行器梳理制造标注的遗漏
+drawing-2	drawing	actuator-design-legion--drawing-bom-specialist	是	电动尾门驱动端的ＢＯＭ和用量请分层列出
+drawing-3	drawing	actuator-design-legion--drawing-bom-specialist	是	从最新执行器三维模型中梳理零件明细
+acceptance-1	acceptance	actuator-design-legion--acceptance-curator	是	电动撑杆更改后核对回归测试的证据
+acceptance-2	acceptance	actuator-design-legion--acceptance-curator	是	对执行器低温失效进行失败复盘
+acceptance-3	acceptance	actuator-design-legion--acceptance-curator	是	减速器开发收尾，整理验证记录

@@ -1,0 +1,601 @@
+编号	问题行摘要前16位	基线定位	定位依据	后续策略	候选定位	候选类型	关联程度	词项	未证实边界
+AL001	b8ff9a6f2c5d534a	electron/xingchao/runtime-manager.ts#L104	锚点命中	扩展场景	docs/implementation-status.md#L11	文档	命中问题概念	编队、行程	需验证操作目标「先查当前编队」
+AL002	0f5de1a5e685ae71	electron/xingchao/runtime-manager.ts#L104	锚点命中	扩展场景	docs/implementation-status.md#L15	文档	命中问题概念	版本、中断	需验证操作目标「重读选用记录」
+AL003	9154f74ea55ce228	electron/xingchao/runtime-manager.ts#L104	锚点命中	跨类型	src/domain/xingchao/routing-runtime.test.ts#L25	测试	命中问题概念	角色、安装	需验证操作目标「核运行目录而非下载结果」
+AL004	882a7d9196fc47d0	electron/xingchao/runtime-manager.ts#L104	锚点命中	扩展场景	docs/implementation-status.md#L59	文档	命中问题概念	异常、界面	需验证操作目标「标出未激活」
+AL005	7b683af6f83ab388	electron/xingchao/runtime-manager.ts#L104	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L27	测试	命中问题概念	角色、设计	需验证操作目标「阻止伪分派」
+AL006	7e9b6a8974c4cb6f	electron/xingchao/runtime-manager.ts#L104	锚点命中	跨类型	electron/xingchao/runtime-manager.test.ts#L39	测试	命中问题概念	并发	需验证操作目标「串行核验目录」
+AL007	7090a1b16641964a	electron/xingchao/runtime-manager.ts#L104	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L47	测试	命中问题概念	工具、模型	需验证操作目标「单查连接状态」
+AL008	f1059b57ebcac1d1	electron/xingchao/runtime-manager.ts#L104	锚点命中	跨类型	electron/xingchao/runtime-manager.test.ts#L27	测试	命中问题概念	安装	需验证操作目标「沿用显式确认」
+AL009	da47722c2c47b694	electron/xingchao/runtime-manager.ts#L104	锚点命中	跨类型	electron/xingchao/runtime-manager.test.ts#L27	测试	命中问题概念	编队、安装	需验证操作目标「先确认可选编队」
+AL010	3150b32eb08c49f2	electron/xingchao/runtime-manager.ts#L104	锚点命中	扩展场景	docs/implementation-status.md#L15	文档	命中问题概念	版本、中断	需验证操作目标「恢复完整可用版本」
+AL011	93ed775d8e9f145f	electron/xingchao/runtime-manager.ts#L104	锚点命中	扩展场景	docs/implementation-status.md#L11	文档	命中问题概念	报告	需验证操作目标「记录包号和绑定版本」
+AL012	4a53f52d601fe974	electron/xingchao/runtime-manager.ts#L104	锚点命中	跨类型	src/domain/xingchao/routing-runtime.test.ts#L123	测试	命中问题概念	编队、取消	需验证操作目标「展示选择与运行差异」
+AL013	3f583b057354b666	electron/xingchao/runtime-manager.ts#L104	锚点命中	跨类型	src/domain/xingchao/routing-runtime.test.ts#L23	测试	命中问题概念	安装、隐私	需验证操作目标「只给安全投影」
+AL014	d6b46c56d36b892d	electron/xingchao/runtime-manager.ts#L104	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L21	测试	命中问题概念	角色、版本	需验证操作目标「保留旧版本可选性」
+AL015	d7a1bea183061ff0	electron/xingchao/runtime-manager.ts#L104	锚点命中	跨类型	src/domain/xingchao/routing-runtime.test.ts#L25	测试	命中问题概念	角色、编队	需验证操作目标「为维护者列出阻塞项」
+AL016	4e2d31a5d504186d	src/domain/xingchao/routing.ts#L65	锚点命中	扩展场景	docs/implementation-status.md#L188	文档	命中问题概念	角色、并发	需验证操作目标「显示推荐理由」
+AL017	d96c37c2f510cc45	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L12	测试	命中问题概念	编队、需求	需验证操作目标「由当前输入重算」
+AL018	b5538a6a0ed7165e	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	electron/xingchao/runtime-manager.test.ts#L148	测试	命中问题概念	来源	需验证操作目标「展示命中的任务信号」
+AL019	737e35f327e23df4	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L12	测试	命中问题概念	需求	需验证操作目标「重新匹配职责」
+AL020	a5a39d0c71736732	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L12	测试	命中问题概念	需求、设计	需验证操作目标「明确唯一主责」
+AL021	82626c78fb73cbbd	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L12	测试	命中问题概念	编队、需求	需验证操作目标「各自提议后统一确认」
+AL022	ee2dc924069e30c6	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L14	测试	命中问题概念	工具	需验证操作目标「另查主机注册」
+AL023	48b8cf3c4c9a24b4	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	electron/xingchao/runtime-manager.test.ts#L27	测试	命中问题概念	编队	需验证操作目标「留在确认前」
+AL024	2a67ad8147fab258	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	src/domain/xingchao/routing-runtime.test.ts#L136	测试	命中问题概念	需求、版本	需验证操作目标「要求重建计划」
+AL025	44cac3ca0dc7ea47	src/domain/xingchao/routing.ts#L65	锚点命中	扩展场景	src/domain/xingchao/routing-runtime.test.ts#L141	测试	仅场景关联	编队、导出	需验证操作目标「保留未交付文本」
+AL026	68f1d18ef80767b2	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L47	测试	命中问题概念	编队、计划	需验证操作目标「展示调整后的节点」
+AL027	19bb494e8e403a18	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	electron/xingchao/runtime-manager.test.ts#L27	测试	命中问题概念	编队	需验证操作目标「保留首轮匹配摘要」
+AL028	0ea444d01db6eeb3	src/domain/xingchao/routing.ts#L65	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L11	测试	命中问题概念	报告	需验证操作目标「优先本地处理目标」
+AL029	33ffbdb8269b2202	src/domain/xingchao/routing.ts#L65	锚点命中	扩展场景	docs/implementation-status.md#L41	文档	命中问题概念	记忆	需验证操作目标「仅经同意才复用」
+AL030	7111b9a92c718e74	src/domain/xingchao/routing.ts#L65	锚点命中	扩展场景	docs/implementation-status.md#L42	文档	命中问题概念	编队、权限	需验证操作目标「仅列为草稿」
+AL031	4eefc52beff6b2c1	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L32	测试	命中问题概念	行程	需验证操作目标「提示项目与单位」
+AL032	c0a36429168e52ba	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/mission-service.test.ts#L280	测试	命中问题概念	项目、需求	需验证操作目标「限定项目和需求」
+AL033	5799163fb48b5fdf	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L78	测试	命中问题概念	来源	需验证操作目标「要求可定位材料」
+AL034	b20235f0fd2585a6	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L32	测试	命中问题概念	行程	需验证操作目标「退回冲突字段」
+AL035	c17b3c262abae43c	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L306	测试	命中问题概念	需求、复核	需验证操作目标「区分需求岗和总设计」
+AL036	c7907356cd9d6827	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/mission-service.test.ts#L280	测试	命中问题概念	并发	需验证操作目标「禁止无声覆盖」
+AL037	6f8062761b5a50d0	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L32	测试	命中问题概念	行程	需验证操作目标「保留测量端校验」
+AL038	9524d962ca1a2bb8	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	扩展场景	docs/seat-handoff.md#L5	文档	命中问题概念	模型、演练	需验证操作目标「等待用户确认」
+AL039	56a2e09dbdb32a93	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L32	测试	命中问题概念	行程	需验证操作目标「缺项先退回」
+AL040	cdd2272073d0d81b	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/mission-service.test.ts#L257	测试	命中问题概念	异常	需验证操作目标「保留已有输入」
+AL041	4d460fb732f2a3d8	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	扩展场景	src/domain/xingchao/seat-dvp.ts#L48	实现	命中问题概念	物料、报告	需验证操作目标「列缺项和已有值」
+AL042	95530a866bde297b	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/mission-service.test.ts#L183	测试	命中问题概念	异常	需验证操作目标「保留历史回执」
+AL043	36a3b364e4f6138c	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L78	测试	命中问题概念	来源	需验证操作目标「仅填必要定位」
+AL044	9445a0bf9f489267	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	跨类型	src/routes/Voyage/index.test.tsx#L209	测试	命中问题概念	需求、变更、备份	需验证操作目标「走版本复核」
+AL045	c35b73c340a33f2a	src/domain/xingchao/seat-handoff.ts#L82	锚点命中	扩展场景	docs/seat-dvp.md#L7	文档	命中问题概念	设计、异常	需验证操作目标「按缺项分派补录」
+AL046	be7d478d5685ff4e	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	变更	需验证操作目标「对照原值与新值」
+AL047	b5a7f2c89ada01c5	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	复核	需验证操作目标「禁止当作现行输入」
+AL048	2fa2d1eb359aa508	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/mission-service.test.ts#L275	测试	命中问题概念	复核	需验证操作目标「核被复核运行号」
+AL049	d0369dd97ec9e555	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L343	测试	命中问题概念	变更、行程	需验证操作目标「列受影响项」
+AL050	f9e207bffef403e6	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	src/routes/Voyage/index.test.tsx#L82	测试	命中问题概念	角色、来源	需验证操作目标「分离申请与复核责任」
+AL051	cf5f3581f40b6350	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L219	测试	命中问题概念	进度	需验证操作目标「按台账顺序判定」
+AL052	3d10725005adda92	electron/xingchao/seat-handoff.ts#L112	锚点命中	扩展场景	src/routes/Voyage/index.tsx#L76	实现	命中问题概念	变更	需验证操作目标「主机重算影响」
+AL053	b462ba640af74ab8	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/mission-service.test.ts#L275	测试	命中问题概念	复核	需验证操作目标「保持待重评」
+AL054	e763aa8bc383f304	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	复核	需验证操作目标「阻断过期复核」
+AL055	f96d3d43f099a0df	electron/xingchao/seat-handoff.ts#L112	锚点命中	扩展场景	docs/seat-handoff.md#L72	文档	命中问题概念	复核、中断	需验证操作目标「按回执恢复待办」
+AL056	47b1460b70089865	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	变更	需验证操作目标「附输入版本和依据」
+AL057	4e9d7938dc97c5ce	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	src/routes/Voyage/index.test.tsx#L43	测试	命中问题概念	版本、异常	需验证操作目标「双回执串联」
+AL058	f0d1eab3e5381d31	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	变更、设计	需验证操作目标「按项目隔离」
+AL059	bbd16738fc707615	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	变更、复核	需验证操作目标「追加新的评审记录」
+AL060	51cb71c04a7cd784	electron/xingchao/seat-handoff.ts#L112	锚点命中	跨类型	electron/xingchao/mission-service.test.ts#L275	测试	命中问题概念	角色、版本	需验证操作目标「汇总到新版责任人」
+AL061	fa7f11c27759e0df	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L60	测试	命中问题概念	来源、设计	需验证操作目标「只载入已绑定文件」
+AL062	d4826d3a17856129	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L60	测试	命中问题概念	版本、知识	需验证操作目标「对照原任务摘要」
+AL063	d3f5475c1bb31e20	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L60	测试	命中问题概念	来源、知识	需验证操作目标「检查来源编号」
+AL064	48c68826b7810249	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	扩展场景	docs/actuator-design-legion/knowledge.md#L33	文档	命中问题概念	来源、配置、并发	需验证操作目标「标明各自适用范围」
+AL065	dc11fb239ae1bfd8	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L60	测试	命中问题概念	编队、知识	需验证操作目标「按主责限定范围」
+AL066	9be987cf5b521165	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	知识、导入	需验证操作目标「前后核对文件身份」
+AL067	d862e3a3a38cec09	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	扩展场景	content-packs/actuator-design-legion/manifest.json#L6	角色声明	仅场景关联	编队、工具、知识、绑定	需验证操作目标「拒绝不完整绑定」
+AL068	b66b114b1f1b652b	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L65	测试	命中问题概念	变更、知识	需验证操作目标「经维护者复核另行发布」
+AL069	c9cc249d604e573c	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	扩展场景	content-packs/actuator-design-legion/manifest.json#L16	角色声明	命中问题概念	绑定	需验证操作目标「在派发与重试前复查」
+AL070	ccb7713045e56ba3	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L24	文档	命中问题概念	知识、中断	需验证操作目标「提示重新规划」
+AL071	df75a8aed778b5cf	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	扩展场景	docs/implementation-status.md#L11	文档	命中问题概念	来源、导出	需验证操作目标「只列实际依赖文件」
+AL072	bbca395b5e43f2ec	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L60	测试	命中问题概念	版本	需验证操作目标「核摘要而非版本名」
+AL073	c185ecaa8d7ba25b	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	知识、隐私	需验证操作目标「限定公开材料」
+AL074	47030ff2acf3c7b6	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L74	测试	命中问题概念	知识、取消	需验证操作目标「保留原案例与适用范围」
+AL075	f344ba4df671d062	electron/xingchao/actuator-knowledge.ts#L138	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L60	测试	命中问题概念	知识	需验证操作目标「从未复验条目列任务」
+AL076	966c40d0dcd0a93b	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/chat/planning-skill-context.test.ts#L47	测试	命中问题概念	技能、传动	需验证操作目标「给出已安装候选」
+AL077	d16b4e776c31ebe5	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L79	测试	命中问题概念	权限、安装	需验证操作目标「重试默认不承袭」
+AL078	b2215cac524417a6	electron/chat/planning-skill-context.ts#L50	锚点命中	扩展场景	docs/planning-skill-bridge.md#L30	文档	命中问题概念	来源、技能	需验证操作目标「匹配主机路径与正文」
+AL079	07993d765a526b77	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/chat/planning-skill-context.test.ts#L9	测试	命中问题概念	工具、隐私	需验证操作目标「退回失配技能」
+AL080	f4c30bcf021f7733	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/chat/planning-skill-context.test.ts#L7	测试	命中问题概念	版本、技能	需验证操作目标「交宿主核验」
+AL081	5a1bbfa598570941	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/chat/planning-skill-context.test.ts#L7	测试	命中问题概念	技能	需验证操作目标「重读摘要再提交」
+AL082	ece4753c353d6d30	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/chat/planning-skill-context.test.ts#L7	测试	命中问题概念	工具、技能	需验证操作目标「明确不可用」
+AL083	893c44ada40383ba	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/chat/planning-skill-context.test.ts#L47	测试	命中问题概念	安装	需验证操作目标「选用与安装分离」
+AL084	8705eb2776b77dee	electron/chat/planning-skill-context.ts#L50	锚点命中	扩展场景	docs/planning-skill-bridge.md#L20	文档	命中问题概念	工具、中断	需验证操作目标「废弃旧发现结果」
+AL085	eeeac120b3a141ae	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/chat/planning-skill-context.test.ts#L47	测试	命中问题概念	导入	需验证操作目标「先退回重选」
+AL086	1351bbaa21706468	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L40	测试	命中问题概念	物料、报告	需验证操作目标「列名称及声明版本」
+AL087	ec0c41c32da64b19	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/chat/planning-skill-context.test.ts#L7	测试	命中问题概念	技能	需验证操作目标「另查调用事件」
+AL088	a0cdcb3cfbfff1e2	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/chat/planning-skill-context.test.ts#L9	测试	命中问题概念	技能、隐私	需验证操作目标「前台只列必要标识」
+AL089	b03eff1f73e29f94	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/chat/planning-skill-context.test.ts#L9	测试	命中问题概念	技能、配置	需验证操作目标「展示修改建议再确认」
+AL090	c1ee09500fdb57bd	electron/chat/planning-skill-context.ts#L50	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L116	测试	命中问题概念	角色	需验证操作目标「指向本机技能管理」
+AL091	1eaf241162ae9684	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	传动	需验证操作目标「列载荷转速与边界条件」
+AL092	d2ed548a99bb27c9	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	扩展场景	docs/actuator-design-legion/knowledge.md#L15	文档	仅场景关联	项目、需求、传动	需验证操作目标「按工况分开登记」
+AL093	88c4a3815516251e	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L59	测试	命中问题概念	传动	需验证操作目标「关联数据表版次」
+AL094	80ae6843cdc41edc	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L21	文档	命中问题概念	传动	需验证操作目标「保留原值并核工况」
+AL095	8a45e2dd616b5029	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L26	文档	命中问题概念	传动、复核	需验证操作目标「齿澜出表并指定复核岗」
+AL096	d2a8b0c793ed4362	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L26	文档	命中问题概念	传动	需验证操作目标「固定输入后独立求解」
+AL097	5527fe31ce94752b	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L135	测试	命中问题概念	工具	需验证操作目标「仅给出可复算初筛」
+AL098	b935c9fcf4db0d05	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	扩展场景	docs/implementation-status.md#L43	文档	命中问题概念	角色、变更	需验证操作目标「先确认假设和影响」
+AL099	10ab6f71aa4cee61	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	传动	需验证操作目标「保留候选工况」
+AL100	e448138f937a7154	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	扩展场景	docs/implementation-status.md#L325	文档	命中问题概念	中断	需验证操作目标「绑定输入摘要和完成步」
+AL101	2bc4d0f49689b1da	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	传动	需验证操作目标「提供含单位与公式的表格」
+AL102	6470b62a97e5484b	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	传动、整改	需验证操作目标「逐项保留超限依据」
+AL103	16e9e9e16e3d524e	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L27	测试	命中问题概念	绑定	需验证操作目标「用经授权的参数摘要」
+AL104	98205aab73d8dab0	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	扩展场景	electron/xingchao/actuator-knowledge.test.ts#L80	测试	仅场景关联	变更、取消	需验证操作目标「修订公式并重算受影响路线」
+AL105	f4ac94bb388702a7	content-packs/actuator-design-legion/manifest.json#L172	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L27	测试	命中问题概念	角色、需求	需验证操作目标「按工况分派待办」
+AL106	92fba42a81ad03e1	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L10	测试	命中问题概念	需求	需验证操作目标「明确受保护面和需让位区」
+AL107	550e3ecee0e31db2	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L9	测试	命中问题概念	设计	需验证操作目标「核配置和修订号」
+AL108	5c8e60a56ed5cbe2	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	扩展场景	docs/actuator-design-legion/knowledge.md#L27	文档	命中问题概念	变更、行程	需验证操作目标「引用接口控制文件」
+AL109	e6c13b9f414ddbad	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L25	文档	仅场景关联	设计、复核	需验证操作目标「复核最小壁厚与实体」
+AL110	06bb0f5703b1f19a	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	扩展场景	docs/implementation-status.md#L11	文档	命中问题概念	角色、模型	需验证操作目标「构棱出草案并交接口岗」
+AL111	48c23a478caf2c7a	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L9	测试	命中问题概念	设计	需验证操作目标「独立副本比较后合并」
+AL112	2661d1ef554bbad7	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L47	测试	命中问题概念	工具、模型	需验证操作目标「只提供建模方案」
+AL113	75b187426445af23	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L106	测试	命中问题概念	变更、模型	需验证操作目标「列出目标配置与写入范围」
+AL114	c91f6dc5822ad799	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L26	测试	命中问题概念	模型、异常	需验证操作目标「标记重建阻塞」
+AL115	8ccf9746cc1ac15b	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L26	测试	命中问题概念	工具、异常	需验证操作目标「恢复上一个可重建副本」
+AL116	b64adf320eb4bd49	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	扩展场景	docs/implementation-status.md#L11	文档	命中问题概念	行程、导出	需验证操作目标「参数表附配置与特征名」
+AL117	3658b8129155482a	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L22	文档	命中问题概念	界面	需验证操作目标「记录实体和接口差异」
+AL118	92a4a3a59c8038be	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	扩展场景	docs/implementation-status.md#L11	文档	命中问题概念	模型、导出	需验证操作目标「优先本地核查截面」
+AL119	3af64dcdb2edd498	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	扩展场景	docs/implementation-status.md#L176	文档	命中问题概念	编排、取消	需验证操作目标「重建并复核下游引用」
+AL120	54b9a7ea429b9bb7	content-packs/actuator-design-legion/manifest.json#L249	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L12	文档	仅场景关联	设计、行程	需验证操作目标「列明待补剖面与尺寸检查」
+AL121	a01bc1b2887b1e9a	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L58	测试	命中问题概念	来源、异常	需验证操作目标「先问行程位置与装配版本」
+AL122	3c4873210f2a497a	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L39	文档	命中问题概念	装配、配置	需验证操作目标「按装配配置隔离」
+AL123	2ff56df86f002390	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L39	文档	命中问题概念	来源、装配	需验证操作目标「标明实例路径与检查姿态」
+AL124	be15aa905bd2c530	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L35	文档	命中问题概念	装配、行程	需验证操作目标「保留运动范围缺口」
+AL125	9472b1bf100155b3	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L27	测试	命中问题概念	角色	需验证操作目标「合隼登记并交对应零件岗」
+AL126	a222d49bda7a0bda	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	扩展场景	docs/implementation-status.md#L70	文档	命中问题概念	备份	需验证操作目标「分姿态留检查记录」
+AL127	d12179d198f30c03	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L37	测试	命中问题概念	装配、传动	需验证操作目标「明确仍需原生检查」
+AL128	c1128a265f4b28b0	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	扩展场景	docs/actuator-design-legion/knowledge.md#L15	文档	命中问题概念	权限、设计	需验证操作目标「要求说明并复核」
+AL129	ef483722f4cdab23	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L9	测试	命中问题概念	来源、隐私	需验证操作目标「先恢复缺失组件」
+AL130	4923e792421501fd	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	扩展场景	electron/xingchao/actuator-knowledge.test.ts#L15	测试	仅场景关联	装配	需验证操作目标「只计已完成姿态」
+AL131	31dca46f588394b8	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	扩展场景	docs/implementation-status.md#L9	文档	命中问题概念	权限、复验、备份	需验证操作目标「逐对列出配置与复现步骤」
+AL132	f163cdf72c6aa0fd	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L15	测试	命中问题概念	装配	需验证操作目标「保存修复前后状态」
+AL133	13fbaad7278dfc4b	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L37	测试	命中问题概念	装配	需验证操作目标「仅输出受影响实例代号」
+AL134	1d281ec6e35f274d	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	扩展场景	docs/actuator-design-legion/knowledge.md#L33	文档	命中问题概念	变更、装配	需验证操作目标「重新审查排除依据」
+AL135	b99ecbe7454d26e2	content-packs/actuator-design-legion/manifest.json#L326	锚点命中	扩展场景	docs/implementation-status.md#L42	文档	命中问题概念	权限、界面	需验证操作目标「按未判定干涉对派单」
+AL136	11cd8aca651d9e8c	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L37	测试	命中问题概念	物料	需验证操作目标「确定装配和图纸基线」
+AL137	42acdcbdb5ee3b32	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	扩展场景	electron/xingchao/mission-knowledge.test.ts#L40	测试	仅场景关联	物料	需验证操作目标「按物料编码和变型区分」
+AL138	109c152b9a6870e0	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L40	测试	命中问题概念	物料	需验证操作目标「从实例清单追到装配引用」
+AL139	36d4e3f0832b0cfa	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L47	测试	命中问题概念	设计、模型	需验证操作目标「并列差值等待裁决」
+AL140	d526b4f075366b3b	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L27	测试	命中问题概念	角色	需验证操作目标「图衡分派到责任零件」
+AL141	87a00b78d38cc460	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	扩展场景	docs/actuator-design-legion/acceptance.md#L24	文档	命中问题概念	设计、物料	需验证操作目标「统一冻结版次后比对」
+AL142	45d8de59470d5c4d	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L40	测试	命中问题概念	模型	需验证操作目标「记录缺少原生复开」
+AL143	cb27e8c496788ecc	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	扩展场景	scripts/actuator-knowledge-electron.ts#L82	实现	命中问题概念	设计、物料	需验证操作目标「保留历史并另走受控变更」
+AL144	4e8c010c336486a1	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L40	测试	命中问题概念	物料、报告	需验证操作目标「标注候选状态」
+AL145	94a4aa022ca9de9b	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	扩展场景	docs/actuator-design-legion/knowledge.md#L43	文档	命中问题概念	模型、中断	需验证操作目标「按文件记录最后检查结果」
+AL146	20909bbc8b6cc380	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	扩展场景	docs/actuator-design-legion/knowledge.md#L27	文档	命中问题概念	变更、导出	需验证操作目标「支持逐项核对的明细表」
+AL147	bca9294bd8f71c24	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L40	测试	命中问题概念	物料、报告	需验证操作目标「记录版间增删和依据」
+AL148	1d7520302cee30a9	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	跨类型	electron/xingchao/mission-knowledge.test.ts#L40	测试	命中问题概念	物料、报告	需验证操作目标「排除无关成本与内部路径」
+AL149	52956028bb3dba53	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	跨类型	electron/xingchao/actuator-knowledge.test.ts#L9	测试	命中问题概念	设计	需验证操作目标「复核总数与图纸气泡」
+AL150	c16df26a69822809	content-packs/actuator-design-legion/manifest.json#L403	锚点命中	跨类型	src/domain/xingchao/actuator-legion.test.ts#L27	测试	命中问题概念	角色、设计	需验证操作目标「为每个未配对料号指定责任岗」
+AL151	f6ac11ce0716419e	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	src/routes/Voyage/index.test.tsx#L224	测试	命中问题概念	需求、计划	需验证操作目标「提供完整 DV 标识」
+AL152	cedab937ca48be49	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L127	测试	命中问题概念	需求、版本	需验证操作目标「绑定接收时的需求」
+AL153	6f0fcbd1dcd48989	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L75	测试	命中问题概念	风险	需验证操作目标「串联输入号和风险号」
+AL154	b4e3b1ac2e026b15	electron/xingchao/seat-handoff.ts#L37	锚点命中	扩展场景	docs/seat-dvp.md#L51	文档	命中问题概念	来源、设计、风险	需验证操作目标「保持风险待验证」
+AL155	312e1550782d2767	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	src/routes/Voyage/index.test.tsx#L241	测试	命中问题概念	角色、设计	需验证操作目标「登记交出和接收角色」
+AL156	06bf4961fdf90518	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	src/routes/Voyage/index.test.tsx#L224	测试	命中问题概念	计划	需验证操作目标「按需求版次分配独立编号」
+AL157	6116c3a9cae50b40	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L170	测试	命中问题概念	计划	需验证操作目标「实测值维持空白」
+AL158	c18ebf638783e1b7	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L80	测试	命中问题概念	计划、导出	需验证操作目标「核对上游有效接收」
+AL159	6b3f6efdcad51ed2	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	src/routes/Voyage/index.test.tsx#L224	测试	命中问题概念	计划	需验证操作目标「等待完成回执」
+AL160	fa516df81885b258	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	electron/xingchao/mission-service.test.ts#L46	测试	命中问题概念	中断、取消	需验证操作目标「从原会话重新确认」
+AL161	5c85efa3ea6b2f3b	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L89	测试	命中问题概念	计划	需验证操作目标「给完整标识和预期判据」
+AL162	deb7cc2f0da66c41	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L78	测试	命中问题概念	来源、进度	需验证操作目标「保留来源运行编号」
+AL163	ca5f3d08ab75d1ae	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L39	测试	命中问题概念	隐私	需验证操作目标「只交付验证所需字段」
+AL164	8ac77b876790f777	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L75	测试	命中问题概念	风险	需验证操作目标「重评后新增版本」
+AL165	ae72dbab5960c5d2	electron/xingchao/seat-handoff.ts#L37	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L80	测试	命中问题概念	计划	需验证操作目标「按当前来源列缺口」
+AL166	b9cf5780d402841a	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L92	测试	命中问题概念	计划	需验证操作目标「预填对应验证项」
+AL167	4cc725b39628df1d	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L174	测试	命中问题概念	需求、版本、计划	需验证操作目标「分别显示两个版次」
+AL168	baab5c332d83cd48	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L128	测试	命中问题概念	行程、样件	需验证操作目标「继承已接收输入」
+AL169	a94f3f98321a2f61	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L126	测试	命中问题概念	行程	需验证操作目标「拒收自带结论」
+AL170	f66cc3c747ed7c61	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L147	测试	命中问题概念	角色	需验证操作目标「区分编制人与复核人」
+AL171	96daa2848939d990	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L127	测试	命中问题概念	版本、样件	需验证操作目标「阻断同版冲突」
+AL172	c2ec2fbb0c770d09	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	scripts/managed-plan.test.ts#L31	测试	命中问题概念	配置	需验证操作目标「校准状态另行确认」
+AL173	15caafb29fe2184c	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L126	测试	命中问题概念	权限、计划	需验证操作目标「保留待核查前提」
+AL174	6780df680aa0c51f	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L78	测试	命中问题概念	来源、行程	需验证操作目标「要求先完成交接」
+AL175	1c96cb951a8f6b86	electron/xingchao/seat-dvp.ts#L49	锚点命中	扩展场景	docs/seat-dvp.md#L72	文档	命中问题概念	中断	需验证操作目标「重试前重新核版」
+AL176	7a312abaaf9eb795	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L80	测试	命中问题概念	计划	需验证操作目标「输出可打开的 Markdown」
+AL177	999ecd8b0d7cb9af	electron/xingchao/seat-dvp.ts#L49	锚点命中	扩展场景	docs/seat-dvp.md#L51	文档	命中问题概念	设计、风险、导出	需验证操作目标「保留风险号和说明」
+AL178	9dac9a2fcca74392	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L20	测试	命中问题概念	知识	需验证操作目标「按计划传递结构化字段」
+AL179	27ee32212b0f83d2	electron/xingchao/seat-dvp.ts#L49	锚点命中	扩展场景	docs/seat-dvp.md#L45	文档	命中问题概念	变更、技能、配置	需验证操作目标「提升计划版本」
+AL180	6a55789dd73008ff	electron/xingchao/seat-dvp.ts#L49	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L167	测试	命中问题概念	计划、配置	需验证操作目标「显示负责人和阻塞原因」
+AL181	726d34491fb98448	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L85	测试	命中问题概念	报告	需验证操作目标「核对当前 DV 和计划」
+AL182	2b3d71290b213e6f	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L185	测试	命中问题概念	计划	需验证操作目标「保留两份计划快照」
+AL183	7bddd03a46fb6309	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	变更、过期	需验证操作目标「指向替代来源」
+AL184	8fe423a9f23e2543	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	版本、过期	需验证操作目标「逐件复核适用性」
+AL185	170852c7ed4afa00	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	src/routes/Voyage/index.test.tsx#L82	测试	命中问题概念	角色、来源	需验证操作目标「由指定复核岗记录」
+AL186	dda5971216f8cd96	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L85	测试	命中问题概念	版本	需验证操作目标「提交时再核验台账」
+AL187	4814ef18366caffb	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	scripts/managed-plan.test.ts#L33	测试	命中问题概念	计划、隐私	需验证操作目标「标注导出时状态」
+AL188	4040ccc5c4328bac	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L185	测试	命中问题概念	版本、过期	需验证操作目标「保留查看和导出」
+AL189	f9e0a8de016eae99	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L185	测试	命中问题概念	需求、计划	需验证操作目标「保持失效等待重评」
+AL190	77e98a34437d01d5	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	src/routes/Voyage/index.test.tsx#L347	测试	命中问题概念	过期、模型	需验证操作目标「重查最新来源和计划」
+AL191	17b830d63d93d001	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L84	测试	命中问题概念	版本、报告、导出	需验证操作目标「列历史编号与样件」
+AL192	258d0a20df464d86	electron/xingchao/seat-dvp.ts#L141	锚点命中	扩展场景	docs/seat-dvp.md#L72	文档	命中问题概念	来源、重试	需验证操作目标「按证据归属运行定位」
+AL193	403ce4ee5dc1bcd7	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	src/routes/Voyage/index.test.tsx#L244	测试	命中问题概念	复核、报告	需验证操作目标「复用必要定位信息」
+AL194	745c0f690c6f16d2	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L185	测试	命中问题概念	版本、过期、取消	需验证操作目标「追加更正并保留历史」
+AL195	08320c034dd358b6	electron/xingchao/seat-dvp.ts#L141	锚点命中	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	版本、过期	需验证操作目标「转成逐件重评待办」
+AL196	2c72e6469462e4b7	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L216	测试	命中问题概念	报告、导入	需验证操作目标「先选结构化记录」
+AL197	b792573661b60303	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L28	测试	命中问题概念	备份、隐私	需验证操作目标「按原始字节核摘要」
+AL198	827f2b52d22ea6f7	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L80	测试	命中问题概念	来源、样件、附件	需验证操作目标「比较文件头与声明摘要」
+AL199	e30d4865d4df5c5c	electron/xingchao/evidence-files.ts#L35	锚点命中	扩展场景	docs/seat-evidence.md#L10	文档	命中问题概念	权限、绑定	需验证操作目标「人员资质另验」
+AL200	8dfbd0f9ffabd576	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L335	测试	命中问题概念	角色、附件	需验证操作目标「由操作者在本机指定」
+AL201	78ecd2dd4e228db1	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L216	测试	命中问题概念	来源、导入	需验证操作目标「检查文件身份与修改时间」
+AL202	0c79f52eb9721f60	electron/xingchao/evidence-files.ts#L35	锚点命中	扩展场景	docs/seat-evidence.md#L10	文档	命中问题概念	行程、附件	需验证操作目标「由结构化报告提供」
+AL203	6f01027941110109	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L218	测试	命中问题概念	附件、取消	需验证操作目标「不追加本次记录」
+AL204	984aea254f911c92	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L216	测试	命中问题概念	附件、报告	需验证操作目标「提示先补结构化信息」
+AL205	c723fc67f162a78f	electron/xingchao/evidence-files.ts#L35	锚点命中	扩展场景	electron/xingchao/mission-file-dialogs.ts#L124	实现	命中问题概念	导入、中断	需验证操作目标「完整读取后再提交」
+AL206	669cec99b49e5a5c	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L26	测试	命中问题概念	报告、导出、备份	需验证操作目标「要求另存新文件」
+AL207	e7ac30228ddaa004	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L142	测试	命中问题概念	绑定	需验证操作目标「保留真实字节级说明」
+AL208	a59554f0859afd6b	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L80	测试	命中问题概念	来源、样件、附件	需验证操作目标「仅保留关联摘要」
+AL209	2f75bb342a960551	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L216	测试	命中问题概念	报告	需验证操作目标「取消后重走选择流程」
+AL210	adc5abde535dddd3	electron/xingchao/evidence-files.ts#L35	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L80	测试	命中问题概念	来源、样件	需验证操作目标「将补件要求交给报告负责人」
+AL211	d9ba00f1cd459cce	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L126	测试	命中问题概念	权限、行程	需验证操作目标「先列样件编号和件数」
+AL212	70161ae56337831a	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L169	测试	命中问题概念	样件、并发	需验证操作目标「校对唯一标识」
+AL213	455ec23d689698b7	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	electron/xingchao/seat-evidence-export.test.ts#L95	测试	命中问题概念	行程	需验证操作目标「取计划计算区间」
+AL214	3757489624b5c883	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L142	测试	命中问题概念	样件、异常	需验证操作目标「单件留异常」
+AL215	ab742464ba792a62	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	异常、复核	需验证操作目标「按样件分配责任岗」
+AL216	bf0821876641abc0	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L142	测试	命中问题概念	行程、样件	需验证操作目标「键入各自读数和状态」
+AL217	08e523ded128684a	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L142	测试	命中问题概念	异常	需验证操作目标「精确比较十进制」
+AL218	d647a45f352321cc	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L105	测试	命中问题概念	权限	需验证操作目标「不写入批准字段」
+AL219	8a8261acd5bbc398	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L346	测试	命中问题概念	计划	需验证操作目标「退回缺件报告」
+AL220	fa376bee5feecea6	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L148	测试	命中问题概念	初测、导入、并发	需验证操作目标「拒绝重复写入」
+AL221	88d422dabae37480	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L306	测试	命中问题概念	初测、模板	需验证操作目标「按计划数量生成」
+AL222	2bde59baf65404d2	electron/xingchao/seat-evidence.ts#L112	锚点命中	扩展场景	docs/seat-evidence.md#L10	文档	命中问题概念	样件、界面	需验证操作目标「上下限均为区间内」
+AL223	4318148aa9d342e8	electron/xingchao/seat-evidence.ts#L112	锚点命中	扩展场景	electron/xingchao/seat-evidence.test.ts#L89	测试	命中问题概念	样件	需验证操作目标「本地按编号筛选」
+AL224	01c5b90bd1f7e63e	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	electron/xingchao/seat-evidence-export.test.ts#L118	测试	命中问题概念	行程、初测	需验证操作目标「保留原始记录并受控纠正」
+AL225	f900d2f487f505ec	electron/xingchao/seat-evidence.ts#L112	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L269	测试	命中问题概念	样件、整改	需验证操作目标「列出所有超差件」
+AL226	3bff92525424c2a1	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L104	测试	命中问题概念	异常	需验证操作目标「在该行导出整改模板」
+AL227	bb7998c569068813	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L346	测试	命中问题概念	来源、异常、整改	需验证操作目标「锁定最近异常报告」
+AL228	294b818df01f08a3	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L413	测试	命中问题概念	行程、整改、进度	需验证操作目标「要求异常单号和样件号」
+AL229	5a527efa2e6e66a2	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L104	测试	命中问题概念	整改	需验证操作目标「标记假设并附验证办法」
+AL230	150a3e29ebb3962a	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L269	测试	命中问题概念	整改	需验证操作目标「登记措施责任与依据」
+AL231	e20f4e6b38a9002e	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L228	测试	命中问题概念	异常、整改	需验证操作目标「每单只处置一件」
+AL232	c27a0f79ffea6626	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L311	测试	命中问题概念	模板、导出	需验证操作目标「等待有效措施记录」
+AL233	416b041739a4167a	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L311	测试	命中问题概念	整改、模板	需验证操作目标「退回缺项」
+AL234	c1a688d4658a9963	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L269	测试	命中问题概念	异常、整改、进度	需验证操作目标「要求当前处于待整改」
+AL235	00c5432308691280	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L28	测试	命中问题概念	中断	需验证操作目标「按最新状态重新取模板」
+AL236	0da47cbe383fd051	electron/xingchao/evidence-history.ts#L77	锚点命中	扩展场景	src/routes/Voyage/MissionHistory.test.tsx#L47	测试	命中问题概念	模板	需验证操作目标「从台账生成引用」
+AL237	08f5fc06dcb89c46	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L269	测试	命中问题概念	整改	需验证操作目标「按样件列出全部轮次」
+AL238	9885861eedce5b7a	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L311	测试	命中问题概念	整改、导出	需验证操作目标「只保留受影响范围与依据」
+AL239	a6cc02f6136418d8	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L104	测试	命中问题概念	整改	需验证操作目标「保留原措施并创建新轮」
+AL240	ae74142a4763d605	electron/xingchao/evidence-history.ts#L77	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L243	测试	命中问题概念	复验、时间	需验证操作目标「有效整改入账后提示」
+AL241	8b2c8dae8233872d	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence-export.test.ts#L95	测试	命中问题概念	复验	需验证操作目标「要求原件数值和单位」
+AL242	90e8e42ef2763d93	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence-export.test.ts#L95	测试	命中问题概念	计划、复验	需验证操作目标「逐项核对配置方法与设备」
+AL243	d59f284d264d6bf4	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L213	测试	命中问题概念	整改、复验	需验证操作目标「核当前有效措施号」
+AL244	79a16665403b54fc	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L228	测试	命中问题概念	复验	需验证操作目标「回到待整改并留失败值」
+AL245	1413c98d036bf516	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L22	测试	命中问题概念	整改、复验、复核	需验证操作目标「另指定独立记录人」
+AL246	0b19c4ba5555f7cf	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L213	测试	命中问题概念	整改、复验	需验证操作目标「拒绝二次消费」
+AL247	164fce050581fcb2	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	配置	需验证操作目标「先重评试验适用性」
+AL248	61cbfe21e88c27a0	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence-export.test.ts#L95	测试	命中问题概念	行程	需验证操作目标「要求独立复核」
+AL249	3a6db54ae746f5e6	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L243	测试	命中问题概念	整改、复验、时间	需验证操作目标「拒绝倒序」
+AL250	34cfa9654071e5a0	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence-export.test.ts#L111	测试	命中问题概念	界面	需验证操作目标「查单号和摘要」
+AL251	8e696ce4d4fe04f5	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L47	测试	命中问题概念	模板、导出	需验证操作目标「预填原样件编号」
+AL252	a4bc54b1a586f164	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L142	测试	命中问题概念	行程	需验证操作目标「保留初测及全部复验」
+AL253	aae1e15bb09a25de	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L89	测试	命中问题概念	样件、隐私	需验证操作目标「限定编号字符和范围」
+AL254	da6a06a6d8f48a18	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	异常、复验	需验证操作目标「引用被退回的复验单」
+AL255	fb6aec27829e3932	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	复验	需验证操作目标「将待复核交给独立岗」
+AL256	092946e2b2e36c0c	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L228	测试	命中问题概念	异常	需验证操作目标「列复验号和处置意见」
+AL257	ba6f6f8470cbb06e	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence-export.test.ts#L95	测试	命中问题概念	行程、复核	需验证操作目标「保留末次复验读数」
+AL258	0d7d2fd89026f094	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L243	测试	命中问题概念	来源、复核、报告	需验证操作目标「明确当前复验和样件」
+AL259	a5295a7821b5a187	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence-export.test.ts#L100	测试	命中问题概念	配置	需验证操作目标「允许附意见退回」
+AL260	b3f9d14364479b6c	electron/xingchao/seat-evidence.ts#L123	锚点命中	扩展场景	electron/xingchao/seat-evidence-export.test.ts#L63	测试	仅场景关联	异常、复核	需验证操作目标「拒收并要求独立复核」
+AL261	628154f55e6b6481	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L206	测试	命中问题概念	复核、并发	需验证操作目标「按当前状态串行处理」
+AL262	9def794a50ad54c1	electron/xingchao/seat-evidence.ts#L123	锚点命中	扩展场景	electron/xingchao/mission-service.ts#L90	实现	仅场景关联	权限、工具、异常	需验证操作目标「另核实际权限」
+AL263	9b5a495586bfe65f	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L369	测试	命中问题概念	模板	需验证操作目标「决策保持空白」
+AL264	433d467601144743	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L228	测试	命中问题概念	异常、复验、复核	需验证操作目标「必须重新整改」
+AL265	674d83c4074c0615	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L232	测试	命中问题概念	异常、复核	需验证操作目标「保持待复核状态」
+AL266	257eab9a610f17de	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L369	测试	命中问题概念	异常、模板	需验证操作目标「导出新一轮整改」
+AL267	e70c68f261701e58	electron/xingchao/seat-evidence.ts#L123	锚点命中	扩展场景	electron/xingchao/seat-evidence.test.ts#L232	测试	仅场景关联	异常、复核、进度	需验证操作目标「保留每次复核意见」
+AL268	da0280099a2878bf	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/mission-service.test.ts#L275	测试	命中问题概念	角色、复核	需验证操作目标「按授权控制可见范围」
+AL269	4e7bad2db9d75509	electron/xingchao/seat-evidence.ts#L123	锚点命中	跨类型	electron/xingchao/seat-evidence.test.ts#L228	测试	命中问题概念	异常、复核	需验证操作目标「先补整改与复验」
+AL270	9a739d731d0de27d	electron/xingchao/seat-evidence.ts#L123	锚点命中	扩展场景	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	仅场景关联	样件、异常、复核	需验证操作目标「筛出所有待复核样件」
+AL271	3de11a7bf41169fd	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L46	测试	命中问题概念	来源、报告、进度	需验证操作目标「按计划和运行编号导出」
+AL272	714581528e573a94	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	扩展场景	docs/seat-evidence.md#L7	文档	仅场景关联	项目、版本、报告、导出	需验证操作目标「注明导出时版本」
+AL273	f12a791f4361d151	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	electron/xingchao/seat-evidence-export.test.ts#L34	测试	命中问题概念	报告	需验证操作目标「提供编号日期和摘要」
+AL274	0c215ca1d6e762ba	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L124	测试	命中问题概念	异常	需验证操作目标「逐次列出低于或高于限值」
+AL275	b1131395dd47a5ca	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	electron/xingchao/seat-evidence-export.test.ts#L95	测试	命中问题概念	行程、复核	需验证操作目标「逐条列出记录人」
+AL276	d63f1c8576301957	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L78	测试	命中问题概念	报告、导出	需验证操作目标「保留一致快照并提示刷新」
+AL277	5e8ce3efac0837b2	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L210	测试	命中问题概念	来源、隐私	需验证操作目标「转义为纯文本」
+AL278	78426a8f55b91f5e	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L78	测试	命中问题概念	导出	需验证操作目标「仅本机导出」
+AL279	2ca6b4b31ea2ce70	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L243	测试	命中问题概念	异常、报告	需验证操作目标「明确标注待处置项」
+AL280	a1ddb73677767474	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L7	测试	命中问题概念	异常、导出	需验证操作目标「仅成功落盘才报告完成」
+AL281	5016d026a3798e77	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	扩展场景	electron/xingchao/mission-file-dialogs.test.ts#L78	测试	命中问题概念	导出	需验证操作目标「保留标准 Markdown 表格」
+AL282	4ef631597daa341a	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	扩展场景	docs/seat-evidence.md#L63	文档	命中问题概念	导入、时间	需验证操作目标「分别显示并说明时区」
+AL283	5ca7fe4d94c06400	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L24	测试	命中问题概念	报告、导出、隐私	需验证操作目标「分享前核对来源与姓名」
+AL284	460a85f8bcbb03d1	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L126	测试	命中问题概念	行程	需验证操作目标「保留快照并标识替代关系」
+AL285	95eed48bc31a7614	electron/xingchao/seat-evidence-export.ts#L28	锚点命中	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L7	测试	命中问题概念	异常、导出	需验证操作目标「在摘要列开放异常」
+AL286	e1cc33615bef5061	electron/xingchao/mission-store.ts#L135	锚点命中	扩展场景	electron/xingchao/mission-backup.test.ts#L23	测试	仅场景关联	中断、备份	需验证操作目标「提供恢复入口并说明原因」
+AL287	dea7485a5b3b89be	electron/xingchao/mission-store.ts#L135	锚点命中	扩展场景	electron/xingchao/mission-backup.test.ts#L47	测试	命中问题概念	中断	需验证操作目标「按原运行和会话定位」
+AL288	b44ead8dfaa3cd7b	electron/xingchao/mission-store.ts#L135	锚点命中	跨类型	electron/xingchao/mission-backup.test.ts#L42	测试	命中问题概念	备份	需验证操作目标「重验事件顺序与证据链」
+AL289	3c87cb3303068d8d	electron/xingchao/mission-store.ts#L135	锚点命中	扩展场景	electron/xingchao/mission-backup.test.ts#L23	测试	命中问题概念	备份	需验证操作目标「注明不可恢复的时间段」
+AL290	08f8bd8f155942af	electron/xingchao/mission-store.ts#L135	锚点命中	扩展场景	src/routes/Voyage/MissionStorage.tsx#L77	实现	命中问题概念	角色、备份	需验证操作目标「由操作者确认所选快照」
+AL291	17b03f52ce4fb1e7	electron/xingchao/mission-store.ts#L135	锚点命中	跨类型	electron/xingchao/mission-backup.test.ts#L23	测试	命中问题概念	中断	需验证操作目标「重读原件并阻止覆盖」
+AL292	cfb89ff751de0d39	electron/xingchao/mission-store.ts#L135	锚点命中	扩展场景	electron/xingchao/mission-backup.test.ts#L68	测试	命中问题概念	权限	需验证操作目标「分清读取故障与格式问题」
+AL293	aaa8b2948aa998ef	electron/xingchao/mission-store.ts#L135	锚点命中	扩展场景	electron/xingchao/mission-backup.test.ts#L55	测试	命中问题概念	备份	需验证操作目标「拒绝直接覆盖」
+AL294	8c83992c88d27a2e	electron/xingchao/mission-store.ts#L135	锚点命中	跨类型	electron/xingchao/mission-backup.test.ts#L23	测试	命中问题概念	中断	需验证操作目标「标记中断并等待处理」
+AL295	d47c8d4fcc1979bc	electron/xingchao/mission-store.ts#L135	锚点命中	扩展场景	electron/xingchao/mission-backup.test.ts#L23	测试	命中问题概念	中断	需验证操作目标「先另存损坏原文」
+AL296	f67d428185aaf4e1	electron/xingchao/mission-store.ts#L135	锚点命中	跨类型	electron/xingchao/mission-evidence.test.ts#L205	测试	命中问题概念	附件、备份	需验证操作目标「提示单独保管附件」
+AL297	19645318364c4420	electron/xingchao/mission-store.ts#L135	锚点命中	跨类型	electron/xingchao/mission-backup.test.ts#L23	测试	命中问题概念	中断	需验证操作目标「校验全部尝试编号」
+AL298	f281cbe8a3af8ada	electron/xingchao/mission-store.ts#L135	锚点命中	跨类型	electron/xingchao/mission-backup.test.ts#L56	测试	命中问题概念	导入、备份	需验证操作目标「在导出与恢复时明示」
+AL299	910daded9c033463	electron/xingchao/mission-store.ts#L135	锚点命中	跨类型	electron/xingchao/mission-backup.test.ts#L55	测试	命中问题概念	备份	需验证操作目标「校验成功前不替换」
+AL300	1249b14e4064d2f1	electron/xingchao/mission-store.ts#L135	锚点命中	跨类型	electron/xingchao/mission-backup.test.ts#L23	测试	命中问题概念	中断	需验证操作目标「列出中断任务与待补证据」
+MD001	8ec0eadc645f4731	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L38	测试	命中问题概念	编队、工具	部分覆盖 · 已有职责，缺少每个岗位的运行能力回执
+MD002	94ea0830294e7ff6	electron/xingchao/seat-handoff.ts#L71	文件内匹配	跨类型	src/routes/Voyage/index.test.tsx#L224	测试	命中问题概念	编队、需求	需复核所述依据「主进程校验交接路径与角色」
+MD003	2682da02bd92239f	electron/xingchao/seat-handoff.ts#L51	文件内匹配	跨类型	electron/xingchao/mission-service.test.ts#L275	测试	命中问题概念	角色、复核	需复核所述依据「接收岗位与申报复核人分别保留」
+MD004	6062ba8546061635	content-packs/actuator-design-legion/manifest.json#L405	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L26	文档	命中问题概念	传动、复核	部分覆盖 · 清单含传动岗位，缺复算交接
+MD005	5a62603adb16186c	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L26	测试	命中问题概念	模型、异常	待补能力 · 组装检查角色未连接模型任务回传
+MD006	72bd4bf8218624d2	content-packs/actuator-design-legion/manifest.json#L130	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L40	测试	命中问题概念	物料	待补能力 · 存在图纸岗位，缺并行核对及收敛记录
+MD007	34e079f1d3ae71c7	electron/xingchao/seat-dvp.ts#L168	文件内匹配	跨类型	src/routes/Voyage/index.test.tsx#L224	测试	命中问题概念	需求、复核	部分覆盖 · 计划含分工，当前一次任务产生计划
+MD008	04063ed85173915c	electron/xingchao/seat-evidence.ts#L40	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L130	测试	命中问题概念	角色、编队	部分覆盖 · 记录声明作者，未绑定岗位账号
+MD009	5136fb6a4ac8ffc9	src/routes/Voyage/TestEvidenceLog.tsx#L61	文件内匹配	跨类型	electron/xingchao/mission-service.test.ts#L50	测试	命中问题概念	异常	待补能力 · 可筛选未闭环件，缺分派记录
+MD010	a41af9ff2424cfc9	electron/xingchao/seat-evidence.ts#L184	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L22	测试	命中问题概念	整改、复验	部分覆盖 · 状态转入复验，未自动指派
+MD011	2863436307ae0b46	electron/xingchao/seat-evidence.ts#L181	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L228	测试	命中问题概念	异常、整改、复验	待补能力 · 可追失败编号，缺召回动作
+MD012	d675e4310cf9ee19	electron/xingchao/seat-evidence.ts#L184	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L22	测试	命中问题概念	整改、复验	需复核所述依据「按本轮人员申报名称检查独立性」
+MD013	20f9e5d3a20b2c04	electron/xingchao/seat-evidence-export.ts#L48	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L366	测试	命中问题概念	计划、导出	需复核所述依据「计划字段及逐条作者分别列示」
+MD014	726b09ca494bfb63	src/routes/Voyage/MissionHistory.tsx#L31	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L28	测试	命中问题概念	进度、中断	部分覆盖 · 能查运行事件，缺成员级恢复记录
+MD015	6c85f987b569895c	electron/xingchao/seat-dvp.ts#L155	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	版本、复核	待补能力 · 旧计划可判过期，缺重评分派
+MD016	bae1f8169c3d70f0	electron/chat/node.ts#L504	文件内匹配	扩展场景	electron/chat/planning-skill-context.test.ts#L80	测试	命中问题概念	知识	部分覆盖 · 内置计划有权限边界，未覆盖外部内核
+MD017	e58bb6f4cb138487	src/routes/Voyage/index.tsx#L359	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L174	测试	命中问题概念	权限、模板	需复核所述依据「须先生成和确认航海图」
+MD018	cd545d909eded354	electron/xingchao/seat-handoff.ts#L103	文件内匹配	跨类型	src/routes/Voyage/index.test.tsx#L209	测试	命中问题概念	变更、复核	需复核所述依据「接收变更需完整字段和明确结论」
+MD019	ec36d31fa646b6f1	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	src/domain/xingchao/actuator-legion.test.ts#L47	测试	命中问题概念	工具	待补能力 · 岗位说明未连接求解器执行模式
+MD020	d11a4e1b43124732	docs/actuator-design-legion/acceptance.md#L3	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L40	测试	命中问题概念	工具、模型	外部确认 · 需要原生重建及复开记录
+MD021	46b0b471054ff621	content-packs/actuator-design-legion/manifest.json#L405	文件内匹配	扩展场景	scripts/actuator-knowledge-electron.ts#L82	实现	命中问题概念	物料	待补能力 · 未见 BOM 专属写入权限
+MD022	54cf14b55996d40b	scripts/managed-plan.test.ts#L31	文件内匹配	跨类型	scripts/actuator-knowledge-electron.ts#L82	实现	命中问题概念	计划	需复核所述依据「内核联测检查 Plan 工具范围」
+MD023	aee281ffdd9b5d5a	electron/xingchao/mission-file-dialogs.ts#L124	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L105	测试	命中问题概念	权限、初测	需复核所述依据「选择文件并确认后追加」
+MD024	6aaaff2e714cb66d	src/routes/Voyage/TestEvidence.tsx#L72	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L346	测试	命中问题概念	异常、整改	需复核所述依据「查看与导入入口分离」
+MD025	bf7b5300577d13bf	electron/xingchao/evidence-history.ts#L77	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L311	测试	命中问题概念	整改、模板、导出	需复核所述依据「留空原因和措施供填写」
+MD026	26fc8920212e6fd2	electron/xingchao/evidence-history.ts#L77	文件内匹配	扩展场景	docs/seat-evidence.md#L11	文档	命中问题概念	复验、模板	需复核所述依据「复验只预填样件，读数留空」
+MD027	72747c0f628475b5	electron/xingchao/evidence-history.ts#L77	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L389	测试	命中问题概念	复核、模板	需复核所述依据「处置与意见均留空」
+MD028	adf65cdd11103b16	electron/xingchao/mission-file-dialogs.ts#L38	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L366	测试	命中问题概念	报告、导出、进度	部分覆盖 · 另存路径有保护，读取资格另由任务服务检查
+MD029	191de55579789bd7	electron/xingchao/mission-service.ts#L63	文件内匹配	跨类型	electron/xingchao/mission-backup.test.ts#L13	测试	命中问题概念	中断	需复核所述依据「活动任务恢复为阻塞」
+MD030	db0463b91ff9c399	electron/xingchao/seat-dvp.ts#L79	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L185	测试	命中问题概念	版本、计划、取消	需复核所述依据「按来源和当前计划识别过期」
+MD031	da9dd80dd6ed3949	src/routes/Voyage/MissionHistory.tsx#L30	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L20	测试	命中问题概念	知识、导入	部分覆盖 · 可看事件，未逐条展示已用资料
+MD032	1ad27c98b7446f8e	src/routes/Voyage/index.tsx#L54	校正引用	扩展场景	docs/seat-dvp.md#L7	文档	仅场景关联	需求、行程、进度	界面预检后仍须核主进程的实际退回
+MD033	55cbb40a1f2ef67f	src/routes/Voyage/index.tsx#L47	校正引用	扩展场景	docs/seat-dvp.md#L7	文档	仅场景关联	复核、进度、界面	另核同项目与同需求的筛选
+MD034	7a0676f5bd685c5e	content-packs/actuator-design-legion/manifest.json#L39	文件内匹配	扩展场景	docs/implementation-status.md#L11	文档	命中问题概念	行程、进度	待补能力 · 岗位声明不含计算轨迹
+MD035	8858e9484b389c47	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L25	文档	命中问题概念	设计、装配	待补能力 · 缺可查看的干涉对及重建日志
+MD036	1cf852ac122cb041	content-packs/actuator-design-legion/manifest.json#L177	文件内匹配	扩展场景	docs/actuator-design-legion/knowledge.md#L53	文档	命中问题概念	行程、进度	待补能力 · 缺图纸级进度清单
+MD037	3ad08f2f233ef045	src/routes/Voyage/index.tsx#L34	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L126	测试	命中问题概念	计划	部分覆盖 · 显示依赖关系，缺逐节点运行事件
+MD038	08873729089fc7fd	src/routes/Voyage/TestEvidenceLog.tsx#L60	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L142	测试	命中问题概念	行程、初测	需复核所述依据「样件表并列两列」
+MD039	13c39b82474262be	src/routes/Voyage/TestEvidenceLog.tsx#L61	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L406	测试	命中问题概念	异常	需复核所述依据「筛选联动样件和记录列表」
+MD040	d3bb5fa49c5b354e	src/routes/Voyage/TestEvidenceLog.tsx#L168	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L269	测试	命中问题概念	异常、整改	需复核所述依据「整改条目三个字段俱全」
+MD041	7d745b628c57e869	src/routes/Voyage/TestEvidenceLog.tsx#L221	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L218	测试	命中问题概念	异常、复验	需复核所述依据「分条展示复验读数和状态」
+MD042	a4257c3e7e9e90c3	src/routes/Voyage/TestEvidenceLog.tsx#L74	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	异常、复验	需复核所述依据「复核详情展示意见和引用」
+MD043	39106751f2b2e3b8	electron/xingchao/seat-evidence-export.ts#L45	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L374	测试	命中问题概念	导入、演练	需复核所述依据「导出按序号保存逐条明细」
+MD044	da72af035b649deb	src/routes/Voyage/MissionHistory.tsx#L226	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L28	测试	命中问题概念	进度、中断	需复核所述依据「按事件序号排序」
+MD045	f7d22eaf365bf763	src/routes/Voyage/MissionHistory.tsx#L54	文件内匹配	扩展场景	docs/seat-dvp.md#L67	文档	命中问题概念	行程、并发	部分覆盖 · 标记旧版和交接影响项，待逐件关联
+MD046	d3ef3e23154223db	src/routes/Voyage/MissionHistory.tsx#L132	校正引用	跨类型	electron/xingchao/mission-evidence.test.ts#L19	测试	命中问题概念	项目	按任务分页不代表按项目汇总
+MD047	1c859ed8f1d67e16	src/routes/Voyage/MissionHistory.tsx#L205	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L306	测试	命中问题概念	需求、复核	部分覆盖 · 可回对话，缺待收队列
+MD048	cadc3f488f634f57	src/routes/Voyage/MissionHistory.tsx#L226	文件内匹配	扩展场景	docs/seat-dvp.md#L74	文档	命中问题概念	复核、时间	部分覆盖 · 有待重评标记，缺状态筛选
+MD049	d370579e44f6d8a8	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L59	测试	命中问题概念	传动	待补能力 · 未记录该岗位任务时长
+MD050	86d7e039d870b116	content-packs/actuator-design-legion/manifest.json#L6	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L26	测试	命中问题概念	模型	待补能力 · 未集成 CAD 进程管理
+MD051	ae4da82f10f58adf	content-packs/actuator-design-legion/manifest.json#L463	文件内匹配	扩展场景	docs/actuator-design-legion/knowledge.md#L53	文档	命中问题概念	设计	待补能力 · 暂无图纸签审任务类型
+MD052	ef0d968fe0c5745a	src/routes/Voyage/MissionHistory.tsx#L73	校正引用	扩展场景	electron/xingchao/seat-dvp.ts#L163	实现	仅场景关联	来源、计划、进度	计划登记、对话执行与实物试验须分别核对
+MD053	811f703844beaf64	src/routes/Voyage/TestEvidenceLog.tsx#L59	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L153	测试	命中问题概念	计划、初测	部分覆盖 · 按完整批次提交，缺部分完成计数
+MD054	d130ba3137e165c5	src/routes/Voyage/TestEvidenceLog.tsx#L61	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L269	测试	命中问题概念	样件、异常	需复核所述依据「有只看未闭环和件数」
+MD055	934edc78fb4c2956	src/routes/Voyage/TestEvidenceLog.tsx#L168	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L346	测试	命中问题概念	计划、异常、整改	待补能力 · 列表限当前计划
+MD056	4a3cb31be0622930	src/routes/Voyage/TestEvidenceLog.tsx#L266	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L95	测试	命中问题概念	复验	部分覆盖 · 有待复验标签，缺跨计划汇总
+MD057	c734bd920b89a803	src/routes/Voyage/TestEvidenceLog.tsx#L203	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L220	测试	命中问题概念	复核	部分覆盖 · 逐件标记，未按人员聚合
+MD058	fda2a25f820529f1	src/routes/Voyage/TestEvidence.tsx#L72	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L7	测试	命中问题概念	异常、导出	待补能力 · 仅能导出单计划追溯
+MD059	d6ddeba0c5bd5522	src/routes/Voyage/MissionHistory.tsx#L71	文件内匹配	跨类型	src/routes/Voyage/MissionStorage.test.tsx#L88	测试	命中问题概念	异常、中断	部分覆盖 · 有状态和重试入口，缺待接手视图
+MD060	a80b2a83538c8d30	src/routes/Voyage/MissionHistory.tsx#L70	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L346	测试	命中问题概念	过期、计划、异常	待补能力 · 旧记录可见，缺跨版本未结清单
+MD061	17b9f0141dd03cee	src/routes/Voyage/MissionStorage.tsx#L36	文件内匹配	跨类型	electron/xingchao/mission-backup.test.ts#L23	测试	命中问题概念	导出、中断、备份	需复核所述依据「仅损坏状态显示恢复」
+MD062	468379e105fd12a6	src/routes/Voyage/index.test.tsx#L30	文件内匹配	跨类型	electron/xingchao/seat-dvp.ts#L163	实现	命中问题概念	异常、模板	需复核所述依据「组件测试覆盖保留和重提」
+MD063	fe4f9c35ab823613	electron/xingchao/seat-handoff.test.ts#L98	文件内匹配	跨类型	src/routes/Voyage/index.tsx#L76	实现	命中问题概念	变更、版本	需复核所述依据「过期回执禁止重试」
+MD064	d92782a24fcdc876	content-packs/actuator-design-legion/manifest.json#L233	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	传动	待补能力 · 没有独立计算检查点
+MD065	d7d0c91c221268e9	docs/actuator-design-legion/acceptance.md#L23	文件内匹配	扩展场景	content-packs/actuator-design-legion/manifest.json#L16	角色声明	命中问题概念	权限、模型	外部确认 · 须从原生文件实际复开核定
+MD066	25b788ce34b5a65d	content-packs/actuator-design-legion/manifest.json#L23	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L24	文档	命中问题概念	物料	待补能力 · 缺物料行级撤回机制
+MD067	7e931b1fcf5666e5	scripts/actuator-knowledge-electron.ts#L17	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L106	测试	命中问题概念	来源、重试	需复核所述依据「隔离重启核对原计划回执」
+MD068	3b371f063350d621	electron/xingchao/mission-file-dialogs.ts#L83	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L218	测试	命中问题概念	导入、取消	需复核所述依据「默认取消，取消返回空选择」
+MD069	463e7130813e9c22	electron/xingchao/seat-evidence.ts#L114	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L63	测试	命中问题概念	行程、异常	需复核所述依据「重复标识冲突，原异常保留」
+MD070	6f2cc1bcf02a87c5	electron/xingchao/seat-evidence.ts#L181	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L366	测试	命中问题概念	整改、进度	部分覆盖 · 可多轮整改，缺已入账单据勘误
+MD071	bb626a862a68c398	scripts/actuator-knowledge-electron.ts#L70	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L45	文档	命中问题概念	异常、整改	需复核所述依据「重启后仍核对待整改状态」
+MD072	5a9de5bc295e644f	electron/xingchao/seat-evidence.test.ts#L228	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.ts#L56	实现	命中问题概念	权限、异常、复核	需复核所述依据「要求先提交新整改和复验」
+MD073	1f05d0cccc920ac4	electron/xingchao/mission-file-dialogs.test.ts#L78	文件内匹配	扩展场景	electron/xingchao/mission-service.test.ts#L178	测试	命中问题概念	导出、取消	需复核所述依据「导出测试约束新文件和目标路径」
+MD074	600f687696ef1c69	electron/xingchao/mission-service.test.ts#L56	文件内匹配	扩展场景	docs/implementation-status.md#L70	文档	命中问题概念	中断、并发	需复核所述依据「活动运行只恢复一次」
+MD075	af1424062a8f4772	electron/xingchao/mission-evidence.test.ts#L174	文件内匹配	跨类型	src/routes/Voyage/TestEvidence.tsx#L108	实现	命中问题概念	版本、计划、导入	需复核所述依据「主进程重新检查版次」
+MD076	b4fd3eed7b0bc955	electron/xingchao/actuator-knowledge.ts#L155	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L10	测试	命中问题概念	知识	需复核所述依据「校验固定清单、长度和摘要」
+MD077	f302a6a83f981c50	src/domain/xingchao/seat-handoff.ts#L20	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L32	测试	命中问题概念	行程	需复核所述依据「仅接受约定单位和合理十进制范围」
+MD078	7c8486901e7c2257	electron/xingchao/seat-handoff.ts#L63	校正引用	扩展场景	electron/xingchao/seat-handoff.test.ts#L98	测试	仅场景关联	变更、复核	应另核不同版次与退回重交
+MD079	34e15aa191346298	docs/actuator-design-legion/knowledge.md#L7	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	传动	待补能力 · 有方法说明，缺可执行复算器
+MD080	c5cf773f4ea523d3	docs/actuator-design-legion/acceptance.md#L25	文件内匹配	扩展场景	content-packs/actuator-design-legion/manifest.json#L16	角色声明	命中问题概念	权限、装配	外部确认 · 需原生装配和检测输出
+MD081	4062a1da703c820a	content-packs/actuator-design-legion/manifest.json#L23	文件内匹配	扩展场景	scripts/actuator-knowledge-electron.ts#L82	实现	命中问题概念	设计、物料	待补能力 · 缺结构化图纸核对器
+MD082	9a7212fa89527ec1	electron/xingchao/seat-dvp.ts#L163	文件内匹配	扩展场景	docs/seat-handoff.md#L26	文档	命中问题概念	行程、备份	需复核所述依据「主进程取已接收输入计算上下限」
+MD083	f1ac541cff0f0eb4	electron/xingchao/seat-evidence.test.ts#L142	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.ts#L14	实现	命中问题概念	异常	需复核所述依据「精确十进制边界测试」
+MD084	bd2f8599bfba2d84	electron/xingchao/seat-evidence.ts#L3	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L142	测试	命中问题概念	样件、异常	需复核所述依据「独立计算每件状态」
+MD085	4545d2c9a6ecb907	electron/xingchao/seat-evidence.ts#L43	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L22	测试	命中问题概念	整改	需复核所述依据「严格字段和常见占位词检查」
+MD086	56a58a9880d7049f	electron/xingchao/seat-evidence.ts#L38	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	配置、异常、复验	需复核所述依据「核对配置、方法和设备」
+MD087	652a6fe97260d298	electron/xingchao/seat-evidence.test.ts#L64	文件内匹配	跨类型	electron/xingchao/evidence-history.ts#L125	实现	命中问题概念	复核	需复核所述依据「规范化后检查人员标识」
+MD088	8a1d9533a0be6fdd	electron/xingchao/seat-evidence-export.test.ts#L50	文件内匹配	跨类型	src/routes/Voyage/TestEvidence.tsx#L89	实现	命中问题概念	导出、并发	需复核所述依据「导出测试逐次比较」
+MD089	dfc4d25f85b1c789	electron/xingchao/mission-evidence.test.ts#L144	文件内匹配	扩展场景	electron/xingchao/mission-service.test.ts#L165	测试	命中问题概念	变更	需复核所述依据「重新计算文件摘要和顺序」
+MD090	7644efa6e374cf7f	electron/xingchao/seat-handoff.test.ts#L247	文件内匹配	扩展场景	electron/xingchao/seat-handoff.ts#L61	实现	命中问题概念	需求	部分覆盖 · 过期拦截已测，范围推导待补
+MD091	9ba420c4c906c0b7	electron/xingchao/actuator-knowledge.ts#L157	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L59	测试	命中问题概念	来源、知识	部分覆盖 · 有公开来源标识，私有原件不随包公开
+MD092	84a1a68c50274207	electron/xingchao/seat-handoff.ts#L43	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L76	测试	命中问题概念	行程	部分覆盖 · 可填依据，未绑定具体原文件行
+MD093	0a5610a6b1e09d8a	src/routes/Voyage/index.tsx#L76	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	变更	需复核所述依据「可追字段前后值」
+MD094	bc428f0546c365a7	docs/actuator-design-legion/knowledge.md#L11	校正引用	扩展场景	docs/actuator-design-legion/acceptance.md#L21	文档	仅场景关联	来源、传动、行程	方法文档无法证明单元格联动
+MD095	614343e8bacbccf9	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L106	测试	命中问题概念	版本、来源、模型	待补能力 · 缺模型特征索引
+MD096	629bb0c2bb95d9f0	content-packs/actuator-design-legion/manifest.json#L405	文件内匹配	扩展场景	docs/actuator-design-legion/knowledge.md#L53	文档	命中问题概念	设计、物料	待补能力 · 没有物料层级数据页
+MD097	9b86d6c67e1c6933	electron/xingchao/seat-dvp.ts#L163	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L64	测试	命中问题概念	需求、计划、复核	需复核所述依据「从需求行程公差导出两端限值」
+MD098	6ec091e196b75a55	src/routes/Voyage/TestEvidenceLog.tsx#L67	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L55	测试	命中问题概念	初测、报告	部分覆盖 · 有原单、人员和摘要，缺一键定位
+MD099	77152191a80ad1c7	src/routes/Voyage/TestEvidenceLog.tsx#L61	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L153	测试	命中问题概念	异常、并发	需复核所述依据「按样件切换读数和流水」
+MD100	1aa9cb4c6a5f3c1a	electron/xingchao/seat-evidence.ts#L181	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L346	测试	命中问题概念	整改、报告	需复核所述依据「按异常编号和样件编号关联」
+MD101	6c56f7820763cb49	electron/xingchao/seat-evidence.ts#L184	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L270	测试	命中问题概念	整改、复验	需复核所述依据「复验引用当前有效整改单」
+MD102	3978e90da1b39a43	electron/xingchao/seat-evidence-export.ts#L10	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	来源、异常、复验、复核	需复核所述依据「复核表保存两者和意见」
+MD103	05d1969b97d63628	electron/xingchao/seat-evidence-export.ts#L28	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L95	测试	命中问题概念	导出	部分覆盖 · Markdown 为独立快照，须重新导出
+MD104	67942ef37006bf02	electron/xingchao/evidence-history.ts#L35	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L143	测试	命中问题概念	传动、导入、进度	需复核所述依据「从原始内容重放」
+MD105	e06f23c8d3fed709	src/routes/Voyage/MissionHistory.tsx#L70	校正引用	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	复验	需另验跨版样件清单和复用决定
+MD106	22492daa025f7e0d	src/routes/Voyage/index.tsx#L17	校正引用	扩展场景	electron/xingchao/mission-service.ts#L90	实现	仅场景关联	权限、版本、知识	可填模板不证明已受控审批
+MD107	51a089738332ec25	src/domain/xingchao/seat-handoff.ts#L21	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L61	测试	命中问题概念	来源、模板	需复核所述依据「缺项进入问题列表」
+MD108	049bc0bbd4d75799	electron/xingchao/seat-handoff.ts#L27	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	复核	需复核所述依据「同版冲突有拦截」
+MD109	e37df470613e3e1c	docs/actuator-design-legion/knowledge.md#L7	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L21	文档	命中问题概念	传动、风险	待补能力 · 缺计算书批注和解决状态
+MD110	2217ab2c0f29b3d0	content-packs/actuator-design-legion/manifest.json#L405	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L106	测试	命中问题概念	变更、版本、模型	待补能力 · 缺图文关联版本链
+MD111	0831327ffb84849a	content-packs/actuator-design-legion/manifest.json#L23	文件内匹配	扩展场景	scripts/actuator-knowledge-electron.ts#L82	实现	命中问题概念	设计、物料	待补能力 · 缺图纸批注转任务
+MD112	1ce91240f8d06225	electron/xingchao/seat-dvp.ts#L61	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L127	测试	命中问题概念	变更、计划	部分覆盖 · 可生成 Markdown，改动通过升版
+MD113	454716d6650e8b2b	electron/xingchao/evidence-history.ts#L77	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L118	测试	命中问题概念	行程、初测	需复核所述依据「生成逐件空字段」
+MD114	c25b477a38ce4081	src/routes/Voyage/TestEvidence.tsx#L72	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L7	测试	命中问题概念	异常	部分覆盖 · 可以导出模板，不能页内编辑
+MD115	0ce2f0f1e7a5c7cf	electron/xingchao/evidence-history.ts#L112	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L269	测试	命中问题概念	异常、整改	需复核所述依据「根据当前样件填充」
+MD116	0dd5ad07418eb951	electron/xingchao/evidence-history.ts#L129	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L116	测试	命中问题概念	样件、复验	需复核所述依据「仅一个待复验样件」
+MD117	a4cbf8c25019157a	electron/xingchao/seat-evidence.ts#L62	校正引用	扩展场景	src/routes/Voyage/MissionHistory.test.tsx#L243	测试	仅场景关联	复核、报告	复核单意见不能直接定位段落
+MD118	506ed54b20b7f568	electron/xingchao/seat-evidence-export.ts#L6	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L78	测试	命中问题概念	进度	待补能力 · 专用导出当前是 Markdown
+MD119	84a7e22dc31f4384	src/routes/Voyage/MissionStorage.tsx#L36	文件内匹配	跨类型	electron/xingchao/mission-backup.test.ts#L84	测试	命中问题概念	中断	部分覆盖 · 备份保存已提交记录，未含外部编辑
+MD120	713cada8e22c584b	electron/xingchao/seat-dvp.ts#L79	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L127	测试	命中问题概念	版本、计划	需复核所述依据「同版本的输入和来源不可改」
+MD121	00edf2fdc380ee19	electron/xingchao/actuator-knowledge.ts#L138	文件内匹配	扩展场景	content-packs/actuator-design-legion/manifest.json#L6	角色声明	命中问题概念	权限、知识	部分覆盖 · 军团固定集校验，缺单篇交接选择
+MD122	d72d1d8e234ab588	src/domain/xingchao/seat-handoff.ts#L20	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L76	测试	命中问题概念	需求、来源、行程	部分覆盖 · 可写依据，缺可点击原件引用
+MD123	24ba39ff424308fe	electron/xingchao/seat-handoff.ts#L27	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	复核	需复核所述依据「保留被评任务编号」
+MD124	5e79a1edee75386d	docs/actuator-design-legion/knowledge.md#L7	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L59	测试	命中问题概念	来源、传动	部分覆盖 · 有输入方法，缺结构化行引用
+MD125	3d07063815afb7a0	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L60	测试	命中问题概念	版本、设计	待补能力 · 没有原生零件选择器
+MD126	ac464a88a5ac3ce5	content-packs/actuator-design-legion/manifest.json#L463	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L60	测试	命中问题概念	来源、设计	待补能力 · 表单缺双版本引用
+MD127	457ef0812f4e70d9	electron/xingchao/seat-dvp.ts#L70	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L80	测试	命中问题概念	计划	需复核所述依据「严格匹配军团交付验证项」
+MD128	823bdb32245de994	electron/xingchao/evidence-files.ts#L8	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L205	测试	命中问题概念	附件	需复核所述依据「不使用报告提供的文件路径」
+MD129	a5e068114fa314c4	src/routes/Voyage/TestEvidenceLog.tsx#L61	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L406	测试	命中问题概念	样件、异常、查找	需复核所述依据「按样件过滤对应记录」
+MD130	93b13cf43ecc3ae0	electron/xingchao/evidence-history.ts#L46	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L269	测试	命中问题概念	来源、异常、整改	需复核所述依据「模板包含失败单号」
+MD131	6fc2d743acd28054	electron/xingchao/evidence-history.ts#L121	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L213	测试	命中问题概念	整改、复验	需复核所述依据「按相同样件的上一关联单号带入」
+MD132	d82258783843ca13	electron/xingchao/evidence-history.ts#L129	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	样件、复验、复核	需复核所述依据「模板只引用最新待复核单号」
+MD133	218cc020ae607a06	electron/xingchao/seat-evidence-export.ts#L6	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L50	测试	命中问题概念	来源、报告	部分覆盖 · 有原始依据，缺页面跳转
+MD134	5508f0fc174ab662	src/routes/Voyage/MissionHistory.tsx#L14	文件内匹配	跨类型	electron/xingchao/mission-service.test.ts#L46	测试	命中问题概念	中断、会话	需复核所述依据「有会话编号时提供打开操作」
+MD135	e6eba5c6edf0711b	src/routes/Voyage/MissionHistory.tsx#L31	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L346	测试	命中问题概念	版本、过期、来源	部分覆盖 · 可看过期原因，缺跨版定位
+MD136	d03861c578c6cd5d	electron/xingchao/actuator-knowledge.ts#L138	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	知识、隐私	需复核所述依据「固定文件清单约束读取」
+MD137	680f431d87d27113	electron/xingchao/seat-handoff.test.ts#L32	文件内匹配	跨类型	src/routes/Voyage/index.tsx#L22	实现	命中问题概念	项目、需求、版本	需复核所述依据「测试覆盖不同项目隔离」
+MD138	e11ee7268e90e56c	electron/xingchao/seat-handoff.ts#L59	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	版本、复核	需复核所述依据「已接收的回执禁止换证」
+MD139	301982cda9dacbfa	docs/actuator-design-legion/knowledge.md#L15	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L21	文档	命中问题概念	传动、风险	部分覆盖 · 知识提供方法，缺项目假设生效期
+MD140	5065adba8381112d	docs/actuator-design-legion/acceptance.md#L3	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L106	测试	命中问题概念	模型	外部确认 · 需要与当前版本对应的检查记录
+MD141	a73224b4d837777b	content-packs/actuator-design-legion/manifest.json#L463	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L24	文档	命中问题概念	物料	待补能力 · 缺项目物料引用及撤销机制
+MD142	a6445a31fc2595d1	electron/xingchao/seat-dvp.ts#L72	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L144	测试	命中问题概念	知识、绑定	需复核所述依据「保留上游知识版本摘要」
+MD143	65e5feaed4fb0785	electron/xingchao/evidence-history.ts#L98	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L55	测试	命中问题概念	初测、报告	需复核所述依据「记录保留原文和摘要」
+MD144	d05805be7d7db582	electron/xingchao/seat-evidence.ts#L181	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L124	测试	命中问题概念	异常、进度	需复核所述依据「每件单独维护状态和日期」
+MD145	d25ab9bcb4b11a32	electron/xingchao/seat-evidence.ts#L181	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L385	测试	命中问题概念	来源、初测、整改	需复核所述依据「要求本轮最近失败单号」
+MD146	c0b2ed49aae9d797	electron/xingchao/seat-evidence-export.ts#L11	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L345	测试	命中问题概念	异常、备份	需复核所述依据「保留历次复验单」
+MD147	20ecfca4dd746edd	electron/xingchao/seat-evidence.ts#L61	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L228	测试	命中问题概念	异常、复验	需复核所述依据「退回保持复验编号」
+MD148	92902b939322c587	src/routes/Voyage/MissionStorage.tsx#L36	文件内匹配	跨类型	electron/xingchao/mission-backup.test.ts#L28	测试	命中问题概念	备份	部分覆盖 · 说明含原文，缺字段级选择
+MD149	c9adcb3fd5313fcb	electron/xingchao/mission-backup.test.ts#L23	文件内匹配	跨类型	src/routes/Voyage/MissionStorage.tsx#L36	实现	命中问题概念	中断、备份	需复核所述依据「完整台账导出恢复有测试」
+MD150	10c2746332a51910	electron/xingchao/mission-knowledge.test.ts#L52	文件内匹配	跨类型	electron/xingchao/mission-service.ts#L712	实现	命中问题概念	知识	需复核所述依据「变更后重试被拦截」
+MD151	50a0175789707746	electron/chat/node.ts#L1127	文件内匹配	扩展场景	content-packs/actuator-design-legion/manifest.json#L405	角色声明	命中问题概念	权限、工具	部分覆盖 · 工具审批独立，未接企业签核
+MD152	2965183442719b1a	src/routes/Voyage/index.tsx#L298	文件内匹配	扩展场景	docs/seat-dvp.md#L13	文档	命中问题概念	编队、权限	需复核所述依据「航海图确认后才启动」
+MD153	7c229adc687cdb4e	electron/xingchao/seat-handoff.ts#L59	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L33	测试	命中问题概念	复核	需复核所述依据「缺依据或复核人仍待重评」
+MD154	438f05f5b70e26c2	docs/actuator-design-legion/acceptance.md#L26	文件内匹配	跨类型	src/domain/xingchao/actuator-legion.test.ts#L37	测试	命中问题概念	传动、模型	外部确认 · 需责任人及独立计算依据
+MD155	e14d4594604dada0	docs/actuator-design-legion/acceptance.md#L25	文件内匹配	扩展场景	content-packs/actuator-design-legion/manifest.json#L16	角色声明	命中问题概念	权限、模型	外部确认 · 须实际重建和核查
+MD156	6a903ae9dafe8b45	content-packs/actuator-design-legion/manifest.json#L405	文件内匹配	扩展场景	docs/implementation-status.md#L11	文档	命中问题概念	设计	外部确认 · 岗位和交付清单不授予放行权
+MD157	9c5eb0d156fd73e5	electron/xingchao/seat-dvp.ts#L111	校正引用	扩展场景	docs/seat-dvp.md#L13	文档	仅场景关联	权限、计划、复核	草案保留空值，实测另行登记
+MD158	2a348ab17f0a2366	electron/xingchao/mission-file-dialogs.test.ts#L60	文件内匹配	跨类型	src/routes/Voyage/TestEvidence.tsx#L123	实现	命中问题概念	行程、导入、演练	需复核所述依据「对话框测试核对模式与预览」
+MD159	4dc003dcf5617fb4	electron/xingchao/seat-evidence.ts#L40	校正引用	跨类型	electron/xingchao/mission-evidence.test.ts#L218	测试	命中问题概念	导入	严格字段仅核结构，未验证原件内容
+MD160	c76eb257bfdf6b8e	electron/xingchao/seat-evidence.ts#L192	文件内匹配	扩展场景	docs/seat-evidence.md#L34	文档	命中问题概念	角色、整改	需复核所述依据「整改后必须复验」
+MD161	f6139edf51aeb7ea	electron/xingchao/seat-evidence.ts#L186	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L95	测试	命中问题概念	行程、复核	需复核所述依据「转入待复核」
+MD162	20394b1dc943007b	electron/xingchao/seat-evidence.ts#L20	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L105	测试	命中问题概念	角色、权限	外部确认 · 仅做声明姓名比较，签字资格另核
+MD163	4eefc5a8bf3c0e96	electron/xingchao/seat-evidence-export.ts#L56	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L243	测试	命中问题概念	异常、报告	需复核所述依据「输出明确保留批准边界」
+MD164	98d6f93b43269b1b	electron/xingchao/mission-file-dialogs.ts#L119	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L43	测试	命中问题概念	备份、取消	需复核所述依据「恢复需明确确认」
+MD165	52f76d7c442f1db6	electron/xingchao/seat-handoff.ts#L61	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	版本、过期	部分覆盖 · 变更到新回执需重评，未接权限名册
+MD166	23724d7b9f329357	electron/session/project-store.ts#L9	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L38	测试	命中问题概念	项目	部分覆盖 · 有项目记录，尚未映射工程代号
+MD167	06a9e878ec4b1ba6	electron/xingchao/mission-service.test.ts#L226	校正引用	扩展场景	docs/seat-handoff.md#L57	文档	仅场景关联	行程、并发、会话	重复提交同一任务与重新生成新任务须分开验证
+MD168	fb392c741bee7fd1	src/routes/Voyage/MissionHistory.tsx#L76	文件内匹配	跨类型	src/routes/Voyage/index.test.tsx#L209	测试	命中问题概念	需求、变更、复核	部分覆盖 · 运行历史分条展示
+MD169	08ae342a78a645e0	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	传动	待补能力 · 缺可合并的计算分支
+MD170	c84f50c0040afbc9	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	src/domain/xingchao/actuator-legion.test.ts#L37	测试	命中问题概念	装配、模型	待补能力 · 缺专业会话级联交付
+MD171	1ff6b7b0db891542	content-packs/actuator-design-legion/manifest.json#L3	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L9	测试	命中问题概念	编队、设计	待补能力 · 没有图号会话索引
+MD172	35c347d9411e08af	scripts/actuator-knowledge-electron.ts#L113	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L119	测试	命中问题概念	重试、会话	需复核所述依据「按原会话重派并核对回执」
+MD173	05bf0bd43aa26644	electron/xingchao/mission-service.ts#L477	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L153	测试	命中问题概念	来源、计划	需复核所述依据「本地文件操作以任务编号定位」
+MD174	cad6d9d3a169fc84	src/routes/Voyage/TestEvidenceLog.tsx#L61	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L271	测试	命中问题概念	样件、异常	需复核所述依据「组件直接筛选」
+MD175	3cdbdc2823b5fc6d	electron/xingchao/mission-evidence.test.ts#L22	文件内匹配	扩展场景	docs/seat-evidence.md#L11	文档	命中问题概念	整改、并发	部分覆盖 · 覆盖同实例并发，跨进程未验
+MD176	b58fe66e7f5acff2	electron/xingchao/seat-evidence.ts#L174	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L116	测试	命中问题概念	样件、复验	需复核所述依据「完整任务标识严格匹配」
+MD177	2ddf9e76c7d8ecbf	src/routes/Voyage/TestEvidence.tsx#L54	文件内匹配	扩展场景	src/routes/Voyage/MissionHistory.test.tsx#L389	测试	命中问题概念	复核	部分覆盖 · 可导出模板，缺会话指派
+MD178	2f4259a969cca976	electron/xingchao/mission-service.ts#L60	文件内匹配	扩展场景	docs/implementation-status.md#L340	文档	命中问题概念	导出、会话	需复核所述依据「从已有台账生成」
+MD179	4be19a6a52b007a5	src/routes/Voyage/MissionHistory.test.tsx#L26	文件内匹配	跨类型	electron/xingchao/mission-service.ts#L60	实现	命中问题概念	会话	需复核所述依据「界面测试检查原会话缺失」
+MD180	b5735ca0009f7fa8	electron/xingchao/mission-evidence.test.ts#L174	文件内匹配	跨类型	src/routes/Voyage/TestEvidence.tsx#L54	实现	命中问题概念	版本、计划	需复核所述依据「阻止同版重复开链」
+MD181	0b1d2c3cdb2cd812	electron/chat/planning-skill-context.ts#L98	文件内匹配	跨类型	electron/chat/planning-skill-context.test.ts#L47	测试	命中问题概念	技能、导入	需复核所述依据「核对已安装技能及实际内核内容」
+MD182	46a1bf8c8817ce30	src/routes/Voyage/index.tsx#L20	校正引用	扩展场景	docs/seat-dvp.md#L45	文档	仅场景关联	需求、版本、技能、配置、行程	模板入口不代表已安装专业技能
+MD183	2fc848119aa1d3d4	electron/xingchao/seat-handoff.ts#L51	文件内匹配	跨类型	src/routes/Voyage/index.test.tsx#L224	测试	命中问题概念	编队、复核	部分覆盖 · 固定复核规则，缺可配置流程
+MD184	4b4d9aa291ef0ddb	docs/planning-skill-bridge.md#L21	文件内匹配	跨类型	electron/chat/planning-skill-context.test.ts#L47	测试	命中问题概念	技能、传动	部分覆盖 · 已安装技能可绑定，专业软件需另接
+MD185	828a8925f89f5e82	docs/actuator-design-legion/acceptance.md#L3	文件内匹配	扩展场景	content-packs/actuator-design-legion/manifest.json#L16	角色声明	命中问题概念	技能、模型	外部确认 · 执行和验收须另取原生产物
+MD186	e238ff283dc5cd9d	content-packs/actuator-design-legion/manifest.json#L130	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L24	文档	命中问题概念	设计、物料	待补能力 · 岗位声明不含规则包选择
+MD187	b1d93ecdef1f7a11	electron/xingchao/seat-dvp.ts#L163	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L92	测试	命中问题概念	计划、模板	需复核所述依据「上游输入决定判据」
+MD188	6e9789fbd244aa5e	electron/xingchao/seat-evidence.ts#L152	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L256	测试	命中问题概念	技能、配置	需复核所述依据「必须匹配计划中的方法」
+MD189	3d3d84d449fb5274	electron/xingchao/seat-evidence.ts#L152	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	技能、配置、异常	部分覆盖 · 现有按区间判定，缺分类插件
+MD190	5d37fb39a8dfd895	electron/xingchao/evidence-history.ts#L90	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L26	测试	命中问题概念	技能、配置	待补能力 · 目前只提供原因与措施空字段
+MD191	5beb6b5b5f4b3ae2	electron/xingchao/seat-evidence.ts#L51	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	复验	需复核所述依据「设备须与计划匹配」
+MD192	7dc1111154b84fad	electron/xingchao/seat-evidence.ts#L58	文件内匹配	扩展场景	src/routes/Voyage/MissionHistory.test.tsx#L283	测试	命中问题概念	复核	待补能力 · 当前只核同轮独立性
+MD193	524f71d4a4902556	electron/xingchao/seat-evidence-export.ts#L6	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L24	测试	命中问题概念	报告、隐私	部分覆盖 · 专用固定格式，缺客户模板选择
+MD194	c8776f77e88cd95f	src/routes/Voyage/index.test.tsx#L58	文件内匹配	跨类型	electron/xingchao/seat-dvp.ts#L103	实现	命中问题概念	技能	需复核所述依据「技能不可用时阻止派发」
+MD195	01fcc96203c1d168	electron/xingchao/mission-knowledge.test.ts#L40	文件内匹配	跨类型	electron/xingchao/mission-service.ts#L90	实现	命中问题概念	版本、知识、技能	部分覆盖 · 知识变更有保护，缺合并清单
+MD196	611769e40948d0df	docs/implementation-status.md#L42	文件内匹配	扩展场景	content-packs/actuator-design-legion/manifest.json#L6	角色声明	命中问题概念	权限、工具	部分覆盖 · 有通用连接能力，未见军团逐岗探测
+MD197	392fd92363114fda	src/domain/xingchao/seat-handoff.ts#L20	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L32	测试	命中问题概念	需求、行程	部分覆盖 · 支持文本输入，缺需求系统连接
+MD198	dff1fa15b56bee09	electron/xingchao/seat-handoff.ts#L167	文件内匹配	跨类型	electron/xingchao/mission-service.test.ts#L165	测试	命中问题概念	变更、进度	待补能力 · 主进程核字段，未回查外部系统
+MD199	f155fbaef3b2c5d3	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L26	文档	命中问题概念	工具、传动	待补能力 · 无专业计算接口回执
+MD200	7c3a59eae3ed6b2a	docs/implementation-status.md#L97	文件内匹配	跨类型	electron/chat/planning-skill-context.test.ts#L7	测试	命中问题概念	需求、模型	待补能力 · 尚无专业 CAD 绑定
+MD201	95c01879028f5b1d	content-packs/actuator-design-legion/manifest.json#L405	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L35	测试	命中问题概念	报告、导入	待补能力 · 缺 PDM 查询契约
+MD202	5e8b86d324070741	electron/xingchao/seat-dvp.ts#L118	文件内匹配	跨类型	scripts/managed-plan.test.ts#L31	测试	命中问题概念	计划、配置	部分覆盖 · 有设备字段，未查校准系统
+MD203	c8ec467d1e1d1caa	electron/xingchao/evidence-files.ts#L9	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L118	测试	命中问题概念	行程、样件	部分覆盖 · 支持受控文件，缺台架采集连接
+MD204	584e471c2df5c946	electron/xingchao/seat-evidence.ts#L181	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L124	测试	命中问题概念	异常	待补能力 · 本地状态机尚未外发工单
+MD205	e7268070f73d8756	electron/xingchao/evidence-history.ts#L10	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L48	测试	命中问题概念	来源、整改	待补能力 · 手工提供整改单
+MD206	43c3c2a4bcae8e7c	electron/xingchao/seat-evidence.ts#L182	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L100	测试	命中问题概念	权限、配置	外部确认 · 须核验现场设备与报告
+MD207	c7f9f5110cd815b6	electron/xingchao/seat-evidence.ts#L58	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L22	测试	命中问题概念	复核	外部确认 · 未接入证书服务
+MD208	53d5e7c60c3bc9a1	electron/xingchao/mission-file-dialogs.ts#L26	文件内匹配	扩展场景	docs/seat-evidence.md#L7	文档	命中问题概念	项目、隐私	部分覆盖 · 可另存本地，缺受控系统投递回执
+MD209	225f6fbe1b1986e0	src/routes/Voyage/MissionHistory.tsx#L225	校正引用	扩展场景	src/routes/Voyage/index.tsx#L161	实现	命中问题概念	工具、隐私	本地事件不能代替外部系统回执
+MD210	f211660cb863e811	electron/xingchao/seat-dvp.ts#L146	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	变更、过期	待补能力 · 过期判断依赖本机受理的记录
+MD211	2068df8668c3aed6	docs/implementation-status.md#L58	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L34	测试	命中问题概念	权限、报告	待补能力 · 未见试验目录监测规则
+MD212	e8fa132ef64d49cb	src/routes/Voyage/index.tsx#L34	文件内匹配	跨类型	src/routes/Voyage/index.test.tsx#L171	测试	命中问题概念	界面	待补能力 · 当前手动选择模板
+MD213	1a8ae7b05c81c667	electron/xingchao/seat-handoff.ts#L27	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	变更、复核	待补能力 · 未记录到期通知
+MD214	0c392b5e75594c25	content-packs/actuator-design-legion/manifest.json#L150	文件内匹配	扩展场景	docs/actuator-design-legion/knowledge.md#L7	文档	命中问题概念	传动、时间	待补能力 · 缺载荷谱事件源
+MD215	fad74c4a32ae66ac	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L3	文档	命中问题概念	版本、界面	待补能力 · 缺模型版本监听
+MD216	7f4335ea499586ec	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	扩展场景	docs/actuator-design-legion/knowledge.md#L53	文档	命中问题概念	设计、物料	待补能力 · 没有两类发布事件
+MD217	76b6c4055b4323d8	electron/xingchao/seat-dvp.ts#L199	文件内匹配	跨类型	src/routes/Voyage/index.test.tsx#L243	测试	命中问题概念	角色、计划	部分覆盖 · 保存日期，未按日期调度
+MD218	1caafffc3aea368f	electron/xingchao/evidence-files.ts#L8	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L216	测试	命中问题概念	报告、导入	部分覆盖 · 手动选择文件和附件
+MD219	ff636257e6b6c132	src/routes/Voyage/TestEvidenceLog.tsx#L61	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L33	测试	命中问题概念	异常、隐私	待补能力 · 当前筛选限单计划
+MD220	3fded7071978ced5	electron/xingchao/evidence-history.ts#L40	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L243	测试	命中问题概念	整改、时间	待补能力 · 模板无目标完成日期
+MD221	b6f16602aa24eabf	electron/xingchao/seat-evidence.ts#L134	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L218	测试	命中问题概念	样件、复验	待补能力 · 未设复验日程
+MD222	163a89336fb54712	electron/xingchao/seat-evidence.ts#L186	文件内匹配	扩展场景	docs/seat-evidence.md#L10	文档	命中问题概念	复核、界面	待补能力 · 待复核状态已有，尚无定时提醒
+MD223	cd13011825e2be19	electron/xingchao/seat-evidence-export.ts#L48	文件内匹配	扩展场景	docs/seat-evidence.md#L63	文档	命中问题概念	版本、时间	待补能力 · 目前按需导出
+MD224	2a15019361dd1c08	electron/xingchao/mission-service.ts#L594	文件内匹配	扩展场景	electron/xingchao/mission-backup.test.ts#L47	测试	命中问题概念	中断	部分覆盖 · 有中断恢复，未提供定时补偿
+MD225	fd13d43effb973e7	electron/xingchao/seat-dvp.ts#L155	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L185	测试	命中问题概念	版本、计划	部分覆盖 · 有过期判断，缺提醒撤销
+MD226	81ed60abece22693	electron/xingchao/actuator-knowledge.ts#L138	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L60	测试	命中问题概念	编队、知识、绑定	需复核所述依据「只加载指定应用内知识」
+MD227	412019ab6581ed08	electron/xingchao/seat-handoff.ts#L51	文件内匹配	跨类型	src/routes/Voyage/index.test.tsx#L347	测试	命中问题概念	模型	部分覆盖 · 有结构化回执，缺逐字段外发清单
+MD228	1af23bf274d5ddb1	electron/xingchao/seat-handoff.ts#L59	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L33	测试	命中问题概念	来源、复核	部分覆盖 · 可手填参考编号，未自动脱敏
+MD229	cf8c7d97c66b24ec	docs/actuator-design-legion/knowledge.md#L15	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L59	测试	命中问题概念	传动、隐私	外部确认 · 须确认数据来源和授权范围
+MD230	c3ef486cc206908e	docs/actuator-design-legion/acceptance.md#L25	文件内匹配	扩展场景	docs/actuator-design-legion/knowledge.md#L33	文档	命中问题概念	模型、演练	外部确认 · 原始工程资料须独立核准
+MD231	89458a872679c8c8	content-packs/actuator-design-legion/manifest.json#L437	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L3	文档	命中问题概念	导出、隐私	外部确认 · 需对外发布授权和内容审阅
+MD232	4f069e54b4c462b8	electron/xingchao/mission-service.ts#L256	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L60	测试	命中问题概念	编队、知识	需复核所述依据「独立校验知识绑定，验证任务使用计划」
+MD233	b61e141d56074282	electron/xingchao/mission-evidence.test.ts#L205	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.ts#L124	实现	命中问题概念	附件、备份、隐私	需复核所述依据「文件测试检查保留摘要且排除原件」
+MD234	777b6b17d6348bbd	src/routes/Voyage/TestEvidenceLog.tsx#L61	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L406	测试	命中问题概念	样件、查找	部分覆盖 · 筛选样件可用，缺按角色遮蔽
+MD235	8020798691fd4f86	electron/xingchao/mission-file-dialogs.ts#L55	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L81	测试	命中问题概念	整改	部分覆盖 · 确认框说明原文保留，缺敏感内容提示
+MD236	23dcd2aead20c2af	electron/xingchao/evidence-files.ts#L8	文件内匹配	跨类型	electron/xingchao/mission-evidence.test.ts#L205	测试	命中问题概念	附件、报告	需复核所述依据「只访问原生选择器指定的文件」
+MD237	62a4b149d3a23f3e	electron/xingchao/seat-evidence-export.ts#L13	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L95	测试	命中问题概念	复核、导出	部分覆盖 · 保留记录人，尚无匿名副本
+MD238	bc96af074ff736fa	electron/xingchao/mission-file-dialogs.ts#L95	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L26	测试	命中问题概念	报告、导出、备份	需复核所述依据「限定应用数据目录之外且不覆盖」
+MD239	0277e9f1c7b2fc2a	src/routes/Voyage/MissionStorage.tsx#L36	文件内匹配	跨类型	electron/xingchao/mission-backup.test.ts#L80	测试	命中问题概念	报告、中断、备份	需复核所述依据「界面提示包含原文」
+MD240	7978c529a2bc2bc4	electron/xingchao/seat-evidence-export.ts#L6	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L24	测试	命中问题概念	报告、导出、隐私	待补能力 · 当前按完整追溯输出
+MD241	641a1a79b8ed7ae3	electron/session/project-store.ts#L69	文件内匹配	扩展场景	docs/implementation-status.md#L58	文档	命中问题概念	权限、项目、隐私	部分覆盖 · 会话项目有目录，工程代号未建立映射
+MD242	efdaf1e61ca08a63	electron/xingchao/seat-handoff.ts#L59	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L306	测试	命中问题概念	需求、复核	需复核所述依据「按项目和需求组合标识」
+MD243	df5012ea46621c51	electron/xingchao/seat-handoff.test.ts#L98	文件内匹配	跨类型	electron/xingchao/mission-service.ts#L433	实现	命中问题概念	版本、过期	需复核所述依据「不同项目独立维护」
+MD244	de052cfbe664b079	docs/actuator-design-legion/knowledge.md#L7	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L49	测试	命中问题概念	传动、导入	待补能力 · 无参数工作簿匹配器
+MD245	4fdbbf616b151e34	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L26	测试	命中问题概念	工具、模型	待补能力 · 缺模型路径和项目归属校验
+MD246	1b4d6fbd1f8a5917	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	electron/xingchao/actuator-knowledge.test.ts#L9	测试	命中问题概念	设计、隐私	待补能力 · 无图纸目录索引
+MD247	f94f2c65147a54ff	electron/xingchao/seat-dvp.ts#L56	文件内匹配	扩展场景	src/domain/xingchao/seat-dvp.ts#L83	实现	命中问题概念	项目、计划	需复核所述依据「只接受匹配项目和来源」
+MD248	2e8665401f003e8b	electron/xingchao/seat-evidence.ts#L3	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L89	测试	命中问题概念	样件、报告	需复核所述依据「校验完整计划标识和运行编号」
+MD249	f525874ff1f6695c	src/routes/Voyage/TestEvidenceLog.tsx#L50	文件内匹配	扩展场景	src/routes/Voyage/MissionHistory.test.tsx#L345	测试	命中问题概念	异常	部分覆盖 · 当前按计划查看，缺全局检索
+MD250	7bf64b65a18b5d17	electron/xingchao/seat-evidence.ts#L161	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L269	测试	命中问题概念	来源、样件、整改	需复核所述依据「整条链先核计划和任务」
+MD251	1d9b9b8f94cdc918	electron/xingchao/seat-evidence.ts#L51	文件内匹配	扩展场景	docs/seat-evidence.md#L34	文档	命中问题概念	项目、复验	需复核所述依据「任务编号必须相同」
+MD252	8c0d158cea184dfd	electron/xingchao/seat-evidence.ts#L61	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L63	测试	命中问题概念	异常、复核	需复核所述依据「回执须来自目标记录链」
+MD253	be0d8d2735252c04	electron/xingchao/seat-evidence-export.ts#L66	文件内匹配	扩展场景	docs/seat-evidence.md#L7	文档	命中问题概念	项目、导出	需复核所述依据「保留项目和完整需求编号」
+MD254	4f82f77b82d7ab8b	src/routes/Voyage/MissionStorage.tsx#L36	文件内匹配	扩展场景	electron/xingchao/mission-backup.test.ts#L23	测试	命中问题概念	备份	部分覆盖 · 提供完整备份，缺按项目拆分
+MD255	ab7ee0a9d9638db5	electron/xingchao/seat-dvp.ts#L56	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L185	测试	命中问题概念	需求、过期、计划	需复核所述依据「依照身份及 DV 项检索最新记录」
+MD256	731b7b31c2adbafb	electron/chat/artifact-preview.ts#L41	文件内匹配	跨类型	electron/chat/planning-skill-context.test.ts#L26	测试	命中问题概念	权限、知识	部分覆盖 · 有通用预览，缺工程准入清单
+MD257	1c3f0196b4e41335	src/domain/xingchao/seat-handoff.ts#L82	文件内匹配	跨类型	src/routes/Voyage/index.test.tsx#L188	测试	命中问题概念	需求、导入	待补能力 · 当前为受控文本字段
+MD258	54d09ad537a1e2ab	src/routes/Voyage/index.tsx#L76	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L127	测试	命中问题概念	需求、版本	待补能力 · 比较已登记值，缺工作簿差异
+MD259	960becc65c899275	src/routes/Chat/artifact-spreadsheet-preview.ts#L3	校正引用	跨类型	electron/chat/planning-skill-context.test.ts#L47	测试	命中问题概念	传动	预览结果不能证明公式重算
+MD260	63e050a1162ee3e9	docs/actuator-design-legion/acceptance.md#L23	文件内匹配	跨类型	src/domain/xingchao/actuator-legion.test.ts#L37	测试	命中问题概念	装配、模型	外部确认 · 需单独的原生复开证据
+MD261	638a8ae04af4164c	content-packs/actuator-design-legion/manifest.json#L44	文件内匹配	扩展场景	scripts/actuator-knowledge-electron.ts#L82	实现	命中问题概念	设计、物料	待补能力 · 缺 BOM 专用数据模型
+MD262	a651c21a7f8289fb	electron/xingchao/seat-dvp.ts#L49	文件内匹配	跨类型	scripts/managed-plan.test.ts#L33	测试	命中问题概念	计划、隐私	部分覆盖 · 现有产物为 Markdown
+MD263	d49c2507b19cb5a9	electron/xingchao/evidence-files.ts#L9	文件内匹配	扩展场景	docs/seat-evidence.md#L10	文档	命中问题概念	行程、附件	部分覆盖 · 读取文件头并校验摘要，不抽取读数
+MD264	3911a8e7093eff79	src/routes/Voyage/TestEvidenceLog.tsx#L61	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L7	测试	命中问题概念	异常、导出	部分覆盖 · 可筛选，缺电子表格导出
+MD265	5b72f5e9fdad1b37	electron/xingchao/evidence-history.ts#L40	文件内匹配	扩展场景	electron/xingchao/mission-file-dialogs.ts#L38	实现	命中问题概念	隐私	部分覆盖 · 已有 JSON 模板，缺客户表单适配
+MD266	b47ce29427aad484	electron/xingchao/evidence-files.ts#L47	文件内匹配	扩展场景	electron/xingchao/mission-evidence.test.ts#L142	测试	命中问题概念	附件	需复核所述依据「对照填报摘要计算实际文件摘要」
+MD267	a15f61307917651e	docs/seat-evidence.md#L10	文件内匹配	跨类型	electron/xingchao/seat-evidence-export.test.ts#L100	测试	命中问题概念	权限、复核	外部确认 · 仍需独立核对身份和签字权限
+MD268	3a492750bd91db70	electron/xingchao/seat-evidence-export.ts#L6	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L78	测试	命中问题概念	报告、导出、进度	部分覆盖 · 专用导出为 Markdown
+MD269	9cee165182658eab	src/routes/Voyage/MissionStorage.tsx#L36	文件内匹配	跨类型	electron/xingchao/mission-backup.test.ts#L80	测试	命中问题概念	中断、备份	部分覆盖 · 备份含 JSON 原文，PDF 需另行归档
+MD270	0b296c57c3ab5bf3	electron/xingchao/seat-dvp.ts#L151	校正引用	跨类型	scripts/managed-plan.test.ts#L131	测试	命中问题概念	隐私	台账升版检查不能证明外部工作簿自动监听
+MD271	79d905ce01e3c481	docs/weekly-release-policy.md#L7	校正引用	扩展场景	docs/implementation-status.md#L17	文档	命中问题概念	发布	维护流程约束，不证明通用 Git 适配器拒绝其他远端
+MD272	7a474620b12a5b86	docs/weekly-release-policy.md#L27	校正引用	扩展场景	electron/git/node.ts#L107	实现	命中问题概念	发布	需查对应发布的分支和标签回执
+MD273	50e5940e2478e544	docs/weekly-release-policy.md#L27	校正引用	扩展场景	docs/weekly-reports/2026-12-31-beta8.md#L23	文档	命中问题概念	绑定、复核、附件、演练	校验清单列四份交付件，清单自身摘要由发布平台另列
+MD274	e17fc3f60883f5bc	electron/xingchao/mission-service.ts#L480	校正引用	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L78	测试	命中问题概念	报告、进度	需将实际下载件和重建文件对照
+MD275	bdd833ab496b9b2c	docs/weekly-release-policy.md#L8	校正引用	扩展场景	docs/implementation-status.md#L9	文档	命中问题概念	版本、过期、备份	维护约定，未检查远端历史
+MD276	eb05d68206404f0c	src/routes/Voyage/index.tsx#L34	校正引用	跨类型	src/routes/Voyage/index.test.tsx#L209	测试	命中问题概念	变更、复核	需求对照与 Git 提交前审阅是两个环节
+MD277	c05588bc37f144a2	electron/xingchao/mission-evidence.test.ts#L166	校正引用	跨类型	electron/xingchao/seat-evidence-export.ts#L48	实现	命中问题概念	版本、计划、导出	另查文件系统上的离线快照是否被改写
+MD278	56236ca3593b2114	electron/git/node.ts#L107	文件内匹配	扩展场景	docs/implementation-status.md#L17	文档	命中问题概念	需求、发布	待补能力 · 缺 GitHub PR 任务链
+MD279	0b61eeda4a4d5063	electron/xingchao/seat-handoff.ts#L112	校正引用	跨类型	electron/xingchao/seat-handoff.test.ts#L39	测试	命中问题概念	设计	复核回执不等于合并请求审批
+MD280	fb34feddcbdee604	content-packs/actuator-design-legion/manifest.json#L172	校正引用	扩展场景	docs/actuator-design-legion/acceptance.md#L45	文档	命中问题概念	绑定、导出	只定位岗位，未核验计算结果与提交摘要的关联
+MD281	14d6166c83d5bb17	docs/weekly-release-policy.md#L25	校正引用	扩展场景	docs/weekly-reports/2026-12-31-beta8.md#L29	文档	命中问题概念	权限、隐私、发布	人工审阅要求不能证明自动阻止上传
+MD282	0784e70de072ac72	electron/xingchao/seat-evidence-export.ts#L44	校正引用	跨类型	electron/xingchao/seat-evidence-export.test.ts#L34	测试	命中问题概念	来源、行程、演练	演练标记不证明来源真实
+MD283	00dbc78b14af02cb	docs/weekly-reports/2026-12-31-beta8.md#L27	校正引用	扩展场景	docs/implementation-status.md#L17	文档	命中问题概念	行程、发布	需复查实际公开的版本说明
+MD284	112e8924bdc25d86	docs/weekly-reports/2026-12-31-beta8.md#L25	校正引用	扩展场景	electron/git/node.ts#L107	实现	命中问题概念	导出	仅当次构建记录
+MD285	bc8892e7652eb9b1	docs/weekly-release-policy.md#L31	校正引用	扩展场景	docs/implementation-status.md#L11	文档	命中问题概念	安装、复核	安装器另有验收规则，未证实实际安装升级
+MD286	46d6052ba002f4ad	electron/chat/planning-skill-context.ts#L97	文件内匹配	扩展场景	docs/planning-skill-bridge.md#L3	文档	命中问题概念	编队、技能	部分覆盖 · 内容包有职责和方法，缺可安装团队技能
+MD287	8d02108fab465bbb	electron/chat/planning-skill-context.ts#L88	文件内匹配	跨类型	electron/chat/planning-skill-context.test.ts#L7	测试	命中问题概念	版本、技能	部分覆盖 · 技能桥接核正文和摘要
+MD288	12e505d557cccca3	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	electron/xingchao/mission-knowledge.test.ts#L26	测试	命中问题概念	工具、模型	待补能力 · 缺 CAD 插件权限契约
+MD289	5d73ee07f0ea4d6e	electron/xingchao/seat-evidence.ts#L44	文件内匹配	跨类型	electron/xingchao/mission-file-dialogs.test.ts#L33	测试	命中问题概念	异常、隐私	待补能力 · 没有外部写接口
+MD290	ca1ea883e5659ee7	content-packs/actuator-design-legion/manifest.json#L73	校正引用	跨类型	electron/xingchao/mission-knowledge.test.ts#L38	测试	命中问题概念	编队、工具	静态职责不能证明插件可增加岗位
+MD291	998567d2d1b997ae	src/routes/Voyage/index.tsx#L28	文件内匹配	扩展场景	src/domain/xingchao/seat-dvp.ts#L94	实现	命中问题概念	时间、发布	部分覆盖 · 没有规则开关
+MD292	892db08bfa8f5079	src/styles/stillwater.css#L30	校正引用	跨类型	electron/xingchao/seat-evidence.test.ts#L142	测试	命中问题概念	样件、进度	仍须检查渲染后对比度和缩放
+MD293	ba74aa3479a4556a	src/routes/Voyage/TestEvidenceLog.tsx#L156	文件内匹配	跨类型	src/routes/Voyage/MissionHistory.test.tsx#L380	测试	命中问题概念	样件、查找	部分覆盖 · 当前筛选和固定日期顺序
+MD294	963c47f171b37cc1	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	跨类型	src/domain/xingchao/actuator-legion.test.ts#L47	测试	命中问题概念	设计、模型	待补能力 · 无模型索引绑定
+MD295	e1ab99788ebf44ed	content-packs/actuator-design-legion/manifest.json#L16	文件内匹配	扩展场景	docs/actuator-design-legion/acceptance.md#L22	文档	命中问题概念	变更、设计、界面	待补能力 · 缺图纸预览
+MD296	54a7ff32e285e5c1	src/routes/Voyage/TestEvidence.tsx#L98	校正引用	跨类型	electron/xingchao/mission-evidence.test.ts#L117	测试	命中问题概念	进度	全选样式不代表一键复制成功
+MD297	0028a1d357a47cb2	src/routes/Voyage/TestEvidence.tsx#L132	校正引用	扩展场景	docs/seat-evidence.md#L48	文档	命中问题概念	导出、界面	无读数时区分初测模板和追溯报告两个入口
+MD298	4be9233c4bd4d5ae	src/routes/Voyage/TestEvidence.tsx#L62	文件内匹配	跨类型	electron/xingchao/seat-evidence.test.ts#L142	测试	命中问题概念	样件、异常	需复核所述依据「关闭状态不提供模板」
+MD299	a1399a461e6883d8	src/routes/Voyage/MissionHistory.tsx#L70	文件内匹配	跨类型	electron/xingchao/seat-handoff.test.ts#L98	测试	命中问题概念	版本、过期、复核	待补能力 · 单条过期，缺批量标记
+MD300	6f6320813769f4d5	src/routes/Voyage/TestEvidence.tsx#L66	文件内匹配	扩展场景	electron/xingchao/evidence-history.ts#L32	实现	命中问题概念	变更、导出	部分覆盖 · 有历史文本，缺专用差异导出

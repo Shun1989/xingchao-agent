@@ -1,12 +1,15 @@
 import { app, session } from "electron"
 import assert from "node:assert/strict"
+import { createHash } from "node:crypto"
 import { readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { loadActuatorLegionKnowledge } from "../electron/xingchao/actuator-knowledge.ts"
 import { readEvidenceSelection } from "../electron/xingchao/evidence-files.ts"
 import { MissionRunQueryService, MissionRunServiceImpl } from "../electron/xingchao/mission-service.ts"
 import { MissionRunStore } from "../electron/xingchao/mission-store.ts"
+import { ContentPackServiceImpl } from "../electron/xingchao/node.ts"
 import { ContentPackRuntimeManager } from "../electron/xingchao/runtime-manager.ts"
+import { actuatorProjects, nextDraft } from "../src/domain/xingchao/actuator-desk.ts"
 import { draftMission, draftMissionForCrews } from "../src/domain/xingchao/routing.ts"
 import { indexRuntimeFleet, projectRuntimeFleetCatalog } from "../src/domain/xingchao/runtime-fleet.ts"
 import { seatGoal, changedSeatGoal, reviewedSeatGoal, revisedDvpGoal } from "./seat-handoff-fixture.ts"
@@ -14,7 +17,7 @@ import { seatGoal, changedSeatGoal, reviewedSeatGoal, revisedDvpGoal } from "./s
 const root = process.env["XINGCHAO_KNOWLEDGE_SMOKE_ROOT"]!
 const phase = process.env["XINGCHAO_KNOWLEDGE_SMOKE_PHASE"]!
 const appVersion = process.env["XINGCHAO_KNOWLEDGE_SMOKE_VERSION"]!
-if (!root || !["seed", "retry", "verification", "evidence", "reopen"].includes(phase) || !appVersion)
+if (!root || !["seed", "retry", "verification", "evidence", "reopen", "reassess"].includes(phase) || !appVersion)
   throw new Error("Invalid isolated smoke configuration")
 app.setPath("userData", path.join(root, "profile"))
 
@@ -23,8 +26,22 @@ async function run() {
   session.defaultSession.webRequest.onBeforeRequest((_details, callback) => callback({ cancel: true }))
   const packs = new ContentPackRuntimeManager({ appVersion, userDataDirectory: app.getPath("userData") })
   if (phase === "seed") {
-    const installed = await packs.install(await readFile(path.join(root, "pack.xcp")))
-    await packs.setSelection({ id: installed.id, version: installed.version, selected: true }, async () => true)
+    assert.equal(
+      createHash("sha256")
+        .update(await readFile(path.join(root, "pack.xcp")))
+        .digest("hex"),
+      "90e6f1573012fca6501cefce544017a9d66cf0d75dd41f800996fc7897d643d7",
+    )
+    const depot = new ContentPackServiceImpl({
+      runtimeManager: packs,
+      selectArchivePath: async () => undefined,
+      confirmRemoval: async () => false,
+      confirmSelection: async () => true,
+    })
+    const installed = await depot.installLegion()
+    assert.equal(installed.selected, false)
+    assert.equal(await depot.setSelection({ id: installed.id, version: installed.version, selected: true }), true)
+    depot.dispose()
   }
   const fleet = projectRuntimeFleetCatalog(await packs.runtimeCatalog())
   const store = new MissionRunStore(app.getPath("userData"))
@@ -59,6 +76,31 @@ async function run() {
       query.dispose()
     }
   }
+  if (phase === "reassess") {
+    const items = await manager.list()
+    const [project] = actuatorProjects(items)
+    assert.equal(project!.source.reminder?.text, "local-only")
+    assert.equal(project!.action, "measure")
+    assert.equal(project!.planRun?.dvp?.plan?.input.计划版本, "2")
+    const old = items.find((item) => item.evidence)!
+    assert.ok(old.dvpStale)
+    const query = new MissionRunQueryService(manager, {
+      save: async () => "cancelled",
+      chooseBackup: async () => null,
+      saveTestFile: async (contents, template, purpose) => {
+        assert.equal(template, false)
+        assert.ok(purpose === "impact" || purpose === "brief")
+        assert.ok(!contents.includes("local-only"))
+        await writeFile(path.join(root, purpose + ".md"), contents, { flag: "wx" })
+        return "done"
+      },
+    })
+    assert.equal(await query.exportActuatorImpact(old.runId), "done")
+    assert.equal(await query.exportActuatorBrief(project!.source.runId), "done")
+    assert.equal(await query.exportActuatorImpact(project!.planRun!.runId), "stale")
+    query.dispose()
+    return
+  }
   if (phase === "evidence" || phase === "reopen") {
     const run = (await manager.list()).find((item) => item.evidence)
     assert.ok(run?.evidence?.demo)
@@ -74,6 +116,19 @@ async function run() {
       assert.equal(run.evidence.samples[2]!.measuredMm, "22.10")
       assert.equal(run.dvp?.plan?.report.status, "not-run")
       await receive(run.runId, [])
+      const [project] = actuatorProjects(await manager.list())
+      await manager.saveProjectReminder(project!.source.runId, { text: "local-only", pinned: true, revision: 0 })
+      const replan = nextDraft(project!, "replan")!
+      const revised = await manager.admit({ mission: draftMission(replan + "2027-02-15", indexRuntimeFleet(fleet)) })
+      assert.equal(revised.dvp?.plan?.input.计划版本, "2")
+      assert.ok(!(await manager.launchPrompt(revised.runId)).includes("local-only"))
+      await manager.start({ runId: revised.runId, sessionId: "verification-chat", generationId: "validation-3" })
+      await manager.settleChatTurn({
+        sessionId: "verification-chat",
+        generationId: "validation-3",
+        outcome: "completed",
+        reason: "message_completed",
+      })
     }
     return
   }

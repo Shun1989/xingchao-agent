@@ -1,6 +1,7 @@
 import type { RuntimeFleetAgent, RuntimeFleetCrew, RuntimeFleetIndex } from "./runtime-fleet.ts"
 import type { CrewId, Mission, MissionNode } from "./types.ts"
 
+import { actuatorAssignment } from "./actuator-routing.ts"
 import { builtinRuntimeFleetIndex } from "./runtime-fleet.ts"
 import { isSeatDvp, seatDvpNodes, verificationCrew } from "./seat-dvp.ts"
 import { isSeatHandoff, legionCrew, requirementsCrew, seatHandoffNodes } from "./seat-handoff.ts"
@@ -64,8 +65,17 @@ function validateCrewRoster(
 
 export function recommendCrews(input: string, fleet: RuntimeFleetIndex = builtinRuntimeFleetIndex): CrewRecommendation {
   const fleetPriority = new Map(fleet.snapshot.crews.map((crew, index) => [crew.id, index]))
+  const assignment = actuatorAssignment(input, fleet)
   const scores = fleet.snapshot.crews
-    .map((crew) => ({ crew, ...scoreCrew(input, crew) }))
+    .map((crew) => {
+      const match = scoreCrew(input, crew)
+      if (crew.id === legionCrew && assignment?.bonus) {
+        match.score += assignment.bonus
+        if (!match.matchedSignals.some((term) => term.toLowerCase() === assignment.signal))
+          match.matchedSignals.push(assignment.signal)
+      }
+      return { crew, ...match }
+    })
     .sort(
       (left, right) =>
         right.score - left.score || (fleetPriority.get(left.crew.id) ?? 0) - (fleetPriority.get(right.crew.id) ?? 0),
@@ -94,9 +104,19 @@ export function recommendCrews(input: string, fleet: RuntimeFleetIndex = builtin
     primary,
     support,
     scores: scores.map(({ crew, score, matchedSignals }) => ({ crewId: crew.id, score, matchedSignals })),
-    reason: support.length
-      ? `${primary.name}负责最终交付，${support.map((crew) => crew.name).join("、")}提供专项支援。`
-      : `${primary.name}与当前任务的能力信号最匹配。`,
+    reason:
+      (primary.id === legionCrew && assignment
+        ? "根据「" +
+          assignment.signal +
+          "」，由" +
+          assignment.agent.name +
+          "负责" +
+          (assignment.agent.deliverables[0] ?? assignment.agent.title) +
+          "。"
+        : "") +
+      (support.length
+        ? `${primary.name}负责最终交付，${support.map((crew) => crew.name).join("、")}提供专项支援。`
+        : `${primary.name}与当前任务的能力信号最匹配。`),
   }
 }
 
@@ -114,6 +134,10 @@ export function draftMissionForCrews(
   const support = supportCrewIds.map((crewId) => requiredCrew(fleet, crewId, "Support"))
   const selectedCrews = [primary, ...support]
   const validatedCrews = selectedCrews.map((crew) => ({ crew, ...validateCrewRoster(crew, fleet) }))
+  if (primary.id === legionCrew) {
+    const assignment = actuatorAssignment(goal, fleet)
+    if (assignment) validatedCrews[0]!.specialist = assignment.agent
+  }
   const nodes: MissionNode[] = validatedCrews.flatMap(({ crew, captain, specialist }, crewIndex): MissionNode[] => {
     return [
       {

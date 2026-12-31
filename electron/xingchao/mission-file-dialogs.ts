@@ -30,12 +30,20 @@ export function createMissionFileDialogs(userData: string, locale: () => AppLoca
       await atomicWriteText(await outsideProfile(picked.filePath, userData), contents, { mode: 0o600 })
       return "done"
     },
-    async saveTestFile(contents, template) {
+    async saveTestFile(contents, template, purpose) {
       const zh = locale() === "zh-CN"
       const extension = template ? "json" : "md"
+      const prefix =
+        purpose === "impact"
+          ? "DVP-R-impact-"
+          : purpose === "brief"
+            ? "Actuator-review-"
+            : template
+              ? "DVP-R-input-"
+              : "DVP-R-trace-"
       const result = await dialog.showSaveDialog({
-        title: zh ? "另存试验记录（请使用新文件名）" : "Save evidence to a new file",
-        defaultPath: (template ? "DVP-R-input-" : "DVP-R-trace-") + Date.now() + "." + extension,
+        title: zh ? "另存工程文件（请使用新文件名）" : "Save engineering record to a new file",
+        defaultPath: prefix + Date.now() + "." + extension,
         filters: [{ name: template ? "JSON" : "Markdown", extensions: [extension] }],
       })
       if (result.canceled || !result.filePath) return "cancelled"

@@ -158,6 +158,31 @@ afterEach(() => {
 })
 
 describe("VoyageRoute", () => {
+  it("passes local screw sizing to the transmission role after explicit confirmation and refuses an edited draft", async () => {
+    const snapshot = projectRuntimeFleetCatalog(
+      buildRuntimeContentCatalog(originalFleetPack, [validateContentPack(manifest)]),
+    )
+    const launch = vi.fn().mockResolvedValue(undefined)
+    const { host } = await renderVoyage(
+      { snapshot, index: indexRuntimeFleet(snapshot), status: "ready", error: null },
+      launch,
+    )
+    await clickButton(host, "填入演练示例")
+    await clickButton(host, "起草传动复核任务")
+    expect(launch).not.toHaveBeenCalled()
+    const original = host.querySelector<HTMLTextAreaElement>("#mission-goal")!.value
+    expect(original).toContain("351.8584")
+    expect(original).toContain("仅供演练")
+    await clickButton(host, "推荐团队并生成航海图")
+    expect(host.textContent).toContain("齿澜")
+    await enterGoal(host, original + "\n请保留原始记录")
+    await clickButton(host, "确认并开始执行")
+    expect(launch).not.toHaveBeenCalled()
+    await clickButton(host, "推荐团队并生成航海图")
+    await clickButton(host, "确认并开始执行")
+    expect(launch).toHaveBeenCalledOnce()
+    expect(launch.mock.calls[0]![0].nodes[1].agentId).toBe("actuator-design-legion--transmission-specialist")
+  })
   it("fills an editable template without dispatching or overwriting an existing draft", async () => {
     const launch = vi.fn()
     const { host } = await renderVoyage(builtinRuntimeFleetContext, launch)

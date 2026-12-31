@@ -3,6 +3,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { expect, it, vi } from "vitest"
 import { changedSeatGoal, reviewedSeatGoal, revisedDvpGoal, seatGoal } from "../../scripts/seat-handoff-fixture.ts"
+import { actuatorProjects, nextDraft } from "../../src/domain/xingchao/actuator-desk.ts"
 import { originalFleetPack, validateContentPack } from "../../src/domain/xingchao/content-pack.ts"
 import { draftMission } from "../../src/domain/xingchao/routing.ts"
 import { buildRuntimeContentCatalog } from "../../src/domain/xingchao/runtime-catalog.ts"
@@ -88,6 +89,83 @@ async function setup() {
     saved: () => saved,
   }
 }
+
+it("keeps a note local through re-evaluation and detects out-of-date or conflicting edits", async () => {
+  const { query, admit, create, service, store, id } = await setup()
+  const source = actuatorProjects(await query.list())[0]!.source
+  const note = { revision: 0, text: "Check sample after change — local note", pinned: true }
+  expect(await query.saveProjectReminder(id, note)).toBe("stale")
+  expect(await query.saveProjectReminder(source.runId, { ...note, text: "x".repeat(801) })).toBe("invalid")
+  expect(await query.saveProjectReminder(source.runId, note)).toBe("done")
+  expect(await query.saveProjectReminder(source.runId, note)).toBe("conflict")
+  const restored = actuatorProjects(await create().list())[0]!
+  expect(restored.source.reminder).toEqual({ ...note, revision: 1 })
+  expect(await query.exportActuatorBrief(source.runId)).toBe("done")
+  const draft = nextDraft(restored, "revise")!
+  expect(draft).not.toContain(note.text)
+  expect(draft).toContain("版本：C")
+  expect(draft).not.toContain("DEMO-CR-2")
+  const c = changedSeatGoal.replace("版本：B", "版本：C").replace("I2", "I3")
+  const change = await admit(c)
+  expect(change.reminder?.text).toBe(note.text)
+  const project = actuatorProjects(await query.list())[0]!
+  expect(project.action).toBe("review")
+  const review = nextDraft(project, "next")!
+  expect(review).toContain("复核结论：")
+  expect(review).not.toContain("同意接收")
+  const accepted = await admit(c + "\n复核人：Reviewer\n复核依据：CR-3\n复核结论：同意接收")
+  expect(await service.launchPrompt(accepted.runId)).not.toContain(note.text)
+  expect(await query.saveProjectReminder(source.runId, { ...note, revision: 1 })).toBe("stale")
+  const backup = parseMissionBackup(await service.exportHistory())
+  expect(backup.runs.filter((r) => r.reminder)).toHaveLength(1)
+  backup.runs[0]!.reminder = backup.runs.at(-1)!.reminder
+  expect(() => parseMissionBackup(JSON.stringify(backup))).toThrow("invalid")
+  const clear = { revision: 1, text: "", pinned: false }
+  store.write.mockRejectedValueOnce(new Error("disk"))
+  expect(await query.saveProjectReminder(accepted.runId, clear)).toBe("unavailable")
+  expect(await service.exportHistory()).toContain(note.text)
+  expect(await query.saveProjectReminder(accepted.runId, clear)).toBe("done")
+  expect(await service.exportHistory()).not.toContain(note.text)
+})
+
+it("builds a six-role handover and a host-generated impact snapshot from a failed historical retest", async () => {
+  const { query, id, inputs, load, complete, saved, create } = await setup()
+  for (const text of inputs.slice(0, 3)) expect(await load(text)).toBe("done")
+  const project = actuatorProjects(await query.list())[0]!
+  expect(project.action).toBe("correct")
+  expect(project.openSamples).toBe(1)
+  expect(await query.exportActuatorImpact(id)).toBe("stale")
+  expect(
+    await query.saveProjectReminder(project.source.runId, { text: "local-only-draft", pinned: true, revision: 0 }),
+  ).toBe("done")
+  expect(await query.exportActuatorBrief(project.source.runId)).toBe("done")
+  for (const text of [
+    "需求与变更",
+    "行程与传动",
+    "参数化模型",
+    "装配与测量接口",
+    "图纸与样件清单",
+    "验证与复盘",
+    "20.90",
+    "待整改",
+    "演练",
+  ])
+    expect(saved()).toContain(text)
+  expect(saved()).not.toContain("local-only-draft")
+  const draft = nextDraft(project, "replan")!
+  expect(draft).toContain("计划版本：2")
+  expect(draft).not.toContain("2027-01-15")
+  const newRun = await complete(draft + "2027-02-16")
+  const next = actuatorProjects(await create().list())[0]!
+  expect(next.focus.runId).toBe(newRun)
+  expect(next.action).toBe("measure")
+  expect(next.openSamples).toBe(0)
+  expect(await query.exportActuatorImpact(id)).toBe("done")
+  for (const s of ["未关闭 1 件", "20.90", "S2-003", "P1", "P2"]) expect(saved()).toContain(s)
+  expect(saved()).not.toContain("local-only-draft")
+  expect(await query.exportActuatorBrief(next.source.runId)).toBe("done")
+  expect(saved()).toContain("历史未结 1 件次")
+})
 
 it("derives blank templates from current sample state, never rewrites a plan, and replays the closure", async () => {
   const { query, id, inputs, load, saved, service, create, store } = await setup()

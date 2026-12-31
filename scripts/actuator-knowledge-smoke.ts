@@ -34,7 +34,7 @@ try {
       rollupOptions: { external: ["electron"], output: { entryFileNames: "main.mjs", format: "es" } },
     },
   })
-  for (const phase of ["seed", "retry", "verification", "evidence", "reopen"]) {
+  for (const phase of ["seed", "retry", "verification", "evidence", "reopen", "reassess"]) {
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       XINGCHAO_KNOWLEDGE_SMOKE_ROOT: root,
@@ -87,6 +87,11 @@ try {
   const verification = JSON.parse(await readFile(path.join(root, "verification.json"), "utf8"))
   assert.deepEqual(verification, { version: "DEMO/SEAT-97@B/DV-01/P1", result: "not-run", sameReceipt: true })
   const trace = await readFile(path.join(root, "trace.md"), "utf8")
+  const impact = await readFile(path.join(root, "impact.md"), "utf8")
+  const brief = await readFile(path.join(root, "brief.md"), "utf8")
+  for (const value of ["P1", "P2", "20.60", "20.90", "22.10", "DEMO-RV-01"]) assert.ok(impact.includes(value), value)
+  for (const value of ["P2", "导入初测", "历史变更", "行程与传动", "验证与复盘"])
+    assert.ok(brief.includes(value), value)
   for (const item of ["演练数据", "S2-003", "20.60", "20.90", "22.10", "DEMO-RV-01", "异常已复核关闭"])
     assert.ok(trace.includes(item), item)
   console.log(
@@ -94,7 +99,7 @@ try {
       ...result,
       verification,
       evidence:
-        "five isolated Electron launches; 6 demo records; failed retest recovered, reviewed closure reopened and exported; no provider or CAD invoked",
+        "six isolated Electron launches; bundled team; 6 demo records; P1 closure preserved, P2 pending, local note recovered; impact and handover exported; no provider or CAD invoked",
     }),
   )
 } finally {

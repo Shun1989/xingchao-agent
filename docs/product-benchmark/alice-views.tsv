@@ -1,0 +1,301 @@
+编号	功能	研发情境	核查问题	依据	处理判断	本仓库文件	源码锚点
+AL001	单入口受理	首次启用军团	输入行程核查时能否找到专业军团？	https://alice.fans/handbook/	先查当前编队	electron/xingchao/runtime-manager.ts	setSelection
+AL002	项目记忆	首次启用军团	重启后以何版本接单？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	重读选用记录	electron/xingchao/runtime-manager.ts	setSelection
+AL003	来源核对	首次启用军团	谁证明内容包已启用？	https://alice.fans/RELEASE_NOTES.md	核运行目录而非下载结果	electron/xingchao/runtime-manager.ts	setSelection
+AL004	反证修正	首次启用军团	选择成功但投影失败如何显示？	https://alice.fans/about/	标出未激活	electron/xingchao/runtime-manager.ts	setSelection
+AL005	分工汇总	首次启用军团	缺少总设计角色谁接单？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	阻止伪分派	electron/xingchao/runtime-manager.ts	setSelection
+AL006	并发边界	首次启用军团	选择与移除同时发生怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	串行核验目录	electron/xingchao/runtime-manager.ts	setSelection
+AL007	工具可用性	首次启用军团	检测到包是否等于 CAD 可用？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	单查连接状态	electron/xingchao/runtime-manager.ts	setSelection
+AL008	操作确认	首次启用军团	安装后能否自动选用？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	沿用显式确认	electron/xingchao/runtime-manager.ts	setSelection
+AL009	依赖与顺序	首次启用军团	未启用前能否创建军团任务？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	先确认可选编队	electron/xingchao/runtime-manager.ts	setSelection
+AL010	中断续办	首次启用军团	切换版本时掉电怎么办？	https://alice.fans/RELEASE_NOTES.md	恢复完整可用版本	electron/xingchao/runtime-manager.ts	setSelection
+AL011	可编辑交付	首次启用军团	交接包清单应写什么？	https://alice.fans/handbook/	记录包号和绑定版本	electron/xingchao/runtime-manager.ts	setSelection
+AL012	进度与追溯	首次启用军团	如何解释内置舰队回退？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	展示选择与运行差异	electron/xingchao/runtime-manager.ts	setSelection
+AL013	数据范围	首次启用军团	可否暴露本地安装目录？	https://account.alice.fans/privacy	只给安全投影	electron/xingchao/runtime-manager.ts	setSelection
+AL014	反馈与撤销	首次启用军团	新版角色模板有误如何退回？	https://alice.fans/RELEASE_NOTES.md	保留旧版本可选性	electron/xingchao/runtime-manager.ts	setSelection
+AL015	到期待办	首次启用军团	谁跟进不兼容的军团包？	https://alice.fans/handbook/	为维护者列出阻塞项	electron/xingchao/runtime-manager.ts	setSelection
+AL016	单入口受理	一句话推荐团队	同时提及执行器和绘图时谁主责？	https://alice.fans/handbook/	显示推荐理由	src/domain/xingchao/routing.ts	recommendCrews
+AL017	项目记忆	一句话推荐团队	上次主团是否自动覆盖当次目标？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	由当前输入重算	src/domain/xingchao/routing.ts	recommendCrews
+AL018	来源核对	一句话推荐团队	推荐给试验组的依据在哪？	https://alice.fans/RELEASE_NOTES.md	展示命中的任务信号	src/domain/xingchao/routing.ts	recommendCrews
+AL019	反证修正	一句话推荐团队	用户改成需求澄清后怎么办？	https://alice.fans/about/	重新匹配职责	src/domain/xingchao/routing.ts	recommendCrews
+AL020	分工汇总	一句话推荐团队	设计主责与需求支援混淆怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	明确唯一主责	src/domain/xingchao/routing.ts	recommendCrews
+AL021	并发边界	一句话推荐团队	两个支援团都要改目标怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	各自提议后统一确认	src/domain/xingchao/routing.ts	recommendCrews
+AL022	工具可用性	一句话推荐团队	推荐队伍能否证明具备工具？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	另查主机注册	src/domain/xingchao/routing.ts	recommendCrews
+AL023	操作确认	一句话推荐团队	改变主团会不会直接出航？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	留在确认前	src/domain/xingchao/routing.ts	recommendCrews
+AL024	依赖与顺序	一句话推荐团队	目标改动后旧图还能派发吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	要求重建计划	src/domain/xingchao/routing.ts	recommendCrews
+AL025	中断续办	一句话推荐团队	推荐过程打断会丢原话吗？	https://alice.fans/RELEASE_NOTES.md	保留未交付文本	src/domain/xingchao/routing.ts	recommendCrews
+AL026	可编辑交付	一句话推荐团队	能否修改支援团队后再看计划？	https://alice.fans/handbook/	展示调整后的节点	src/domain/xingchao/routing.ts	recommendCrews
+AL027	进度与追溯	一句话推荐团队	怎样回顾为何交给军团？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	保留首轮匹配摘要	src/domain/xingchao/routing.ts	recommendCrews
+AL028	数据范围	一句话推荐团队	匹配信号是否需要完整报告？	https://account.alice.fans/privacy	优先本地处理目标	src/domain/xingchao/routing.ts	recommendCrews
+AL029	反馈与撤销	一句话推荐团队	错误路由能否成为永久偏好？	https://alice.fans/RELEASE_NOTES.md	仅经同意才复用	src/domain/xingchao/routing.ts	recommendCrews
+AL030	到期待办	一句话推荐团队	一直未确认的编队能否提醒？	https://alice.fans/handbook/	仅列为草稿	src/domain/xingchao/routing.ts	recommendCrews
+AL031	单入口受理	登记行程需求	只说行程数值能否入账？	https://alice.fans/handbook/	提示项目与单位	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL032	项目记忆	登记行程需求	另一个项目重用需求号时查哪条？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	限定项目和需求	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL033	来源核对	登记行程需求	依据只有口述如何处理？	https://alice.fans/RELEASE_NOTES.md	要求可定位材料	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL034	反证修正	登记行程需求	行程与容差互相矛盾怎么办？	https://alice.fans/about/	退回冲突字段	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL035	分工汇总	登记行程需求	谁登记且谁接收需求？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	区分需求岗和总设计	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL036	并发边界	登记行程需求	两人同时填同一字段怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	禁止无声覆盖	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL037	工具可用性	登记行程需求	能用转角代替直线端测量吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	保留测量端校验	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL038	操作确认	登记行程需求	填好示例是否已发给模型？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	等待用户确认	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL039	依赖与顺序	登记行程需求	缺单位可否先派发再补齐？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	缺项先退回	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL040	中断续办	登记行程需求	被退回后能否只补字段？	https://alice.fans/RELEASE_NOTES.md	保留已有输入	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL041	可编辑交付	登记行程需求	是否能复制一份待补清单？	https://alice.fans/handbook/	列缺项和已有值	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL042	进度与追溯	登记行程需求	修复前的退回可在哪里查？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	保留历史回执	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL043	数据范围	登记行程需求	录入依据是否需要上传整本规范？	https://account.alice.fans/privacy	仅填必要定位	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL044	反馈与撤销	登记行程需求	修改同版已收需求能否覆盖原稿？	https://alice.fans/RELEASE_NOTES.md	走版本复核	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL045	到期待办	登记行程需求	哪些问题仍阻塞设计启动？	https://alice.fans/handbook/	按缺项分派补录	src/domain/xingchao/seat-handoff.ts	readSeatInput
+AL046	单入口受理	需求升版与复核	说改为 B 版能否看清差异？	https://alice.fans/handbook/	对照原值与新值	electron/xingchao/seat-handoff.ts	registerHandoff
+AL047	项目记忆	需求升版与复核	B 未接收时还可回用 A 吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	禁止当作现行输入	electron/xingchao/seat-handoff.ts	registerHandoff
+AL048	来源核对	需求升版与复核	复核意见指向哪次提交？	https://alice.fans/RELEASE_NOTES.md	核被复核运行号	electron/xingchao/seat-handoff.ts	registerHandoff
+AL049	反证修正	需求升版与复核	旧判据遇到变更后是否继续有效？	https://alice.fans/about/	列受影响项	electron/xingchao/seat-handoff.ts	registerHandoff
+AL050	分工汇总	需求升版与复核	提出变更与核对出处谁负责？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	分离申请与复核责任	electron/xingchao/seat-handoff.ts	registerHandoff
+AL051	并发边界	需求升版与复核	两份 B 版到达顺序不一怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	按台账顺序判定	electron/xingchao/seat-handoff.ts	registerHandoff
+AL052	工具可用性	需求升版与复核	模型能代算变更范围并生效吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	主机重算影响	electron/xingchao/seat-handoff.ts	registerHandoff
+AL053	操作确认	需求升版与复核	没有明确接收意见能否生效？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	保持待重评	electron/xingchao/seat-handoff.ts	registerHandoff
+AL054	依赖与顺序	需求升版与复核	复核时又来了 C 版怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	阻断过期复核	electron/xingchao/seat-handoff.ts	registerHandoff
+AL055	中断续办	需求升版与复核	重启后能否找到未完成重评？	https://alice.fans/RELEASE_NOTES.md	按回执恢复待办	electron/xingchao/seat-handoff.ts	registerHandoff
+AL056	可编辑交付	需求升版与复核	能否取出变更前后对照单？	https://alice.fans/handbook/	附输入版本和依据	electron/xingchao/seat-handoff.ts	registerHandoff
+AL057	进度与追溯	需求升版与复核	同版先退回后接受如何显示？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	双回执串联	electron/xingchao/seat-handoff.ts	registerHandoff
+AL058	数据范围	需求升版与复核	能否给设计岗看无关项目变更？	https://account.alice.fans/privacy	按项目隔离	electron/xingchao/seat-handoff.ts	registerHandoff
+AL059	反馈与撤销	需求升版与复核	更正错误复核结论如何保留依据？	https://alice.fans/RELEASE_NOTES.md	追加新的评审记录	electron/xingchao/seat-handoff.ts	registerHandoff
+AL060	到期待办	需求升版与复核	谁提醒核对旧版开放异常？	https://alice.fans/handbook/	汇总到新版责任人	electron/xingchao/seat-handoff.ts	registerHandoff
+AL061	单入口受理	绑定军团知识	请列设计依据时从哪取文档？	https://alice.fans/handbook/	只载入已绑定文件	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL062	项目记忆	绑定军团知识	换对话后知识会悄悄换版吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	对照原任务摘要	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL063	来源核对	绑定军团知识	每条经验能否查到出处？	https://alice.fans/RELEASE_NOTES.md	检查来源编号	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL064	反证修正	绑定军团知识	旧方法与新证据冲突怎么办？	https://alice.fans/about/	标明各自适用范围	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL065	分工汇总	绑定军团知识	支援团是否获得完整知识包？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	按主责限定范围	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL066	并发边界	绑定军团知识	读取中途替换资料能否混入结果？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	前后核对文件身份	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL067	工具可用性	绑定军团知识	找不到某份固定文档怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	拒绝不完整绑定	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL068	操作确认	绑定军团知识	模型建议补充资料能否修改知识库？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	经维护者复核另行发布	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL069	依赖与顺序	绑定军团知识	何时核对绑定和当前内容？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	在派发与重试前复查	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL070	中断续办	绑定军团知识	重启后知识已变还能照旧跑吗？	https://alice.fans/RELEASE_NOTES.md	提示重新规划	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL071	可编辑交付	绑定军团知识	能否导出本次引用列表？	https://alice.fans/handbook/	只列实际依赖文件	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL072	进度与追溯	绑定军团知识	如何追踪同版不同内容？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	核摘要而非版本名	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL073	数据范围	绑定军团知识	知识包是否携带原始客户档案？	https://account.alice.fans/privacy	限定公开材料	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL074	反馈与撤销	绑定军团知识	如何回退错误的经验归纳？	https://alice.fans/RELEASE_NOTES.md	保留原案例与适用范围	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL075	到期待办	绑定军团知识	哪些知识尚缺新的验证？	https://alice.fans/handbook/	从未复验条目列任务	electron/xingchao/actuator-knowledge.ts	loadActuatorLegionKnowledge
+AL076	单入口受理	选择规划技能	想用某种计算方法如何选技能？	https://alice.fans/handbook/	给出已安装候选	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL077	项目记忆	选择规划技能	上轮选用是否等于本轮授权？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	重试默认不承袭	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL078	来源核对	选择规划技能	同名技能怎样核准来源？	https://alice.fans/RELEASE_NOTES.md	匹配主机路径与正文	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL079	反证修正	选择规划技能	目录声明与内核登记不符怎么办？	https://alice.fans/about/	退回失配技能	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL080	分工汇总	选择规划技能	谁核对技能版本和调用条件？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	交宿主核验	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL081	并发边界	选择规划技能	技能正在更新时能否开始执行？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	重读摘要再提交	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL082	工具可用性	选择规划技能	内核未注册技能工具怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	明确不可用	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL083	操作确认	选择规划技能	建议安装能否当作已同意？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	选用与安装分离	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL084	依赖与顺序	选择规划技能	等待登记时内核重启怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	废弃旧发现结果	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL085	中断续办	选择规划技能	读取超出体积限制能否截断继续？	https://alice.fans/RELEASE_NOTES.md	先退回重选	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL086	可编辑交付	选择规划技能	任务记录能否带出技能清单？	https://alice.fans/handbook/	列名称及声明版本	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL087	进度与追溯	选择规划技能	有技能正文就代表执行过吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	另查调用事件	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL088	数据范围	选择规划技能	展示技能需要公开绝对路径吗？	https://account.alice.fans/privacy	前台只列必要标识	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL089	反馈与撤销	选择规划技能	用户纠正技能方法如何更新？	https://alice.fans/RELEASE_NOTES.md	展示修改建议再确认	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL090	到期待办	选择规划技能	缺项待修复由谁接手？	https://alice.fans/handbook/	指向本机技能管理	electron/chat/planning-skill-context.ts	resolvePlanningSkillContext
+AL091	单入口受理	传动选型与计算	要求选减速器时先问什么？	https://alice.fans/handbook/	列载荷转速与边界条件	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL092	项目记忆	传动选型与计算	同系列不同驱动电压能否共用参数？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	按工况分开登记	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL093	来源核对	传动选型与计算	扭矩曲线从何而来？	https://alice.fans/RELEASE_NOTES.md	关联数据表版次	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL094	反证修正	传动选型与计算	台架峰值与估算冲突如何处理？	https://alice.fans/about/	保留原值并核工况	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL095	分工汇总	传动选型与计算	谁负责计算及独立核对？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	齿澜出表并指定复核岗	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL096	并发边界	传动选型与计算	多个传动路线可否同时估算？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	固定输入后独立求解	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL097	工具可用性	传动选型与计算	没有专业求解器能否出认证结论？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	仅给出可复算初筛	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL098	操作确认	传动选型与计算	改动效率假设需要谁知情？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	先确认假设和影响	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL099	依赖与顺序	传动选型与计算	传动比未定能否冻结电机点位？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	保留候选工况	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL100	中断续办	传动选型与计算	长计算中断如何避免冒用旧结果？	https://alice.fans/RELEASE_NOTES.md	绑定输入摘要和完成步	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL101	可编辑交付	传动选型与计算	怎样让下一位工程师复算？	https://alice.fans/handbook/	提供含单位与公式的表格	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL102	进度与追溯	传动选型与计算	传动路线淘汰原因如何查看？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	逐项保留超限依据	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL103	数据范围	传动选型与计算	共享比选摘要需交出供应商原图吗？	https://account.alice.fans/privacy	用经授权的参数摘要	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL104	反馈与撤销	传动选型与计算	发现负载符号反了怎么办？	https://alice.fans/RELEASE_NOTES.md	修订公式并重算受影响路线	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL105	到期待办	传动选型与计算	未覆盖的极端工况谁补算？	https://alice.fans/handbook/	按工况分派待办	content-packs/actuator-design-legion/manifest.json	传动选型与计算专家
+AL106	单入口受理	零件参数化改型	要求给外壳让位时如何描述目标？	https://alice.fans/handbook/	明确受保护面和需让位区	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL107	项目记忆	零件参数化改型	哪份零件是设计母本？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	核配置和修订号	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL108	来源核对	零件参数化改型	基准尺寸为什么不能随意修改？	https://alice.fans/RELEASE_NOTES.md	引用接口控制文件	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL109	反证修正	零件参数化改型	外观无穿透就能说明修复成功吗？	https://alice.fans/about/	复核最小壁厚与实体	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL110	分工汇总	零件参数化改型	谁准备参数表和几何检查？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	构棱出草案并交接口岗	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL111	并发边界	零件参数化改型	两种改型能否写同一个零件？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	独立副本比较后合并	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL112	工具可用性	零件参数化改型	CAD 未连接时界面显示什么？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	只提供建模方案	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL113	操作确认	零件参数化改型	修改源模型前如何提示？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	列出目标配置与写入范围	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL114	依赖与顺序	零件参数化改型	特征重建失败能继续导出吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	标记重建阻塞	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL115	中断续办	零件参数化改型	原生工具异常退出后从何处继续？	https://alice.fans/RELEASE_NOTES.md	恢复上一个可重建副本	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL116	可编辑交付	零件参数化改型	哪种交付便于再次改尺寸？	https://alice.fans/handbook/	参数表附配置与特征名	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL117	进度与追溯	零件参数化改型	切除前后有哪些界面受影响？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	记录实体和接口差异	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL118	数据范围	零件参数化改型	预览是否要传出完整几何？	https://account.alice.fans/privacy	优先本地核查截面	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL119	反馈与撤销	零件参数化改型	撤销让位后依赖项如何处理？	https://alice.fans/RELEASE_NOTES.md	重建并复核下游引用	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL120	到期待办	零件参数化改型	哪项缺证阻止关闭改型？	https://alice.fans/handbook/	列明待补剖面与尺寸检查	content-packs/actuator-design-legion/manifest.json	SolidWorks 参数化建模专家
+AL121	单入口受理	装配约束与干涉	只说卡住了怎样定位问题？	https://alice.fans/handbook/	先问行程位置与装配版本	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL122	项目记忆	装配约束与干涉	不同配置的干涉结果可否混用？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	按装配配置隔离	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL123	来源核对	装配约束与干涉	干涉对凭什么定位？	https://alice.fans/RELEASE_NOTES.md	标明实例路径与检查姿态	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL124	反证修正	装配约束与干涉	静态无干涉能否代替全行程核验？	https://alice.fans/about/	保留运动范围缺口	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL125	分工汇总	装配约束与干涉	谁裁决接触性质？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	合隼登记并交对应零件岗	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL126	并发边界	装配约束与干涉	多姿态核查如何避免相互覆盖？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	分姿态留检查记录	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL127	工具可用性	装配约束与干涉	没有干涉计算工具怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	明确仍需原生检查	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL128	操作确认	装配约束与干涉	把交叠归为设计接触能否自动放行？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	要求说明并复核	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL129	依赖与顺序	装配约束与干涉	外部引用丢失时能否认定零干涉？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	先恢复缺失组件	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL130	中断续办	装配约束与干涉	检查被打断后哪些姿态可信？	https://alice.fans/RELEASE_NOTES.md	只计已完成姿态	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL131	可编辑交付	装配约束与干涉	干涉台账应允许怎样复验？	https://alice.fans/handbook/	逐对列出配置与复现步骤	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL132	进度与追溯	装配约束与干涉	修复前的碰撞对还看得到吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	保存修复前后状态	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL133	数据范围	装配约束与干涉	跨部门共享是否暴露原装配树？	https://account.alice.fans/privacy	仅输出受影响实例代号	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL134	反馈与撤销	装配约束与干涉	曾排除的干涉对变更后怎么办？	https://alice.fans/RELEASE_NOTES.md	重新审查排除依据	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL135	到期待办	装配约束与干涉	哪些界面仍待确认？	https://alice.fans/handbook/	按未判定干涉对派单	content-packs/actuator-design-legion/manifest.json	装配与接口检查专家
+AL136	单入口受理	工程图与物料核对	请出物料表时先选哪一版？	https://alice.fans/handbook/	确定装配和图纸基线	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL137	项目记忆	工程图与物料核对	左右件相似名称能否合为一行？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	按物料编码和变型区分	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL138	来源核对	工程图与物料核对	数量来自哪里？	https://alice.fans/RELEASE_NOTES.md	从实例清单追到装配引用	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL139	反证修正	工程图与物料核对	图纸标注和模型不一致怎么办？	https://alice.fans/about/	并列差值等待裁决	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL140	分工汇总	工程图与物料核对	谁收敛缺图和错号？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	图衡分派到责任零件	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL141	并发边界	工程图与物料核对	图纸和 BOM 可以并行核查吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	统一冻结版次后比对	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL142	工具可用性	工程图与物料核对	仅有预览器能否宣称工程图重建？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	记录缺少原生复开	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL143	操作确认	工程图与物料核对	改料号是否自动覆盖已发图纸？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	保留历史并另走受控变更	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL144	依赖与顺序	工程图与物料核对	装配未固定时清单能否正式输出？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	标注候选状态	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL145	中断续办	工程图与物料核对	批量复开中断后如何恢复？	https://alice.fans/RELEASE_NOTES.md	按文件记录最后检查结果	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL146	可编辑交付	工程图与物料核对	交付物能否列明数量差异？	https://alice.fans/handbook/	支持逐项核对的明细表	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL147	进度与追溯	工程图与物料核对	替代件何时加入清单？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	记录版间增删和依据	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL148	数据范围	工程图与物料核对	外发清单该去掉什么？	https://account.alice.fans/privacy	排除无关成本与内部路径	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL149	反馈与撤销	工程图与物料核对	纠正漏计零件后还需做什么？	https://alice.fans/RELEASE_NOTES.md	复核总数与图纸气泡	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL150	到期待办	工程图与物料核对	谁补齐缺失图纸？	https://alice.fans/handbook/	为每个未配对料号指定责任岗	content-packs/actuator-design-legion/manifest.json	工程图与 BOM 专家
+AL151	单入口受理	军团交付验证项	如何从需求找到验证项？	https://alice.fans/handbook/	提供完整 DV 标识	electron/xingchao/seat-handoff.ts	delivery
+AL152	项目记忆	军团交付验证项	验收目标是否继承正确版本？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	绑定接收时的需求	electron/xingchao/seat-handoff.ts	delivery
+AL153	来源核对	军团交付验证项	风险是哪条输入引出的？	https://alice.fans/RELEASE_NOTES.md	串联输入号和风险号	electron/xingchao/seat-handoff.ts	delivery
+AL154	反证修正	军团交付验证项	设计结论与风险证据冲突怎么办？	https://alice.fans/about/	保持风险待验证	electron/xingchao/seat-handoff.ts	delivery
+AL155	分工汇总	军团交付验证项	谁将设计输出交给试验岗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	登记交出和接收角色	electron/xingchao/seat-handoff.ts	delivery
+AL156	并发边界	军团交付验证项	多个验证项如何避免混号？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	按需求版次分配独立编号	electron/xingchao/seat-handoff.ts	delivery
+AL157	工具可用性	军团交付验证项	生成验证项是否执行了试验？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	实测值维持空白	electron/xingchao/seat-handoff.ts	delivery
+AL158	操作确认	军团交付验证项	交付条目何时可进入试验规划？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	核对上游有效接收	electron/xingchao/seat-handoff.ts	delivery
+AL159	依赖与顺序	军团交付验证项	交接尚未完成可以编制计划吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	等待完成回执	electron/xingchao/seat-handoff.ts	delivery
+AL160	中断续办	军团交付验证项	上游取消后如何续办？	https://alice.fans/RELEASE_NOTES.md	从原会话重新确认	electron/xingchao/seat-handoff.ts	delivery
+AL161	可编辑交付	军团交付验证项	能否直接复制可用验证项？	https://alice.fans/handbook/	给完整标识和预期判据	electron/xingchao/seat-handoff.ts	delivery
+AL162	进度与追溯	军团交付验证项	如何定位对应设计任务？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	保留来源运行编号	electron/xingchao/seat-handoff.ts	delivery
+AL163	数据范围	军团交付验证项	协作岗是否需要整个客户档案？	https://account.alice.fans/privacy	只交付验证所需字段	electron/xingchao/seat-handoff.ts	delivery
+AL164	反馈与撤销	军团交付验证项	风险陈述有误是否改写原回执？	https://alice.fans/RELEASE_NOTES.md	重评后新增版本	electron/xingchao/seat-handoff.ts	delivery
+AL165	到期待办	军团交付验证项	哪些 DV 没有计划？	https://alice.fans/handbook/	按当前来源列缺口	electron/xingchao/seat-handoff.ts	delivery
+AL166	单入口受理	编制 DVP&R	如何从有效 DV 发起计划？	https://alice.fans/handbook/	预填对应验证项	electron/xingchao/seat-dvp.ts	registerDvp
+AL167	项目记忆	编制 DVP&R	计划版本与需求版本是否分开？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	分别显示两个版次	electron/xingchao/seat-dvp.ts	registerDvp
+AL168	来源核对	编制 DVP&R	谁提供逐件上下限？	https://alice.fans/RELEASE_NOTES.md	继承已接收输入	electron/xingchao/seat-dvp.ts	registerDvp
+AL169	反证修正	编制 DVP&R	手填测量结果能否混入草案？	https://alice.fans/about/	拒收自带结论	electron/xingchao/seat-dvp.ts	registerDvp
+AL170	分工汇总	编制 DVP&R	试验和核对各由谁负责？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	区分编制人与复核人	electron/xingchao/seat-dvp.ts	registerDvp
+AL171	并发边界	编制 DVP&R	两次提交同版不同样件数怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	阻断同版冲突	electron/xingchao/seat-dvp.ts	registerDvp
+AL172	工具可用性	编制 DVP&R	设备写了编号是否表示可用？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	校准状态另行确认	electron/xingchao/seat-dvp.ts	registerDvp
+AL173	操作确认	编制 DVP&R	计划形成是否自动批准执行？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	保留待核查前提	electron/xingchao/seat-dvp.ts	registerDvp
+AL174	依赖与顺序	编制 DVP&R	来源任务未完成时能否先取判据？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	要求先完成交接	electron/xingchao/seat-dvp.ts	registerDvp
+AL175	中断续办	编制 DVP&R	编制中断后是否沿用原回执？	https://alice.fans/RELEASE_NOTES.md	重试前重新核版	electron/xingchao/seat-dvp.ts	registerDvp
+AL176	可编辑交付	编制 DVP&R	计划文件能否继续人工核对？	https://alice.fans/handbook/	输出可打开的 Markdown	electron/xingchao/seat-dvp.ts	registerDvp
+AL177	进度与追溯	编制 DVP&R	交付能追到哪条设计风险？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	保留风险号和说明	electron/xingchao/seat-dvp.ts	registerDvp
+AL178	数据范围	编制 DVP&R	试验组能否只取必要知识？	https://account.alice.fans/privacy	按计划传递结构化字段	electron/xingchao/seat-dvp.ts	registerDvp
+AL179	反馈与撤销	编制 DVP&R	方法变更后如何修订？	https://alice.fans/RELEASE_NOTES.md	提升计划版本	electron/xingchao/seat-dvp.ts	registerDvp
+AL180	到期待办	编制 DVP&R	计划日期将至且缺设备怎么办？	https://alice.fans/handbook/	显示负责人和阻塞原因	electron/xingchao/seat-dvp.ts	registerDvp
+AL181	单入口受理	计划被新版替代	问还能沿用旧报告时先看哪条？	https://alice.fans/handbook/	核对当前 DV 和计划	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL182	项目记忆	计划被新版替代	同 DV 的 P1 与 P2 如何区分？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	保留两份计划快照	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL183	来源核对	计划被新版替代	哪次变更触发失效？	https://alice.fans/RELEASE_NOTES.md	指向替代来源	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL184	反证修正	计划被新版替代	旧版合格能否直接沿用？	https://alice.fans/about/	逐件复核适用性	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL185	分工汇总	计划被新版替代	谁决定既有证据能否复用？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	由指定复核岗记录	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL186	并发边界	计划被新版替代	在旧窗口操作期间升版怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	提交时再核验台账	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL187	工具可用性	计划被新版替代	外部文件是否跟随计划自动更新？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	标注导出时状态	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL188	操作确认	计划被新版替代	旧版允许做哪些操作？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	保留查看和导出	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL189	依赖与顺序	计划被新版替代	新需求退回时旧计划如何处理？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	保持失效等待重评	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL190	中断续办	计划被新版替代	重启后如何重建过期标识？	https://alice.fans/RELEASE_NOTES.md	重查最新来源和计划	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL191	可编辑交付	计划被新版替代	是否能输出旧版证据清单？	https://alice.fans/handbook/	列历史编号与样件	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL192	进度与追溯	计划被新版替代	在重试中哪个任务持有证据？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	按证据归属运行定位	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL193	数据范围	计划被新版替代	重评是否需要完整复制旧报告？	https://account.alice.fans/privacy	复用必要定位信息	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL194	反馈与撤销	计划被新版替代	升版失误能否删除替代记录？	https://alice.fans/RELEASE_NOTES.md	追加更正并保留历史	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL195	到期待办	计划被新版替代	旧版未关闭问题如何处理？	https://alice.fans/handbook/	转成逐件重评待办	electron/xingchao/seat-dvp.ts	dvpStaleReason
+AL196	单入口受理	导入 JSON 与原始 PDF	已有原始报告应从何处导入？	https://alice.fans/handbook/	先选结构化记录	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL197	项目记忆	导入 JSON 与原始 PDF	路径改名会丢失文件身份吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	按原始字节核摘要	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL198	来源核对	导入 JSON 与原始 PDF	如何核对指定附件就是原件？	https://alice.fans/RELEASE_NOTES.md	比较文件头与声明摘要	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL199	反证修正	导入 JSON 与原始 PDF	摘要相同能否证明签字有效？	https://alice.fans/about/	人员资质另验	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL200	分工汇总	导入 JSON 与原始 PDF	谁选择要核验的 PDF？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	由操作者在本机指定	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL201	并发边界	导入 JSON 与原始 PDF	读取过程中原件变化怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	检查文件身份与修改时间	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL202	工具可用性	导入 JSON 与原始 PDF	没有 PDF 解析器能得到读数吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	由结构化报告提供	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL203	操作确认	导入 JSON 与原始 PDF	声明附件后用户取消会怎样？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	不追加本次记录	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL204	依赖与顺序	导入 JSON 与原始 PDF	先收到 PDF 但缺 JSON 能否入账？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	提示先补结构化信息	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL205	中断续办	导入 JSON 与原始 PDF	读取被中断会不会留下半条记录？	https://alice.fans/RELEASE_NOTES.md	完整读取后再提交	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL206	可编辑交付	导入 JSON 与原始 PDF	导出文件是否会覆盖原始报告？	https://alice.fans/handbook/	要求另存新文件	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL207	进度与追溯	导入 JSON 与原始 PDF	改了空格为什么摘要不同？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	保留真实字节级说明	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL208	数据范围	导入 JSON 与原始 PDF	台账保存 PDF 路径或原件吗？	https://account.alice.fans/privacy	仅保留关联摘要	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL209	反馈与撤销	导入 JSON 与原始 PDF	选错报告后是否能重新挑选？	https://alice.fans/RELEASE_NOTES.md	取消后重走选择流程	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL210	到期待办	导入 JSON 与原始 PDF	原件缺失应由谁跟进？	https://alice.fans/handbook/	将补件要求交给报告负责人	electron/xingchao/evidence-files.ts	readEvidenceSelection
+AL211	单入口受理	初测逐件判定	批量读数如何确认处理对象？	https://alice.fans/handbook/	先列样件编号和件数	electron/xingchao/seat-evidence.ts	compareReading
+AL212	项目记忆	初测逐件判定	同号样件能否出现两次？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	校对唯一标识	electron/xingchao/seat-evidence.ts	compareReading
+AL213	来源核对	初测逐件判定	上下限从何处取得？	https://alice.fans/RELEASE_NOTES.md	取计划计算区间	electron/xingchao/seat-evidence.ts	compareReading
+AL214	反证修正	初测逐件判定	批均值在范围内但一件超差怎么办？	https://alice.fans/about/	单件留异常	electron/xingchao/seat-evidence.ts	compareReading
+AL215	分工汇总	初测逐件判定	谁负责超差件的后续处置？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	按样件分配责任岗	electron/xingchao/seat-evidence.ts	compareReading
+AL216	并发边界	初测逐件判定	多件测量如何保持独立？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	键入各自读数和状态	electron/xingchao/seat-evidence.ts	compareReading
+AL217	工具可用性	初测逐件判定	能用浮点近似擦掉微小偏差吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	精确比较十进制	electron/xingchao/seat-evidence.ts	compareReading
+AL218	操作确认	初测逐件判定	入界是否自动取得制造批准？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	不写入批准字段	electron/xingchao/seat-evidence.ts	compareReading
+AL219	依赖与顺序	初测逐件判定	未收齐计划件数可否先关批？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	退回缺件报告	electron/xingchao/seat-evidence.ts	compareReading
+AL220	中断续办	初测逐件判定	重复导入同一初测文件怎么办？	https://alice.fans/RELEASE_NOTES.md	拒绝重复写入	electron/xingchao/seat-evidence.ts	compareReading
+AL221	可编辑交付	初测逐件判定	初测模板应含多少空行？	https://alice.fans/handbook/	按计划数量生成	electron/xingchao/seat-evidence.ts	compareReading
+AL222	进度与追溯	初测逐件判定	边界上的两件样件怎样显示？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	上下限均为区间内	electron/xingchao/seat-evidence.ts	compareReading
+AL223	数据范围	初测逐件判定	查询单件需提交整张表给模型吗？	https://account.alice.fans/privacy	本地按编号筛选	electron/xingchao/seat-evidence.ts	compareReading
+AL224	反馈与撤销	初测逐件判定	发现读数抄错能否覆盖初测？	https://alice.fans/RELEASE_NOTES.md	保留原始记录并受控纠正	electron/xingchao/seat-evidence.ts	compareReading
+AL225	到期待办	初测逐件判定	哪个样件应优先发起整改？	https://alice.fans/handbook/	列出所有超差件	electron/xingchao/seat-evidence.ts	compareReading
+AL226	单入口受理	异常原因与整改	某件超差后从哪开始？	https://alice.fans/handbook/	在该行导出整改模板	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL227	项目记忆	异常原因与整改	第二轮整改能否引用首轮失败？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	锁定最近异常报告	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL228	来源核对	异常原因与整改	如何追溯措施对应哪个读数？	https://alice.fans/RELEASE_NOTES.md	要求异常单号和样件号	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL229	反证修正	异常原因与整改	原因只是猜测时应如何表述？	https://alice.fans/about/	标记假设并附验证办法	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL230	分工汇总	异常原因与整改	如何区分原因调查和执行人？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	登记措施责任与依据	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL231	并发边界	异常原因与整改	两件异常可否共用一张整改单？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	每单只处置一件	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL232	工具可用性	异常原因与整改	只能导出模板能否视为已修复？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	等待有效措施记录	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL233	操作确认	异常原因与整改	空白原因能提交吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	退回缺项	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL234	依赖与顺序	异常原因与整改	没有失败事件能否先写整改？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	要求当前处于待整改	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL235	中断续办	异常原因与整改	填写半途重开如何续接？	https://alice.fans/RELEASE_NOTES.md	按最新状态重新取模板	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL236	可编辑交付	异常原因与整改	模板能否预填正确前序编号？	https://alice.fans/handbook/	从台账生成引用	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL237	进度与追溯	异常原因与整改	做过的措施如何按次序查看？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	按样件列出全部轮次	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL238	数据范围	异常原因与整改	外发整改描述需要哪些字段？	https://account.alice.fans/privacy	只保留受影响范围与依据	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL239	反馈与撤销	异常原因与整改	措施被证伪怎么办？	https://alice.fans/RELEASE_NOTES.md	保留原措施并创建新轮	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL240	到期待办	异常原因与整改	何时提醒转入复验？	https://alice.fans/handbook/	有效整改入账后提示	electron/xingchao/evidence-history.ts	evidenceTemplate
+AL241	单入口受理	原件复验	只说复验通过够不够？	https://alice.fans/handbook/	要求原件数值和单位	electron/xingchao/seat-evidence.ts	replayEvidence
+AL242	项目记忆	原件复验	复验是否仍属原计划？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	逐项核对配置方法与设备	electron/xingchao/seat-evidence.ts	replayEvidence
+AL243	来源核对	原件复验	复验关联哪一张整改单？	https://alice.fans/RELEASE_NOTES.md	核当前有效措施号	electron/xingchao/seat-evidence.ts	replayEvidence
+AL244	反证修正	原件复验	首次复验仍不足怎么办？	https://alice.fans/about/	回到待整改并留失败值	electron/xingchao/seat-evidence.ts	replayEvidence
+AL245	分工汇总	原件复验	复验人与整改人谁能复核？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	另指定独立记录人	electron/xingchao/seat-evidence.ts	replayEvidence
+AL246	并发边界	原件复验	两张复验单能否重复消耗一次整改？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	拒绝二次消费	electron/xingchao/seat-evidence.ts	replayEvidence
+AL247	工具可用性	原件复验	设备更换后能否按旧配置判断？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	先重评试验适用性	electron/xingchao/seat-evidence.ts	replayEvidence
+AL248	操作确认	原件复验	达到区间能否直接关单？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	要求独立复核	electron/xingchao/seat-evidence.ts	replayEvidence
+AL249	依赖与顺序	原件复验	复验早于整改日期怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	拒绝倒序	electron/xingchao/seat-evidence.ts	replayEvidence
+AL250	中断续办	原件复验	提交后界面超时如何辨别是否已收？	https://alice.fans/RELEASE_NOTES.md	查单号和摘要	electron/xingchao/seat-evidence.ts	replayEvidence
+AL251	可编辑交付	原件复验	能否导出只有这件的复验模板？	https://alice.fans/handbook/	预填原样件编号	electron/xingchao/seat-evidence.ts	replayEvidence
+AL252	进度与追溯	原件复验	如何对比历次读数？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	保留初测及全部复验	electron/xingchao/seat-evidence.ts	replayEvidence
+AL253	数据范围	原件复验	样件号可否携带机器绝对路径？	https://account.alice.fans/privacy	限定编号字符和范围	electron/xingchao/seat-evidence.ts	replayEvidence
+AL254	反馈与撤销	原件复验	复验结论被退回后援引谁？	https://alice.fans/RELEASE_NOTES.md	引用被退回的复验单	electron/xingchao/seat-evidence.ts	replayEvidence
+AL255	到期待办	原件复验	复验通过后下一项责任是什么？	https://alice.fans/handbook/	将待复核交给独立岗	electron/xingchao/seat-evidence.ts	replayEvidence
+AL256	单入口受理	独立复核与退回	输入关闭异常时需补什么？	https://alice.fans/handbook/	列复验号和处置意见	electron/xingchao/seat-evidence.ts	replayEvidence
+AL257	项目记忆	独立复核与退回	复核会生成新的测量值吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	保留末次复验读数	electron/xingchao/seat-evidence.ts	replayEvidence
+AL258	来源核对	独立复核与退回	如何定位复核所依据的报告？	https://alice.fans/RELEASE_NOTES.md	明确当前复验和样件	electron/xingchao/seat-evidence.ts	replayEvidence
+AL259	反证修正	独立复核与退回	新人发现夹具记录不全怎么办？	https://alice.fans/about/	允许附意见退回	electron/xingchao/seat-evidence.ts	replayEvidence
+AL260	分工汇总	独立复核与退回	记录名与本轮试验人相同怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	拒收并要求独立复核	electron/xingchao/seat-evidence.ts	replayEvidence
+AL261	并发边界	独立复核与退回	两位复核者同时提交相反决定怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	按当前状态串行处理	electron/xingchao/seat-evidence.ts	replayEvidence
+AL262	工具可用性	独立复核与退回	不同签名文字能否证明不同身份？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	另核实际权限	electron/xingchao/seat-evidence.ts	replayEvidence
+AL263	操作确认	独立复核与退回	模板是否预勾同意关闭？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	决策保持空白	electron/xingchao/seat-evidence.ts	replayEvidence
+AL264	依赖与顺序	独立复核与退回	超差复验可否直接进复核？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	必须重新整改	electron/xingchao/seat-evidence.ts	replayEvidence
+AL265	中断续办	独立复核与退回	复核写入失败如何恢复？	https://alice.fans/RELEASE_NOTES.md	保持待复核状态	electron/xingchao/seat-evidence.ts	replayEvidence
+AL266	可编辑交付	独立复核与退回	退回后下一张模板为何种类型？	https://alice.fans/handbook/	导出新一轮整改	electron/xingchao/seat-evidence.ts	replayEvidence
+AL267	进度与追溯	独立复核与退回	关闭后能看到之前的否决吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	保留每次复核意见	electron/xingchao/seat-evidence.ts	replayEvidence
+AL268	数据范围	独立复核与退回	向无关角色展示复核人全名吗？	https://account.alice.fans/privacy	按授权控制可见范围	electron/xingchao/seat-evidence.ts	replayEvidence
+AL269	反馈与撤销	独立复核与退回	复核退回能否直接重签通过？	https://alice.fans/RELEASE_NOTES.md	先补整改与复验	electron/xingchao/seat-evidence.ts	replayEvidence
+AL270	到期待办	独立复核与退回	当前优先核对哪件？	https://alice.fans/handbook/	筛出所有待复核样件	electron/xingchao/seat-evidence.ts	replayEvidence
+AL271	单入口受理	导出和分享追溯报告	我要本次追溯报告如何定位？	https://alice.fans/handbook/	按计划和运行编号导出	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL272	项目记忆	导出和分享追溯报告	离线文件能否代表当前有效版？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	注明导出时版本	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL273	来源核对	导出和分享追溯报告	原始单据如何在文档中检索？	https://alice.fans/RELEASE_NOTES.md	提供编号日期和摘要	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL274	反证修正	导出和分享追溯报告	最终正常是否抹掉过往失败？	https://alice.fans/about/	逐次列出低于或高于限值	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL275	分工汇总	导出和分享追溯报告	谁提供测量谁作复核如何看？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	逐条列出记录人	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL276	并发边界	导出和分享追溯报告	导出过程中收到新单据怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	保留一致快照并提示刷新	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL277	工具可用性	导出和分享追溯报告	不同阅读器打开时外部引用会执行吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	转义为纯文本	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL278	操作确认	导出和分享追溯报告	另存到第三方位置是否自动发送？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	仅本机导出	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL279	依赖与顺序	导出和分享追溯报告	未闭环时可否导出阶段报告？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	明确标注待处置项	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL280	中断续办	导出和分享追溯报告	保存中途失败能否当作交付？	https://alice.fans/RELEASE_NOTES.md	仅成功落盘才报告完成	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL281	可编辑交付	导出和分享追溯报告	交付后还能用通用工具打开吗？	https://alice.fans/handbook/	保留标准 Markdown 表格	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL282	进度与追溯	导出和分享追溯报告	业务日期与导入时间能否分开？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	分别显示并说明时区	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL283	数据范围	导出和分享追溯报告	导出是否包含可能敏感的报告内容？	https://account.alice.fans/privacy	分享前核对来源与姓名	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL284	反馈与撤销	导出和分享追溯报告	原始读数被纠正后旧文件怎么办？	https://alice.fans/RELEASE_NOTES.md	保留快照并标识替代关系	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL285	到期待办	导出和分享追溯报告	导出时如何提醒未决责任？	https://alice.fans/handbook/	在摘要列开放异常	electron/xingchao/seat-evidence-export.ts	evidenceMarkdown
+AL286	单入口受理	重启与台账恢复	打不开历史时从哪里修复？	https://alice.fans/handbook/	提供恢复入口并说明原因	electron/xingchao/mission-store.ts	restoreCorrupt
+AL287	项目记忆	重启与台账恢复	恢复后哪个项目可以续办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/05-context-memory.md	按原运行和会话定位	electron/xingchao/mission-store.ts	restoreCorrupt
+AL288	来源核对	重启与台账恢复	备份内容怎样证明结构一致？	https://alice.fans/RELEASE_NOTES.md	重验事件顺序与证据链	electron/xingchao/mission-store.ts	restoreCorrupt
+AL289	反证修正	重启与台账恢复	旧备份中缺少新测量怎么办？	https://alice.fans/about/	注明不可恢复的时间段	electron/xingchao/mission-store.ts	restoreCorrupt
+AL290	分工汇总	重启与台账恢复	谁决定使用哪个备份？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	由操作者确认所选快照	electron/xingchao/mission-store.ts	restoreCorrupt
+AL291	并发边界	重启与台账恢复	恢复时有人更新原文件怎么办？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/04-tool-system.md	重读原件并阻止覆盖	electron/xingchao/mission-store.ts	restoreCorrupt
+AL292	工具可用性	重启与台账恢复	访问权限不足能否当作损坏？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/08-mcp.md	分清读取故障与格式问题	electron/xingchao/mission-store.ts	restoreCorrupt
+AL293	操作确认	重启与台账恢复	健康台账能否被旧备份替代？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/07-permission.md	拒绝直接覆盖	electron/xingchao/mission-store.ts	restoreCorrupt
+AL294	依赖与顺序	重启与台账恢复	未完成任务恢复后会自动运行吗？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/06-multi-agent.md	标记中断并等待处理	electron/xingchao/mission-store.ts	restoreCorrupt
+AL295	中断续办	重启与台账恢复	恢复中断后如何保护现存资料？	https://alice.fans/RELEASE_NOTES.md	先另存损坏原文	electron/xingchao/mission-store.ts	restoreCorrupt
+AL296	可编辑交付	重启与台账恢复	是否能用备份还原原始 PDF？	https://alice.fans/handbook/	提示单独保管附件	electron/xingchao/mission-store.ts	restoreCorrupt
+AL297	进度与追溯	重启与台账恢复	恢复后既往执行次数是否仍在？	https://github.com/itshen/Alice_methodology/blob/1864ab2601fe2dfbcac15c89fbc4ac94eeeb3253/chapters/13-observability.md	校验全部尝试编号	electron/xingchao/mission-store.ts	restoreCorrupt
+AL298	数据范围	重启与台账恢复	备份是否含导入记录原文？	https://account.alice.fans/privacy	在导出与恢复时明示	electron/xingchao/mission-store.ts	restoreCorrupt
+AL299	反馈与撤销	重启与台账恢复	错误备份能否毁掉原文件？	https://alice.fans/RELEASE_NOTES.md	校验成功前不替换	electron/xingchao/mission-store.ts	restoreCorrupt
+AL300	到期待办	重启与台账恢复	恢复后先做什么？	https://alice.fans/handbook/	列出中断任务与待补证据	electron/xingchao/mission-store.ts	restoreCorrupt

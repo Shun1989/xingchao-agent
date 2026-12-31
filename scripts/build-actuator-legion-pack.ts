@@ -3,7 +3,9 @@ import { createHash } from "node:crypto"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { buildActuatorLegionArchive } from "../electron/xingchao/legion-archive.ts"
 import { validateContentPack } from "../src/domain/xingchao/content-pack.ts"
+export { buildActuatorLegionArchive }
 
 const archiveDate = new Date("2000-01-01T00:00:00Z")
 const knowledgeFiles = [
@@ -16,14 +18,6 @@ const knowledgeFiles = [
   "design-input.json",
   "runtime-binding.json",
 ]
-
-export async function buildActuatorLegionArchive(input: unknown): Promise<Buffer> {
-  const manifest = validateContentPack(input)
-  if (Object.keys(manifest.checksums).length !== 0) throw new Error("This builder supports manifest-only packs")
-  const archive = new JSZip()
-  archive.file("manifest.json", JSON.stringify(manifest, null, 2) + "\n", { date: archiveDate })
-  return archive.generateAsync({ type: "nodebuffer", compression: "DEFLATE", compressionOptions: { level: 9 } })
-}
 
 async function writeImmutable(destination: string, bytes: Uint8Array): Promise<void> {
   try {

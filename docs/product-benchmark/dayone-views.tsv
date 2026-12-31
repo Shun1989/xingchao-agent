@@ -1,0 +1,301 @@
+编号	功能	研发情境	核查问题	依据	处理判断	本仓库文件定位	证据或缺口
+MD001	分工与原岗返修	项目与资料授权	六个岗位能否显示本人可用工具？	https://mrday.one/zh-CN/docs/team-view	部分覆盖	content-packs/actuator-design-legion/manifest.json	已有职责，缺少每个岗位的运行能力回执
+MD002	分工与原岗返修	行程需求登记	需求组和军团的收发岗位能否被调换？	https://mrday.one/zh-CN/docs/team-view	已有依据	electron/xingchao/seat-handoff.ts	主进程校验交接路径与角色
+MD003	分工与原岗返修	输入变更复核	新输入由谁接收、谁复核能否追踪？	https://mrday.one/zh-CN/docs/team-view	已有依据	electron/xingchao/seat-handoff.ts	接收岗位与申报复核人分别保留
+MD004	分工与原岗返修	传动计算	传动专家交卷后是否有独立复算人？	https://mrday.one/zh-CN/docs/team-view	部分覆盖	content-packs/actuator-design-legion/manifest.json	清单含传动岗位，缺复算交接
+MD005	分工与原岗返修	建模与装配	干涉问题能否退回原建模人并续办？	https://mrday.one/zh-CN/docs/team-view	待补能力	content-packs/actuator-design-legion/manifest.json	组装检查角色未连接模型任务回传
+MD006	分工与原岗返修	图纸与 BOM	工程图和 BOM 能否分头核对后汇签？	https://mrday.one/zh-CN/docs/team-view	待补能力	content-packs/actuator-design-legion/manifest.json	存在图纸岗位，缺并行核对及收敛记录
+MD007	分工与原岗返修	DVP&R 编制	编制人和需求复核人是否分别交卷？	https://mrday.one/zh-CN/docs/team-view	部分覆盖	electron/xingchao/seat-dvp.ts	计划含分工，当前一次任务产生计划
+MD008	分工与原岗返修	逐件初测	样件记录人能否对应实际测试岗位？	https://mrday.one/zh-CN/docs/team-view	部分覆盖	electron/xingchao/seat-evidence.ts	记录声明作者，未绑定岗位账号
+MD009	分工与原岗返修	异常分流	能否为每件超差指定不同主责人？	https://mrday.one/zh-CN/docs/team-view	待补能力	src/routes/Voyage/TestEvidenceLog.tsx	可筛选未闭环件，缺分派记录
+MD010	分工与原岗返修	整改登记	登记措施后能否自动交回复验人？	https://mrday.one/zh-CN/docs/team-view	部分覆盖	electron/xingchao/seat-evidence.ts	状态转入复验，未自动指派
+MD011	分工与原岗返修	复验	复验失败能否召回上一轮措施责任人？	https://mrday.one/zh-CN/docs/team-view	待补能力	electron/xingchao/seat-evidence.ts	可追失败编号，缺召回动作
+MD012	分工与原岗返修	独立复核	能否阻止同名整改人或复验人自审？	https://mrday.one/zh-CN/docs/team-view	已有依据	electron/xingchao/seat-evidence.ts	按本轮人员申报名称检查独立性
+MD013	分工与原岗返修	报告导出	导出是否区分计划负责人和记录人？	https://mrday.one/zh-CN/docs/team-view	已有依据	electron/xingchao/seat-evidence-export.ts	计划字段及逐条作者分别列示
+MD014	分工与原岗返修	重启与交班	能否恢复所有成员的当前工作步骤？	https://mrday.one/zh-CN/docs/team-view	部分覆盖	src/routes/Voyage/MissionHistory.tsx	能查运行事件，缺成员级恢复记录
+MD015	分工与原岗返修	升版重评	新版生效时原责任人能否收到重评工单？	https://mrday.one/zh-CN/docs/team-view	待补能力	electron/xingchao/seat-dvp.ts	旧计划可判过期，缺重评分派
+MD016	先审计划再执行	项目与资料授权	查看项目资料能否限定为只读？	https://mrday.one/zh-CN/docs/agent-modes	部分覆盖	electron/chat/node.ts	内置计划有权限边界，未覆盖外部内核
+MD017	先审计划再执行	行程需求登记	填好模板是否在确认前就派发？	https://mrday.one/zh-CN/docs/agent-modes	已有依据	src/routes/Voyage/index.tsx	须先生成和确认航海图
+MD018	先审计划再执行	输入变更复核	仅询问改动是否会通过变更复核？	https://mrday.one/zh-CN/docs/agent-modes	已有依据	electron/xingchao/seat-handoff.ts	接收变更需完整字段和明确结论
+MD019	先审计划再执行	传动计算	只做方案能否和实际运行求解器明确切换？	https://mrday.one/zh-CN/docs/agent-modes	待补能力	content-packs/actuator-design-legion/manifest.json	岗位说明未连接求解器执行模式
+MD020	先审计划再执行	建模与装配	规划模型是否代表已在 CAD 重建？	https://mrday.one/zh-CN/docs/agent-modes	外部确认	docs/actuator-design-legion/acceptance.md	需要原生重建及复开记录
+MD021	先审计划再执行	图纸与 BOM	查 BOM 和改 BOM 能否分开授权？	https://mrday.one/zh-CN/docs/agent-modes	待补能力	content-packs/actuator-design-legion/manifest.json	未见 BOM 专属写入权限
+MD022	先审计划再执行	DVP&R 编制	要求可写模式时验证计划能否仍受限？	https://mrday.one/zh-CN/docs/agent-modes	已有依据	scripts/managed-plan.test.ts	内核联测检查 Plan 工具范围
+MD023	先审计划再执行	逐件初测	初测能否通过确认文件而非聊天提交？	https://mrday.one/zh-CN/docs/agent-modes	已有依据	electron/xingchao/mission-file-dialogs.ts	选择文件并确认后追加
+MD024	先审计划再执行	异常分流	只浏览未闭环件是否触发措施？	https://mrday.one/zh-CN/docs/agent-modes	已有依据	src/routes/Voyage/TestEvidence.tsx	查看与导入入口分离
+MD025	先审计划再执行	整改登记	导出整改模板是否自动填写措施？	https://mrday.one/zh-CN/docs/agent-modes	已有依据	electron/xingchao/evidence-history.ts	留空原因和措施供填写
+MD026	先审计划再执行	复验	生成复验模板能否杜绝沿用旧值？	https://mrday.one/zh-CN/docs/agent-modes	已有依据	electron/xingchao/evidence-history.ts	复验只预填样件，读数留空
+MD027	先审计划再执行	独立复核	复核模板能否默认不替用户同意？	https://mrday.one/zh-CN/docs/agent-modes	已有依据	electron/xingchao/evidence-history.ts	处置与意见均留空
+MD028	先审计划再执行	报告导出	只读旧任务是否仍可另存追溯报告？	https://mrday.one/zh-CN/docs/agent-modes	部分覆盖	electron/xingchao/mission-file-dialogs.ts	另存路径有保护，读取资格另由任务服务检查
+MD029	先审计划再执行	重启与交班	软件重启能否避免自行续跑中断任务？	https://mrday.one/zh-CN/docs/agent-modes	已有依据	electron/xingchao/mission-service.ts	活动任务恢复为阻塞
+MD030	先审计划再执行	升版重评	能否拒绝把旧计划当作新版任务执行？	https://mrday.one/zh-CN/docs/agent-modes	已有依据	electron/xingchao/seat-dvp.ts	按来源和当前计划识别过期
+MD031	步骤与可查看记录	项目与资料授权	用户能否看清已加载哪些授权资料？	https://mrday.one/zh-CN/docs/watch-it-work	部分覆盖	src/routes/Voyage/MissionHistory.tsx	可看事件，未逐条展示已用资料
+MD032	步骤与可查看记录	行程需求登记	交接前能否看清缺少的字段？	https://mrday.one/zh-CN/docs/watch-it-work	已有依据	src/routes/Voyage/index.tsx	航海图预检字段和缺项
+MD033	步骤与可查看记录	输入变更复核	A 到 B 哪些输入改变能否同屏对照？	https://mrday.one/zh-CN/docs/watch-it-work	已有依据	src/routes/Voyage/index.tsx	显示此前已接收值和拟提交值
+MD034	步骤与可查看记录	传动计算	能否按步骤展开传动效率推导及单位？	https://mrday.one/zh-CN/docs/watch-it-work	待补能力	content-packs/actuator-design-legion/manifest.json	岗位声明不含计算轨迹
+MD035	步骤与可查看记录	建模与装配	装配干涉检查能否展开到零件对？	https://mrday.one/zh-CN/docs/watch-it-work	待补能力	content-packs/actuator-design-legion/manifest.json	缺可查看的干涉对及重建日志
+MD036	步骤与可查看记录	图纸与 BOM	能否列出每张图的缺尺寸和处理状态？	https://mrday.one/zh-CN/docs/watch-it-work	待补能力	content-packs/actuator-design-legion/manifest.json	缺图纸级进度清单
+MD037	步骤与可查看记录	DVP&R 编制	DV 交接到审查的四步是否单独更新？	https://mrday.one/zh-CN/docs/watch-it-work	部分覆盖	src/routes/Voyage/index.tsx	显示依赖关系，缺逐节点运行事件
+MD038	步骤与可查看记录	逐件初测	能否在一行查看初测和最新读数？	https://mrday.one/zh-CN/docs/watch-it-work	已有依据	src/routes/Voyage/TestEvidenceLog.tsx	样件表并列两列
+MD039	步骤与可查看记录	异常分流	超差件是否能用编号筛出其记录？	https://mrday.one/zh-CN/docs/watch-it-work	已有依据	src/routes/Voyage/TestEvidenceLog.tsx	筛选联动样件和记录列表
+MD040	步骤与可查看记录	整改登记	能否展开原因、措施和原失败单号？	https://mrday.one/zh-CN/docs/watch-it-work	已有依据	src/routes/Voyage/TestEvidenceLog.tsx	整改条目三个字段俱全
+MD041	步骤与可查看记录	复验	能否区分首次复验失败和后续合格？	https://mrday.one/zh-CN/docs/watch-it-work	已有依据	src/routes/Voyage/TestEvidenceLog.tsx	分条展示复验读数和状态
+MD042	步骤与可查看记录	独立复核	能否看到退回说明以及对应复验单？	https://mrday.one/zh-CN/docs/watch-it-work	已有依据	src/routes/Voyage/TestEvidenceLog.tsx	复核详情展示意见和引用
+MD043	步骤与可查看记录	报告导出	能否按导入顺序追踪六张演练单？	https://mrday.one/zh-CN/docs/watch-it-work	已有依据	electron/xingchao/seat-evidence-export.ts	导出按序号保存逐条明细
+MD044	步骤与可查看记录	重启与交班	接手人能否按持久化顺序看中断前事件？	https://mrday.one/zh-CN/docs/watch-it-work	已有依据	src/routes/Voyage/MissionHistory.tsx	按事件序号排序
+MD045	步骤与可查看记录	升版重评	历史是否同时说明哪些输入和实测受影响？	https://mrday.one/zh-CN/docs/watch-it-work	部分覆盖	src/routes/Voyage/MissionHistory.tsx	标记旧版和交接影响项，待逐件关联
+MD046	待办汇总与定位	项目与资料授权	能否按项目汇总全部待办并切换项目？	https://mrday.one/zh-CN/docs/task-center	待补能力	src/routes/Voyage/MissionHistory.tsx	历史按任务展示，缺跨任务项目聚合
+MD047	待办汇总与定位	行程需求登记	未接收需求能否直接回到原任务？	https://mrday.one/zh-CN/docs/task-center	部分覆盖	src/routes/Voyage/MissionHistory.tsx	可回对话，缺待收队列
+MD048	待办汇总与定位	输入变更复核	能否只看待重评项并按时间排序？	https://mrday.one/zh-CN/docs/task-center	部分覆盖	src/routes/Voyage/MissionHistory.tsx	有待重评标记，缺状态筛选
+MD049	待办汇总与定位	传动计算	能否发现久未交卷的传动校核？	https://mrday.one/zh-CN/docs/task-center	待补能力	content-packs/actuator-design-legion/manifest.json	未记录该岗位任务时长
+MD050	待办汇总与定位	建模与装配	前台关闭后能否查看建模进程？	https://mrday.one/zh-CN/docs/task-center	待补能力	content-packs/actuator-design-legion/manifest.json	未集成 CAD 进程管理
+MD051	待办汇总与定位	图纸与 BOM	图纸签审任务能否按等待时间排序？	https://mrday.one/zh-CN/docs/task-center	待补能力	content-packs/actuator-design-legion/manifest.json	暂无图纸签审任务类型
+MD052	待办汇总与定位	DVP&R 编制	能否一眼区分已编制、已执行、待试验？	https://mrday.one/zh-CN/docs/task-center	部分覆盖	src/routes/Voyage/MissionHistory.tsx	可区分任务终态与证据状态，缺总览
+MD053	待办汇总与定位	逐件初测	能否统计当前计划有多少件尚未初测？	https://mrday.one/zh-CN/docs/task-center	部分覆盖	src/routes/Voyage/TestEvidenceLog.tsx	按完整批次提交，缺部分完成计数
+MD054	待办汇总与定位	异常分流	能否把未关闭样件单列并显示数量？	https://mrday.one/zh-CN/docs/task-center	已有依据	src/routes/Voyage/TestEvidenceLog.tsx	有只看未闭环和件数
+MD055	待办汇总与定位	整改登记	能否列出所有计划中待整改的同类问题？	https://mrday.one/zh-CN/docs/task-center	待补能力	src/routes/Voyage/TestEvidenceLog.tsx	列表限当前计划
+MD056	待办汇总与定位	复验	能否找出需要复验但尚未交卷的件？	https://mrday.one/zh-CN/docs/task-center	部分覆盖	src/routes/Voyage/TestEvidenceLog.tsx	有待复验标签，缺跨计划汇总
+MD057	待办汇总与定位	独立复核	能否将所有待复核件汇给当前评审人？	https://mrday.one/zh-CN/docs/task-center	部分覆盖	src/routes/Voyage/TestEvidenceLog.tsx	逐件标记，未按人员聚合
+MD058	待办汇总与定位	报告导出	是否能批量导出选定的未决任务？	https://mrday.one/zh-CN/docs/task-center	待补能力	src/routes/Voyage/TestEvidence.tsx	仅能导出单计划追溯
+MD059	待办汇总与定位	重启与交班	异常中断后能否快速找到要继续的任务？	https://mrday.one/zh-CN/docs/task-center	部分覆盖	src/routes/Voyage/MissionHistory.tsx	有状态和重试入口，缺待接手视图
+MD060	待办汇总与定位	升版重评	过期计划的未结异常是否仍列在总待办？	https://mrday.one/zh-CN/docs/task-center	待补能力	src/routes/Voyage/MissionHistory.tsx	旧记录可见，缺跨版本未结清单
+MD061	中断、纠正与恢复	项目与资料授权	损坏台账的恢复入口是否和正常导出区分？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	src/routes/Voyage/MissionStorage.tsx	仅损坏状态显示恢复
+MD062	中断、纠正与恢复	行程需求登记	退回后能否保留原草稿并重新生成？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	src/routes/Voyage/index.test.tsx	组件测试覆盖保留和重提
+MD063	中断、纠正与恢复	输入变更复核	变更处理中断后旧版还能否重试？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	electron/xingchao/seat-handoff.test.ts	过期回执禁止重试
+MD064	中断、纠正与恢复	传动计算	计算被叫停能否从最后已核输入继续？	https://mrday.one/zh-CN/docs/stop-steer-recover	待补能力	content-packs/actuator-design-legion/manifest.json	没有独立计算检查点
+MD065	中断、纠正与恢复	建模与装配	建模中断后能否确认已保存到哪一步？	https://mrday.one/zh-CN/docs/stop-steer-recover	外部确认	docs/actuator-design-legion/acceptance.md	须从原生文件实际复开核定
+MD066	中断、纠正与恢复	图纸与 BOM	误改 BOM 后能否只撤回本轮条目？	https://mrday.one/zh-CN/docs/stop-steer-recover	待补能力	content-packs/actuator-design-legion/manifest.json	缺物料行级撤回机制
+MD067	中断、纠正与恢复	DVP&R 编制	计划中断后重试能否保持原始来源？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	scripts/actuator-knowledge-electron.ts	隔离重启核对原计划回执
+MD068	中断、纠正与恢复	逐件初测	导入确认时取消能否不交回原文？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	electron/xingchao/mission-file-dialogs.ts	默认取消，取消返回空选择
+MD069	中断、纠正与恢复	异常分流	能否用一份改过读数的同号文件消除异常？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	electron/xingchao/seat-evidence.ts	重复标识冲突，原异常保留
+MD070	中断、纠正与恢复	整改登记	措施填错能否留下可追溯的订正说明？	https://mrday.one/zh-CN/docs/stop-steer-recover	部分覆盖	electron/xingchao/seat-evidence.ts	可多轮整改，缺已入账单据勘误
+MD071	中断、纠正与恢复	复验	首次复验仍失败时重启会不会跳过整改？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	scripts/actuator-knowledge-electron.ts	重启后仍核对待整改状态
+MD072	中断、纠正与恢复	独立复核	复核退回后是否允许再次直接接受？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	electron/xingchao/seat-evidence.test.ts	要求先提交新整改和复验
+MD073	中断、纠正与恢复	报告导出	另存时取消或重名是否破坏旧文件？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	electron/xingchao/mission-file-dialogs.test.ts	导出测试约束新文件和目标路径
+MD074	中断、纠正与恢复	重启与交班	重复重启是否生成多个中断终态？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	electron/xingchao/mission-service.test.ts	活动运行只恢复一次
+MD075	中断、纠正与恢复	升版重评	选择文件期间计划升版能否安全退出导入？	https://mrday.one/zh-CN/docs/stop-steer-recover	已有依据	electron/xingchao/mission-evidence.test.ts	主进程重新检查版次
+MD076	自动核验与可疑输入	项目与资料授权	知识文件被替换后能否检测？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	electron/xingchao/actuator-knowledge.ts	校验固定清单、长度和摘要
+MD077	自动核验与可疑输入	行程需求登记	单位、行程和公差能否在提交前校验？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	src/domain/xingchao/seat-handoff.ts	仅接受约定单位和合理十进制范围
+MD078	自动核验与可疑输入	输入变更复核	审核时有人改写待审字段能否识别？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	electron/xingchao/seat-handoff.ts	必须对应原待评输入
+MD079	自动核验与可疑输入	传动计算	传动比与效率逐级计算能否自动交叉检查？	https://mrday.one/zh-CN/docs/auto-checks	待补能力	docs/actuator-design-legion/knowledge.md	有方法说明，缺可执行复算器
+MD080	自动核验与可疑输入	建模与装配	无真实装配数据时能否确认没有干涉？	https://mrday.one/zh-CN/docs/auto-checks	外部确认	docs/actuator-design-legion/acceptance.md	需原生装配和检测输出
+MD081	自动核验与可疑输入	图纸与 BOM	零件明细与 BOM 数量是否自动比对？	https://mrday.one/zh-CN/docs/auto-checks	待补能力	content-packs/actuator-design-legion/manifest.json	缺结构化图纸核对器
+MD082	自动核验与可疑输入	DVP&R 编制	提交者能否自行覆盖上游行程判据？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	electron/xingchao/seat-dvp.ts	主进程取已接收输入计算上下限
+MD083	自动核验与可疑输入	逐件初测	边界外极小偏差是否被二进制舍入吞掉？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	electron/xingchao/seat-evidence.test.ts	精确十进制边界测试
+MD084	自动核验与可疑输入	异常分流	能否避免用整批均值掩盖单件失败？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	electron/xingchao/seat-evidence.ts	独立计算每件状态
+MD085	自动核验与可疑输入	整改登记	整改原因是占位文字时会否被接受？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	electron/xingchao/seat-evidence.ts	严格字段和常见占位词检查
+MD086	自动核验与可疑输入	复验	复验换设备后能否沿用原区间直接闭环？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	electron/xingchao/seat-evidence.ts	核对配置、方法和设备
+MD087	自动核验与可疑输入	独立复核	复核人改写为同名大小写能否绕过独立性？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	electron/xingchao/seat-evidence.test.ts	规范化后检查人员标识
+MD088	自动核验与可疑输入	报告导出	导出时是否仍保留两次低于下限的记录？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	electron/xingchao/seat-evidence-export.test.ts	导出测试逐次比较
+MD089	自动核验与可疑输入	重启与交班	恢复时改动原始试验内容能否发现？	https://mrday.one/zh-CN/docs/auto-checks	已有依据	electron/xingchao/mission-evidence.test.ts	重新计算文件摘要和顺序
+MD090	自动核验与可疑输入	升版重评	需求更新后能否自动给出全部再验证范围？	https://mrday.one/zh-CN/docs/auto-checks	部分覆盖	electron/xingchao/seat-handoff.test.ts	过期拦截已测，范围推导待补
+MD091	数值来源与重算	项目与资料授权	从知识条目能否定位到受控资料？	https://mrday.one/zh-CN/docs/data-pages	部分覆盖	electron/xingchao/actuator-knowledge.ts	有公开来源标识，私有原件不随包公开
+MD092	数值来源与重算	行程需求登记	行程能否追到规范条款和原文所在行？	https://mrday.one/zh-CN/docs/data-pages	部分覆盖	electron/xingchao/seat-handoff.ts	可填依据，未绑定具体原文件行
+MD093	数值来源与重算	输入变更复核	变更值可否回看原来哪一项不同？	https://mrday.one/zh-CN/docs/data-pages	已有依据	src/routes/Voyage/index.tsx	可追字段前后值
+MD094	数值来源与重算	传动计算	齿数或模数结果能否点开输入单元格？	https://mrday.one/zh-CN/docs/data-pages	待补能力	docs/actuator-design-legion/knowledge.md	缺计算工作簿和单元格关联
+MD095	数值来源与重算	建模与装配	壁厚、间隙能否定位到模型版本和特征？	https://mrday.one/zh-CN/docs/data-pages	待补能力	content-packs/actuator-design-legion/manifest.json	缺模型特征索引
+MD096	数值来源与重算	图纸与 BOM	BOM 汇总值能否下钻至零件号和用量？	https://mrday.one/zh-CN/docs/data-pages	待补能力	content-packs/actuator-design-legion/manifest.json	没有物料层级数据页
+MD097	数值来源与重算	DVP&R 编制	计划公差区间能否由已接收需求重算？	https://mrday.one/zh-CN/docs/data-pages	已有依据	electron/xingchao/seat-dvp.ts	从需求行程公差导出两端限值
+MD098	数值来源与重算	逐件初测	初测数字能否直接跳到 JSON 记录行？	https://mrday.one/zh-CN/docs/data-pages	部分覆盖	src/routes/Voyage/TestEvidenceLog.tsx	有原单、人员和摘要，缺一键定位
+MD099	数值来源与重算	异常分流	查某件超差能否同时看到初值和当前值？	https://mrday.one/zh-CN/docs/data-pages	已有依据	src/routes/Voyage/TestEvidenceLog.tsx	按样件切换读数和流水
+MD100	数值来源与重算	整改登记	能否沿整改单查到触发整改的报告？	https://mrday.one/zh-CN/docs/data-pages	已有依据	electron/xingchao/seat-evidence.ts	按异常编号和样件编号关联
+MD101	数值来源与重算	复验	复验值能否追到该件最新一轮措施？	https://mrday.one/zh-CN/docs/data-pages	已有依据	electron/xingchao/seat-evidence.ts	复验引用当前有效整改单
+MD102	数值来源与重算	独立复核	闭环能否定位到明确的复验编号和处置？	https://mrday.one/zh-CN/docs/data-pages	已有依据	electron/xingchao/seat-evidence-export.ts	复核表保存两者和意见
+MD103	数值来源与重算	报告导出	导出后源数据补充能否自动同步？	https://mrday.one/zh-CN/docs/data-pages	部分覆盖	electron/xingchao/seat-evidence-export.ts	Markdown 为独立快照，须重新导出
+MD104	数值来源与重算	重启与交班	恢复时是否按导入记录重算最新状态？	https://mrday.one/zh-CN/docs/data-pages	已有依据	electron/xingchao/evidence-history.ts	从原始内容重放
+MD105	数值来源与重算	升版重评	是否有跨版一览表区分沿用与须重测的数字？	https://mrday.one/zh-CN/docs/data-pages	待补能力	src/routes/Voyage/MissionHistory.tsx	现有历史分版查看
+MD106	文档修订与缺项	项目与资料授权	是否提供可填写的受控输入起点？	https://mrday.one/zh-CN/docs/living-docs	部分覆盖	src/routes/Voyage/index.tsx	航海图可填示例，缺模板审批版本
+MD107	文档修订与缺项	行程需求登记	空白依据能否保持缺项而不自动编造？	https://mrday.one/zh-CN/docs/living-docs	已有依据	src/domain/xingchao/seat-handoff.ts	缺项进入问题列表
+MD108	文档修订与缺项	输入变更复核	已接收的输入能否被原位改写？	https://mrday.one/zh-CN/docs/living-docs	已有依据	electron/xingchao/seat-handoff.ts	同版冲突有拦截
+MD109	文档修订与缺项	传动计算	能否给计算书中一个假设单独批注？	https://mrday.one/zh-CN/docs/living-docs	待补能力	docs/actuator-design-legion/knowledge.md	缺计算书批注和解决状态
+MD110	文档修订与缺项	建模与装配	模型截图能否跟随设计说明版本修订？	https://mrday.one/zh-CN/docs/living-docs	待补能力	content-packs/actuator-design-legion/manifest.json	缺图文关联版本链
+MD111	文档修订与缺项	图纸与 BOM	图纸注释能否带出对应的 BOM 变更？	https://mrday.one/zh-CN/docs/living-docs	待补能力	content-packs/actuator-design-legion/manifest.json	缺图纸批注转任务
+MD112	文档修订与缺项	DVP&R 编制	编制后的 DVP&R 能否直接局部修订？	https://mrday.one/zh-CN/docs/living-docs	部分覆盖	electron/xingchao/seat-dvp.ts	可生成 Markdown，改动通过升版
+MD113	文档修订与缺项	逐件初测	初测模板能否把缺失读数保留为空白？	https://mrday.one/zh-CN/docs/living-docs	已有依据	electron/xingchao/evidence-history.ts	生成逐件空字段
+MD114	文档修订与缺项	异常分流	超差件能否从画面直接生成处理文件？	https://mrday.one/zh-CN/docs/living-docs	部分覆盖	src/routes/Voyage/TestEvidence.tsx	可以导出模板，不能页内编辑
+MD115	文档修订与缺项	整改登记	措施文档能否自动带入上轮失败编号？	https://mrday.one/zh-CN/docs/living-docs	已有依据	electron/xingchao/evidence-history.ts	根据当前样件填充
+MD116	文档修订与缺项	复验	复验文档是否只带原样件编号？	https://mrday.one/zh-CN/docs/living-docs	已有依据	electron/xingchao/evidence-history.ts	仅一个待复验样件
+MD117	文档修订与缺项	独立复核	审阅意见能否标注到特定值和文档段落？	https://mrday.one/zh-CN/docs/living-docs	部分覆盖	electron/xingchao/seat-evidence.ts	可按单据留意见，缺段落锚点
+MD118	文档修订与缺项	报告导出	能否将追溯文件原生同步为 Word？	https://mrday.one/zh-CN/docs/living-docs	待补能力	electron/xingchao/seat-evidence-export.ts	专用导出当前是 Markdown
+MD119	文档修订与缺项	重启与交班	重启后能否恢复尚未提交的文档编辑？	https://mrday.one/zh-CN/docs/living-docs	部分覆盖	src/routes/Voyage/MissionStorage.tsx	备份保存已提交记录，未含外部编辑
+MD120	文档修订与缺项	升版重评	计划内容改变时是否必须产生新版？	https://mrday.one/zh-CN/docs/living-docs	已有依据	electron/xingchao/seat-dvp.ts	同版本的输入和来源不可改
+MD121	显式指向资料	项目与资料授权	能否只带入允许的知识文档？	https://mrday.one/zh-CN/docs/at-mentions	部分覆盖	electron/xingchao/actuator-knowledge.ts	军团固定集校验，缺单篇交接选择
+MD122	显式指向资料	行程需求登记	一条行程需求能否直接引用原条文所在页？	https://mrday.one/zh-CN/docs/at-mentions	部分覆盖	src/domain/xingchao/seat-handoff.ts	可写依据，缺可点击原件引用
+MD123	显式指向资料	输入变更复核	复核结论能否锁定被评的那条回执？	https://mrday.one/zh-CN/docs/at-mentions	已有依据	electron/xingchao/seat-handoff.ts	保留被评任务编号
+MD124	显式指向资料	传动计算	传动计算能否显式引用载荷谱某一行？	https://mrday.one/zh-CN/docs/at-mentions	部分覆盖	docs/actuator-design-legion/knowledge.md	有输入方法，缺结构化行引用
+MD125	显式指向资料	建模与装配	装配审查能否直接选择零件版本？	https://mrday.one/zh-CN/docs/at-mentions	待补能力	content-packs/actuator-design-legion/manifest.json	没有原生零件选择器
+MD126	显式指向资料	图纸与 BOM	图纸审查能否同时引用两个修订版 BOM？	https://mrday.one/zh-CN/docs/at-mentions	待补能力	content-packs/actuator-design-legion/manifest.json	表单缺双版本引用
+MD127	显式指向资料	DVP&R 编制	编制计划时是否只接受被点名的完整 DV 编号？	https://mrday.one/zh-CN/docs/at-mentions	已有依据	electron/xingchao/seat-dvp.ts	严格匹配军团交付验证项
+MD128	显式指向资料	逐件初测	原始 PDF 是否必须由本人另选？	https://mrday.one/zh-CN/docs/at-mentions	已有依据	electron/xingchao/evidence-files.ts	不使用报告提供的文件路径
+MD129	显式指向资料	异常分流	查找异常样件能否收窄后续条目？	https://mrday.one/zh-CN/docs/at-mentions	已有依据	src/routes/Voyage/TestEvidenceLog.tsx	按样件过滤对应记录
+MD130	显式指向资料	整改登记	从异常发起整改能否自动引用本次失败？	https://mrday.one/zh-CN/docs/at-mentions	已有依据	electron/xingchao/evidence-history.ts	模板包含失败单号
+MD131	显式指向资料	复验	复验是否预选正确的整改单？	https://mrday.one/zh-CN/docs/at-mentions	已有依据	electron/xingchao/evidence-history.ts	按相同样件的上一关联单号带入
+MD132	显式指向资料	独立复核	能否避免复核时误指同一件的早期复验？	https://mrday.one/zh-CN/docs/at-mentions	已有依据	electron/xingchao/evidence-history.ts	模板只引用最新待复核单号
+MD133	显式指向资料	报告导出	能否把报告中的来源带到原件指定页？	https://mrday.one/zh-CN/docs/at-mentions	部分覆盖	electron/xingchao/seat-evidence-export.ts	有原始依据，缺页面跳转
+MD134	显式指向资料	重启与交班	找回中断工作时是否有原对话入口？	https://mrday.one/zh-CN/docs/at-mentions	已有依据	src/routes/Voyage/MissionHistory.tsx	有会话编号时提供打开操作
+MD135	显式指向资料	升版重评	能否从旧版直接定位最新版试验任务？	https://mrday.one/zh-CN/docs/at-mentions	部分覆盖	src/routes/Voyage/MissionHistory.tsx	可看过期原因，缺跨版定位
+MD136	项目记忆与历史边界	项目与资料授权	额外放进知识目录的文件会否被静默带入？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/actuator-knowledge.ts	固定文件清单约束读取
+MD137	项目记忆与历史边界	行程需求登记	同一需求号跨项目是否混用基线？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/seat-handoff.test.ts	测试覆盖不同项目隔离
+MD138	项目记忆与历史边界	输入变更复核	重提已评版本能否保留原复核人和依据？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/seat-handoff.ts	已接收的回执禁止换证
+MD139	项目记忆与历史边界	传动计算	已用过的计算假设会否区分适用范围？	https://mrday.one/zh-CN/docs/memory	部分覆盖	docs/actuator-design-legion/knowledge.md	知识提供方法，缺项目假设生效期
+MD140	项目记忆与历史边界	建模与装配	曾经复开成功能否代替当前版复开？	https://mrday.one/zh-CN/docs/memory	外部确认	docs/actuator-design-legion/acceptance.md	需要与当前版本对应的检查记录
+MD141	项目记忆与历史边界	图纸与 BOM	新项目是否能主动排除旧 BOM 默认料号？	https://mrday.one/zh-CN/docs/memory	待补能力	content-packs/actuator-design-legion/manifest.json	缺项目物料引用及撤销机制
+MD142	项目记忆与历史边界	DVP&R 编制	能否保留计划生成时的知识绑定？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/seat-dvp.ts	保留上游知识版本摘要
+MD143	项目记忆与历史边界	逐件初测	是否能重放初测时的原始 JSON？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/evidence-history.ts	记录保留原文和摘要
+MD144	项目记忆与历史边界	异常分流	两件并发超差时是否会混用上轮状态？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/seat-evidence.ts	每件单独维护状态和日期
+MD145	项目记忆与历史边界	整改登记	二次整改是否仍引用首轮初测？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/seat-evidence.ts	要求本轮最近失败单号
+MD146	项目记忆与历史边界	复验	末次合格会不会覆盖前次失败？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/seat-evidence-export.ts	保留历次复验单
+MD147	项目记忆与历史边界	独立复核	退回后是否还记得应针对哪份复验？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/seat-evidence.ts	退回保持复验编号
+MD148	项目记忆与历史边界	报告导出	备份前用户能否看清会保存什么？	https://mrday.one/zh-CN/docs/memory	部分覆盖	src/routes/Voyage/MissionStorage.tsx	说明含原文，缺字段级选择
+MD149	项目记忆与历史边界	重启与交班	从备份能否恢复原来各次尝试？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/mission-backup.test.ts	完整台账导出恢复有测试
+MD150	项目记忆与历史边界	升版重评	旧知识变化时能否避免悄悄沿用？	https://mrday.one/zh-CN/docs/memory	已有依据	electron/xingchao/mission-knowledge.test.ts	变更后重试被拦截
+MD151	授权与专业签核	项目与资料授权	用户授予工具访问是否同时获得工程批准？	https://mrday.one/zh-CN/docs/approvals	部分覆盖	electron/chat/node.ts	工具审批独立，未接企业签核
+MD152	授权与专业签核	行程需求登记	推荐团队是否必须经确认才派发？	https://mrday.one/zh-CN/docs/approvals	已有依据	src/routes/Voyage/index.tsx	航海图确认后才启动
+MD153	授权与专业签核	输入变更复核	无复核人仅写同意接收是否能提交？	https://mrday.one/zh-CN/docs/approvals	已有依据	electron/xingchao/seat-handoff.ts	缺依据或复核人仍待重评
+MD154	授权与专业签核	传动计算	模型给出的计算结果能否直接签核？	https://mrday.one/zh-CN/docs/approvals	外部确认	docs/actuator-design-legion/acceptance.md	需责任人及独立计算依据
+MD155	授权与专业签核	建模与装配	允许打开原生模型是否可替代模型验收？	https://mrday.one/zh-CN/docs/approvals	外部确认	docs/actuator-design-legion/acceptance.md	须实际重建和核查
+MD156	授权与专业签核	图纸与 BOM	图纸生成后是否已获生产批准？	https://mrday.one/zh-CN/docs/approvals	外部确认	content-packs/actuator-design-legion/manifest.json	岗位和交付清单不授予放行权
+MD157	授权与专业签核	DVP&R 编制	完成编制是否会自动获得试验结论？	https://mrday.one/zh-CN/docs/approvals	已有依据	electron/xingchao/seat-dvp.ts	计划批准和结论均为空
+MD158	授权与专业签核	逐件初测	确认导入前能否看到正式标记和读数？	https://mrday.one/zh-CN/docs/approvals	已有依据	electron/xingchao/mission-file-dialogs.test.ts	对话框测试核对模式与预览
+MD159	授权与专业签核	异常分流	是否能导入自行声明通过的判定？	https://mrday.one/zh-CN/docs/approvals	已有依据	electron/xingchao/seat-evidence.ts	严格字段拒绝外填结论
+MD160	授权与专业签核	整改登记	责任人写了处理措施能否直接关单？	https://mrday.one/zh-CN/docs/approvals	已有依据	electron/xingchao/seat-evidence.ts	整改后必须复验
+MD161	授权与专业签核	复验	最新读数合格是否仍需要人工复核？	https://mrday.one/zh-CN/docs/approvals	已有依据	electron/xingchao/seat-evidence.ts	转入待复核
+MD162	授权与专业签核	独立复核	同名检查能否确认真实人员身份？	https://mrday.one/zh-CN/docs/approvals	外部确认	electron/xingchao/seat-evidence.ts	仅做声明姓名比较，签字资格另核
+MD163	授权与专业签核	报告导出	报告是否区分异常关闭与制造批准？	https://mrday.one/zh-CN/docs/approvals	已有依据	electron/xingchao/seat-evidence-export.ts	输出明确保留批准边界
+MD164	授权与专业签核	重启与交班	恢复受损台账是否默认取消？	https://mrday.one/zh-CN/docs/approvals	已有依据	electron/xingchao/mission-file-dialogs.ts	恢复需明确确认
+MD165	授权与专业签核	升版重评	新版是否能继承旧版批准权限？	https://mrday.one/zh-CN/docs/approvals	部分覆盖	electron/xingchao/seat-handoff.ts	变更到新回执需重评，未接权限名册
+MD166	多会话与任务接续	项目与资料授权	切换文件夹是否能看出原项目归属？	https://mrday.one/zh-CN/docs/sessions	部分覆盖	electron/session/project-store.ts	有项目记录，尚未映射工程代号
+MD167	多会话与任务接续	行程需求登记	连续点击登记是否只有一次有效运行？	https://mrday.one/zh-CN/docs/sessions	已有依据	electron/xingchao/mission-service.test.ts	任务入账有串行和幂等约束
+MD168	多会话与任务接续	输入变更复核	需求原稿和变更复核能否并排审阅？	https://mrday.one/zh-CN/docs/sessions	部分覆盖	src/routes/Voyage/MissionHistory.tsx	运行历史分条展示
+MD169	多会话与任务接续	传动计算	传动路线 A 和 B 能否并行计算再合并？	https://mrday.one/zh-CN/docs/sessions	待补能力	content-packs/actuator-design-legion/manifest.json	缺可合并的计算分支
+MD170	多会话与任务接续	建模与装配	模型对话和装配对话能否各自提交结果？	https://mrday.one/zh-CN/docs/sessions	待补能力	content-packs/actuator-design-legion/manifest.json	缺专业会话级联交付
+MD171	多会话与任务接续	图纸与 BOM	图纸团队接手时能否沿图号恢复原上下文？	https://mrday.one/zh-CN/docs/sessions	待补能力	content-packs/actuator-design-legion/manifest.json	没有图号会话索引
+MD172	多会话与任务接续	DVP&R 编制	计划重试能否找回原来受阻的会话？	https://mrday.one/zh-CN/docs/sessions	已有依据	scripts/actuator-knowledge-electron.ts	按原会话重派并核对回执
+MD173	多会话与任务接续	逐件初测	不回聊天窗口能否在计划历史追加证据？	https://mrday.one/zh-CN/docs/sessions	已有依据	electron/xingchao/mission-service.ts	本地文件操作以任务编号定位
+MD174	多会话与任务接续	异常分流	按样件查看异常是否需要新开会话？	https://mrday.one/zh-CN/docs/sessions	已有依据	src/routes/Voyage/TestEvidenceLog.tsx	组件直接筛选
+MD175	多会话与任务接续	整改登记	多窗口同时登记措施是否会重复执行？	https://mrday.one/zh-CN/docs/sessions	部分覆盖	electron/xingchao/mission-evidence.test.ts	覆盖同实例并发，跨进程未验
+MD176	多会话与任务接续	复验	复验能否串到另一任务的同名样件？	https://mrday.one/zh-CN/docs/sessions	已有依据	electron/xingchao/seat-evidence.ts	完整任务标识严格匹配
+MD177	多会话与任务接续	独立复核	能否给另一会话分配待复核工作？	https://mrday.one/zh-CN/docs/sessions	部分覆盖	src/routes/Voyage/TestEvidence.tsx	可导出模板，缺会话指派
+MD178	多会话与任务接续	报告导出	历史导出是否要求重跑原对话？	https://mrday.one/zh-CN/docs/sessions	已有依据	electron/xingchao/mission-service.ts	从已有台账生成
+MD179	多会话与任务接续	重启与交班	找不到原会话时会否指引重规划？	https://mrday.one/zh-CN/docs/sessions	已有依据	src/routes/Voyage/MissionHistory.test.tsx	界面测试检查原会话缺失
+MD180	多会话与任务接续	升版重评	同版计划在另一任务下能否另起记录？	https://mrday.one/zh-CN/docs/sessions	已有依据	electron/xingchao/mission-evidence.test.ts	阻止同版重复开链
+MD181	方法复用与版本校验	项目与资料授权	技能名称相同但正文不同会否继续加载？	https://mrday.one/zh-CN/docs/skills	已有依据	electron/chat/planning-skill-context.ts	核对已安装技能及实际内核内容
+MD182	方法复用与版本校验	行程需求登记	是否有不靠输入长指令的登记入口？	https://mrday.one/zh-CN/docs/skills	部分覆盖	src/routes/Voyage/index.tsx	有内置模板，尚非独立技能
+MD183	方法复用与版本校验	输入变更复核	团队自定义审核流程能否替换标准复核？	https://mrday.one/zh-CN/docs/skills	部分覆盖	electron/xingchao/seat-handoff.ts	固定复核规则，缺可配置流程
+MD184	方法复用与版本校验	传动计算	指定传动技能是否就能真跑计算软件？	https://mrday.one/zh-CN/docs/skills	部分覆盖	docs/planning-skill-bridge.md	已安装技能可绑定，专业软件需另接
+MD185	方法复用与版本校验	建模与装配	技能说明写能建模是否等价于已重建？	https://mrday.one/zh-CN/docs/skills	外部确认	docs/actuator-design-legion/acceptance.md	执行和验收须另取原生产物
+MD186	方法复用与版本校验	图纸与 BOM	BOM 检查规则能否按图纸标准切换？	https://mrday.one/zh-CN/docs/skills	待补能力	content-packs/actuator-design-legion/manifest.json	岗位声明不含规则包选择
+MD187	方法复用与版本校验	DVP&R 编制	换一种提示模板能否改写计划限值？	https://mrday.one/zh-CN/docs/skills	已有依据	electron/xingchao/seat-dvp.ts	上游输入决定判据
+MD188	方法复用与版本校验	逐件初测	导入内容能否要求更换判定方法？	https://mrday.one/zh-CN/docs/skills	已有依据	electron/xingchao/seat-evidence.ts	必须匹配计划中的方法
+MD189	方法复用与版本校验	异常分流	能否按项目切换不同异常分类方法？	https://mrday.one/zh-CN/docs/skills	部分覆盖	electron/xingchao/seat-evidence.ts	现有按区间判定，缺分类插件
+MD190	方法复用与版本校验	整改登记	能否在整改模板中切换受控的原因分析方法？	https://mrday.one/zh-CN/docs/skills	待补能力	electron/xingchao/evidence-history.ts	目前只提供原因与措施空字段
+MD191	方法复用与版本校验	复验	复验期间能否静默换用新仪器？	https://mrday.one/zh-CN/docs/skills	已有依据	electron/xingchao/seat-evidence.ts	设备须与计划匹配
+MD192	方法复用与版本校验	独立复核	不同风险等级是否支持不同复核策略？	https://mrday.one/zh-CN/docs/skills	待补能力	electron/xingchao/seat-evidence.ts	当前只核同轮独立性
+MD193	方法复用与版本校验	报告导出	能否按不同客户要求套用报告模板？	https://mrday.one/zh-CN/docs/skills	部分覆盖	electron/xingchao/seat-evidence-export.ts	专用固定格式，缺客户模板选择
+MD194	方法复用与版本校验	重启与交班	上次选择的技能消失后是否仍可提交？	https://mrday.one/zh-CN/docs/skills	已有依据	src/routes/Voyage/index.test.tsx	技能不可用时阻止派发
+MD195	方法复用与版本校验	升版重评	知识升版和技能升版是否产生同一重评清单？	https://mrday.one/zh-CN/docs/skills	部分覆盖	electron/xingchao/mission-knowledge.test.ts	知识变更有保护，缺合并清单
+MD196	工具接入与可用性	项目与资料授权	接上工具时能否确认当前任务确实可调用？	https://mrday.one/zh-CN/docs/mcp	部分覆盖	docs/implementation-status.md	有通用连接能力，未见军团逐岗探测
+MD197	工具接入与可用性	行程需求登记	能否从需求系统按编号自动带入受控行程？	https://mrday.one/zh-CN/docs/mcp	部分覆盖	src/domain/xingchao/seat-handoff.ts	支持文本输入，缺需求系统连接
+MD198	工具接入与可用性	输入变更复核	能否向变更系统核实复核单当前状态？	https://mrday.one/zh-CN/docs/mcp	待补能力	electron/xingchao/seat-handoff.ts	主进程核字段，未回查外部系统
+MD199	工具接入与可用性	传动计算	能否把扭矩和转速交给已验证求解器？	https://mrday.one/zh-CN/docs/mcp	待补能力	content-packs/actuator-design-legion/manifest.json	无专业计算接口回执
+MD200	工具接入与可用性	建模与装配	能否确认 SolidWorks 已打开目标装配体？	https://mrday.one/zh-CN/docs/mcp	待补能力	docs/implementation-status.md	尚无专业 CAD 绑定
+MD201	工具接入与可用性	图纸与 BOM	能否从 PDM 读取投产版本物料清单？	https://mrday.one/zh-CN/docs/mcp	待补能力	content-packs/actuator-design-legion/manifest.json	缺 PDM 查询契约
+MD202	工具接入与可用性	DVP&R 编制	计划能否从设备台账取回校准到期日？	https://mrday.one/zh-CN/docs/mcp	部分覆盖	electron/xingchao/seat-dvp.ts	有设备字段，未查校准系统
+MD203	工具接入与可用性	逐件初测	台架原始通道能否直接生成样件读数？	https://mrday.one/zh-CN/docs/mcp	部分覆盖	electron/xingchao/evidence-files.ts	支持受控文件，缺台架采集连接
+MD204	工具接入与可用性	异常分流	是否能把超差同步到质量问题系统？	https://mrday.one/zh-CN/docs/mcp	待补能力	electron/xingchao/seat-evidence.ts	本地状态机尚未外发工单
+MD205	工具接入与可用性	整改登记	能否从质量系统回读措施负责人和证据？	https://mrday.one/zh-CN/docs/mcp	待补能力	electron/xingchao/evidence-history.ts	手工提供整改单
+MD206	工具接入与可用性	复验	复验时软件能否确认实际设备序列号？	https://mrday.one/zh-CN/docs/mcp	外部确认	electron/xingchao/seat-evidence.ts	须核验现场设备与报告
+MD207	工具接入与可用性	独立复核	复核是否支持企业证书身份验证？	https://mrday.one/zh-CN/docs/mcp	外部确认	electron/xingchao/seat-evidence.ts	未接入证书服务
+MD208	工具接入与可用性	报告导出	能否直接上传已授权的受控项目目录？	https://mrday.one/zh-CN/docs/mcp	部分覆盖	electron/xingchao/mission-file-dialogs.ts	可另存本地，缺受控系统投递回执
+MD209	工具接入与可用性	重启与交班	连接恢复时能否核对此前外部操作是否已完成？	https://mrday.one/zh-CN/docs/mcp	待补能力	src/routes/Voyage/MissionHistory.tsx	没有外部动作回执对账
+MD210	工具接入与可用性	升版重评	来源系统变更能否自动通知计划失效？	https://mrday.one/zh-CN/docs/mcp	待补能力	electron/xingchao/seat-dvp.ts	过期判断依赖本机受理的记录
+MD211	定时与事件触发	项目与资料授权	是否能限定只监视项目授权的报告目录？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	docs/implementation-status.md	未见试验目录监测规则
+MD212	定时与事件触发	行程需求登记	受控输入到达后能否提示登记而不自行派发？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	src/routes/Voyage/index.tsx	当前手动选择模板
+MD213	定时与事件触发	输入变更复核	变更待评超时能否提醒复核人？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	electron/xingchao/seat-handoff.ts	未记录到期通知
+MD214	定时与事件触发	传动计算	载荷谱更新是否触发传动复算提醒？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	content-packs/actuator-design-legion/manifest.json	缺载荷谱事件源
+MD215	定时与事件触发	建模与装配	装配版本更新时能否仅提示重查干涉？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	content-packs/actuator-design-legion/manifest.json	缺模型版本监听
+MD216	定时与事件触发	图纸与 BOM	图纸和 BOM 发布不同步能否发出提醒？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	content-packs/actuator-design-legion/manifest.json	没有两类发布事件
+MD217	定时与事件触发	DVP&R 编制	到达计划试验日是否提醒责任人？	https://mrday.one/zh-CN/docs/scheduled-tasks	部分覆盖	electron/xingchao/seat-dvp.ts	保存日期，未按日期调度
+MD218	定时与事件触发	逐件初测	监听到新报告能否仅生成导入候选？	https://mrday.one/zh-CN/docs/scheduled-tasks	部分覆盖	electron/xingchao/evidence-files.ts	手动选择文件和附件
+MD219	定时与事件触发	异常分流	未闭环超差能否按班次生成本地摘要？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	src/routes/Voyage/TestEvidenceLog.tsx	当前筛选限单计划
+MD220	定时与事件触发	整改登记	整改超过承诺日期能否列入催办？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	electron/xingchao/evidence-history.ts	模板无目标完成日期
+MD221	定时与事件触发	复验	达到复验时间后能否提醒原样件待测？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	electron/xingchao/seat-evidence.ts	未设复验日程
+MD222	定时与事件触发	独立复核	复核积压能否提示且不替人做决定？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	electron/xingchao/seat-evidence.ts	待复核状态已有，尚无定时提醒
+MD223	定时与事件触发	报告导出	能否每周生成带基线时间的只读快照？	https://mrday.one/zh-CN/docs/scheduled-tasks	待补能力	electron/xingchao/seat-evidence-export.ts	目前按需导出
+MD224	定时与事件触发	重启与交班	重启后遗漏的定时任务能否只补一次？	https://mrday.one/zh-CN/docs/scheduled-tasks	部分覆盖	electron/xingchao/mission-service.ts	有中断恢复，未提供定时补偿
+MD225	定时与事件触发	升版重评	输入升版时是否只更新受影响计划的提醒？	https://mrday.one/zh-CN/docs/scheduled-tasks	部分覆盖	electron/xingchao/seat-dvp.ts	有过期判断，缺提醒撤销
+MD226	资料流向与披露	项目与资料授权	项目外文件是否会通过军团知识绑定自动进入模型？	https://mrday.one/zh-CN/docs/privacy	已有依据	electron/xingchao/actuator-knowledge.ts	只加载指定应用内知识
+MD227	资料流向与披露	行程需求登记	提交前能否看清发送给模型的全部字段？	https://mrday.one/zh-CN/docs/privacy	部分覆盖	electron/xingchao/seat-handoff.ts	有结构化回执，缺逐字段外发清单
+MD228	资料流向与披露	输入变更复核	复核依据可否只传参考号而不传正文？	https://mrday.one/zh-CN/docs/privacy	部分覆盖	electron/xingchao/seat-handoff.ts	可手填参考编号，未自动脱敏
+MD229	资料流向与披露	传动计算	敏感载荷谱可否发给外部计算服务？	https://mrday.one/zh-CN/docs/privacy	外部确认	docs/actuator-design-legion/knowledge.md	须确认数据来源和授权范围
+MD230	资料流向与披露	建模与装配	能否将原生模型作为公开演练材料？	https://mrday.one/zh-CN/docs/privacy	外部确认	docs/actuator-design-legion/acceptance.md	原始工程资料须独立核准
+MD231	资料流向与披露	图纸与 BOM	可否将含客户料号的 BOM 公开分享？	https://mrday.one/zh-CN/docs/privacy	外部确认	content-packs/actuator-design-legion/manifest.json	需对外发布授权和内容审阅
+MD232	资料流向与披露	DVP&R 编制	验证组是否自动取得整个军团知识库？	https://mrday.one/zh-CN/docs/privacy	已有依据	electron/xingchao/mission-service.ts	独立校验知识绑定，验证任务使用计划
+MD233	资料流向与披露	逐件初测	是否把原始 PDF 的路径和字节写入台账？	https://mrday.one/zh-CN/docs/privacy	已有依据	electron/xingchao/mission-evidence.test.ts	文件测试检查保留摘要且排除原件
+MD234	资料流向与披露	异常分流	查找样件时是否可隐藏无关人员信息？	https://mrday.one/zh-CN/docs/privacy	部分覆盖	src/routes/Voyage/TestEvidenceLog.tsx	筛选样件可用，缺按角色遮蔽
+MD235	资料流向与披露	整改登记	录入整改前能否了解存储范围？	https://mrday.one/zh-CN/docs/privacy	部分覆盖	electron/xingchao/mission-file-dialogs.ts	确认框说明原文保留，缺敏感内容提示
+MD236	资料流向与披露	复验	复验声明附件是否会自动打开报告附带的地址？	https://mrday.one/zh-CN/docs/privacy	已有依据	electron/xingchao/evidence-files.ts	只访问原生选择器指定的文件
+MD237	资料流向与披露	独立复核	导出复核意见能否对外隐藏真实姓名？	https://mrday.one/zh-CN/docs/privacy	部分覆盖	electron/xingchao/seat-evidence-export.ts	保留记录人，尚无匿名副本
+MD238	资料流向与披露	报告导出	导出能否避免覆盖应用配置或原报告？	https://mrday.one/zh-CN/docs/privacy	已有依据	electron/xingchao/mission-file-dialogs.ts	限定应用数据目录之外且不覆盖
+MD239	资料流向与披露	重启与交班	恢复前是否已说明备份包含试验 JSON？	https://mrday.one/zh-CN/docs/privacy	已有依据	src/routes/Voyage/MissionStorage.tsx	界面提示包含原文
+MD240	资料流向与披露	升版重评	旧报告能否生成仅供外部分享的脱敏副本？	https://mrday.one/zh-CN/docs/privacy	待补能力	electron/xingchao/seat-evidence-export.ts	当前按完整追溯输出
+MD241	项目归属与范围	项目与资料授权	一个工程代号能否映射多份授权目录？	https://mrday.one/zh-CN/docs/projects	部分覆盖	electron/session/project-store.ts	会话项目有目录，工程代号未建立映射
+MD242	项目归属与范围	行程需求登记	相同需求号可否在两个项目独立演进？	https://mrday.one/zh-CN/docs/projects	已有依据	electron/xingchao/seat-handoff.ts	按项目和需求组合标识
+MD243	项目归属与范围	输入变更复核	项目甲提交的新版本会否使项目乙失效？	https://mrday.one/zh-CN/docs/projects	已有依据	electron/xingchao/seat-handoff.test.ts	不同项目独立维护
+MD244	项目归属与范围	传动计算	传动计算表是否只读取当前项目输入？	https://mrday.one/zh-CN/docs/projects	待补能力	docs/actuator-design-legion/knowledge.md	无参数工作簿匹配器
+MD245	项目归属与范围	建模与装配	同名 CAD 文件分属两项目时能否拒绝混装？	https://mrday.one/zh-CN/docs/projects	待补能力	content-packs/actuator-design-legion/manifest.json	缺模型路径和项目归属校验
+MD246	项目归属与范围	图纸与 BOM	多目录中的同号图纸能否按项目区分？	https://mrday.one/zh-CN/docs/projects	待补能力	content-packs/actuator-design-legion/manifest.json	无图纸目录索引
+MD247	项目归属与范围	DVP&R 编制	手填另一个项目 DV 项能否套用本项目回执？	https://mrday.one/zh-CN/docs/projects	已有依据	electron/xingchao/seat-dvp.ts	只接受匹配项目和来源
+MD248	项目归属与范围	逐件初测	样件号相同的另一项目报告能否串入？	https://mrday.one/zh-CN/docs/projects	已有依据	electron/xingchao/seat-evidence.ts	校验完整计划标识和运行编号
+MD249	项目归属与范围	异常分流	同号异常能否在全局检索时显示工程归属？	https://mrday.one/zh-CN/docs/projects	部分覆盖	src/routes/Voyage/TestEvidenceLog.tsx	当前按计划查看，缺全局检索
+MD250	项目归属与范围	整改登记	其他项目的整改单能否引用本项目样件？	https://mrday.one/zh-CN/docs/projects	已有依据	electron/xingchao/seat-evidence.ts	整条链先核计划和任务
+MD251	项目归属与范围	复验	同项目不同运行的复验可否直接合并？	https://mrday.one/zh-CN/docs/projects	已有依据	electron/xingchao/seat-evidence.ts	任务编号必须相同
+MD252	项目归属与范围	独立复核	另一个项目的复核能否关闭这里的异常？	https://mrday.one/zh-CN/docs/projects	已有依据	electron/xingchao/seat-evidence.ts	回执须来自目标记录链
+MD253	项目归属与范围	报告导出	收到孤立导出文件时能否识别所属项目？	https://mrday.one/zh-CN/docs/projects	已有依据	electron/xingchao/seat-evidence-export.ts	保留项目和完整需求编号
+MD254	项目归属与范围	重启与交班	能否只备份一个项目的台账？	https://mrday.one/zh-CN/docs/projects	部分覆盖	src/routes/Voyage/MissionStorage.tsx	提供完整备份，缺按项目拆分
+MD255	项目归属与范围	升版重评	能否仅按当前需求源和 DV 认定过期？	https://mrday.one/zh-CN/docs/projects	已有依据	electron/xingchao/seat-dvp.ts	依照身份及 DV 项检索最新记录
+MD256	表格与原始文件	项目与资料授权	能否在导入前预览资料并确认是否可读取？	https://mrday.one/zh-CN/docs/office-files	部分覆盖	electron/chat/artifact-preview.ts	有通用预览，缺工程准入清单
+MD257	表格与原始文件	行程需求登记	能否按工作表和列映射导入需求？	https://mrday.one/zh-CN/docs/office-files	待补能力	src/domain/xingchao/seat-handoff.ts	当前为受控文本字段
+MD258	表格与原始文件	输入变更复核	能否逐行对比两个版本的需求 Excel？	https://mrday.one/zh-CN/docs/office-files	待补能力	src/routes/Voyage/index.tsx	比较已登记值，缺工作簿差异
+MD259	表格与原始文件	传动计算	能否在工作簿预览中验证公式是否已重新计算？	https://mrday.one/zh-CN/docs/office-files	部分覆盖	src/routes/Chat/artifact-spreadsheet-preview.ts	预览不提供独立传动复算
+MD260	表格与原始文件	建模与装配	装配截图放进 PDF 能否作为原生复开记录？	https://mrday.one/zh-CN/docs/office-files	外部确认	docs/actuator-design-legion/acceptance.md	需单独的原生复开证据
+MD261	表格与原始文件	图纸与 BOM	能否按零件号合并重复 BOM 行并标出冲突？	https://mrday.one/zh-CN/docs/office-files	待补能力	content-packs/actuator-design-legion/manifest.json	缺 BOM 专用数据模型
+MD262	表格与原始文件	DVP&R 编制	能否直接生成客户电子表格版 DVP&R？	https://mrday.one/zh-CN/docs/office-files	部分覆盖	electron/xingchao/seat-dvp.ts	现有产物为 Markdown
+MD263	表格与原始文件	逐件初测	能否从 PDF 自动提取每件实测值？	https://mrday.one/zh-CN/docs/office-files	部分覆盖	electron/xingchao/evidence-files.ts	读取文件头并校验摘要，不抽取读数
+MD264	表格与原始文件	异常分流	能否把筛选的未结异常另存成 Excel？	https://mrday.one/zh-CN/docs/office-files	部分覆盖	src/routes/Voyage/TestEvidenceLog.tsx	可筛选，缺电子表格导出
+MD265	表格与原始文件	整改登记	整改单是否支持从客户表单批量映射？	https://mrday.one/zh-CN/docs/office-files	部分覆盖	electron/xingchao/evidence-history.ts	已有 JSON 模板，缺客户表单适配
+MD266	表格与原始文件	复验	选错复验 PDF 能否识别？	https://mrday.one/zh-CN/docs/office-files	已有依据	electron/xingchao/evidence-files.ts	对照填报摘要计算实际文件摘要
+MD267	表格与原始文件	独立复核	电子签字图片能否证明有权复核？	https://mrday.one/zh-CN/docs/office-files	外部确认	docs/seat-evidence.md	仍需独立核对身份和签字权限
+MD268	表格与原始文件	报告导出	追溯报告能否原生导出带分页的 PDF？	https://mrday.one/zh-CN/docs/office-files	部分覆盖	electron/xingchao/seat-evidence-export.ts	专用导出为 Markdown
+MD269	表格与原始文件	重启与交班	台账恢复后能否取回原始 PDF？	https://mrday.one/zh-CN/docs/office-files	部分覆盖	src/routes/Voyage/MissionStorage.tsx	备份含 JSON 原文，PDF 需另行归档
+MD270	表格与原始文件	升版重评	更换外部工作簿后能否自动重新评估？	https://mrday.one/zh-CN/docs/office-files	待补能力	electron/xingchao/seat-dvp.ts	须重新登记更新后的数据
+MD271	交付、审阅与发布	发布目的地	GitHub 推送是否只能到星潮 origin？	https://mrday.one/zh-CN/docs/git	流程约定	docs/weekly-release-policy.md	发布规范限制目标，未证实应用强制执行
+MD272	交付、审阅与发布	分支与标签	发布前能否核对分支与标签同一提交？	https://mrday.one/zh-CN/docs/git	已有依据	docs/weekly-release-policy.md	beta.8 发布门禁同时查 API
+MD273	交付、审阅与发布	演练附件	演练附件是否独立列出 SHA-256？	https://mrday.one/zh-CN/docs/git	部分覆盖	docs/weekly-release-policy.md	清单含四个交付件，清单自身摘要在平台另列
+MD274	交付、审阅与发布	报告一致性	追溯报告是否与应用生成内容一致？	https://mrday.one/zh-CN/docs/git	部分覆盖	electron/xingchao/mission-service.ts	通过 service 导出和附件核验
+MD275	交付、审阅与发布	历史保护	旧版本标签能否保留不被覆盖？	https://mrday.one/zh-CN/docs/git	已有依据	docs/weekly-release-policy.md	采用新的 source-preview 标签
+MD276	交付、审阅与发布	提交前差异	变更复核文档能否在提交前显示差异？	https://mrday.one/zh-CN/docs/git	部分覆盖	src/routes/Voyage/index.tsx	需求界面显示变更字段
+MD277	交付、审阅与发布	历史导出	计划升版后历史导出能否保持只读？	https://mrday.one/zh-CN/docs/git	部分覆盖	electron/xingchao/mission-evidence.test.ts	过期链可导出，不能重试
+MD278	交付、审阅与发布	拉取请求	需求文档和测试结果能否按 PR 关联？	https://mrday.one/zh-CN/docs/git	待补能力	electron/git/node.ts	缺 GitHub PR 任务链
+MD279	交付、审阅与发布	工程审阅	设计输入的提交是否需工程审阅？	https://mrday.one/zh-CN/docs/git	待补能力	electron/xingchao/seat-handoff.ts	已有本地复核结论，缺代码审阅门禁
+MD280	交付、审阅与发布	计算版本	传动计算的输出能否绑定提交 SHA？	https://mrday.one/zh-CN/docs/git	待补能力	content-packs/actuator-design-legion/manifest.json	未有计算产物
+MD281	交付、审阅与发布	资料授权	客户规范未授权时能否阻止发布？	https://mrday.one/zh-CN/docs/git	外部确认	docs/weekly-release-policy.md	需发布前人工审阅敏感内容
+MD282	交付、审阅与发布	演练标识	演练数据能否明确不能当实测证据？	https://mrday.one/zh-CN/docs/git	已有依据	electron/xingchao/seat-evidence-export.ts	指南和报告明确演练边界
+MD283	交付、审阅与发布	发布说明	Release notes 能否区分实测、演练和未完成？	https://mrday.one/zh-CN/docs/git	部分覆盖	docs/weekly-reports/2026-12-31-beta8.md	beta.8 说明已区分
+MD284	交付、审阅与发布	构建记录	构建警告是否会进入交付记录？	https://mrday.one/zh-CN/docs/git	部分覆盖	docs/weekly-reports/2026-12-31-beta8.md	周报保留大分块和弃用警告
+MD285	交付、审阅与发布	安装器验收	安装器升级是否有独立验收门？	https://mrday.one/zh-CN/docs/git	待补能力	docs/weekly-release-policy.md	源码预发布不声称安装器
+MD286	插件、规则与界面绑定	团队技能	能否给执行器团队挂专用核验技能？	https://mrday.one/zh-CN/docs/extensions	部分覆盖	electron/chat/planning-skill-context.ts	内容包有职责和方法，缺可安装团队技能
+MD287	插件、规则与界面绑定	技能升级	核验技能更新能否查摘要和版本？	https://mrday.one/zh-CN/docs/extensions	部分覆盖	electron/chat/planning-skill-context.ts	技能桥接核正文和摘要
+MD288	插件、规则与界面绑定	计算权限	传动计算插件能否限制只读模型？	https://mrday.one/zh-CN/docs/extensions	待补能力	content-packs/actuator-design-legion/manifest.json	缺 CAD 插件权限契约
+MD289	插件、规则与界面绑定	外部工单	插件是否能自动把超差工单发外部系统？	https://mrday.one/zh-CN/docs/extensions	待补能力	electron/xingchao/seat-evidence.ts	没有外部写接口
+MD290	插件、规则与界面绑定	岗位扩展	团队岗位能否从插件定义中增加复算职责？	https://mrday.one/zh-CN/docs/extensions	待补能力	content-packs/actuator-design-legion/manifest.json	内容包固定六人
+MD291	插件、规则与界面绑定	提醒设置	用户能否无需改源码关闭某条复核提醒？	https://mrday.one/zh-CN/docs/extensions	部分覆盖	src/routes/Voyage/index.tsx	没有规则开关
+MD292	插件、规则与界面绑定	主题对比度	样件状态颜色在高对比度下是否清晰？	https://mrday.one/zh-CN/docs/extensions	部分覆盖	src/styles/stillwater.css	仍待桌面视觉扩展
+MD293	插件、规则与界面绑定	任务排序	任务列表是否可自定义按样件排序？	https://mrday.one/zh-CN/docs/extensions	部分覆盖	src/routes/Voyage/TestEvidenceLog.tsx	当前筛选和固定日期顺序
+MD294	插件、规则与界面绑定	模型导航	设计输入页面能否点选模型特征跳转？	https://mrday.one/zh-CN/docs/extensions	待补能力	content-packs/actuator-design-legion/manifest.json	无模型索引绑定
+MD295	插件、规则与界面绑定	图纸差异	图纸页面能否高亮变更标记？	https://mrday.one/zh-CN/docs/extensions	待补能力	content-packs/actuator-design-legion/manifest.json	缺图纸预览
+MD296	插件、规则与界面绑定	运行编号	追溯记录是否可直接复制运行编号？	https://mrday.one/zh-CN/docs/extensions	部分覆盖	src/routes/Voyage/TestEvidence.tsx	界面提供 select-all
+MD297	插件、规则与界面绑定	空数据	空数据是否仍提示导出入口？	https://mrday.one/zh-CN/docs/extensions	部分覆盖	src/routes/Voyage/TestEvidence.tsx	无证据时仅显示初测模板
+MD298	插件、规则与界面绑定	已结样件	已闭环样件是否隐藏误导性下一步？	https://mrday.one/zh-CN/docs/extensions	已有依据	src/routes/Voyage/TestEvidence.tsx	关闭状态不提供模板
+MD299	插件、规则与界面绑定	批量重评	旧版条目能否批量标记为需重评？	https://mrday.one/zh-CN/docs/extensions	待补能力	src/routes/Voyage/MissionHistory.tsx	单条过期，缺批量标记
+MD300	插件、规则与界面绑定	差异导出	变更对照是否支持导出审阅附件？	https://mrday.one/zh-CN/docs/extensions	部分覆盖	src/routes/Voyage/TestEvidence.tsx	有历史文本，缺专用差异导出

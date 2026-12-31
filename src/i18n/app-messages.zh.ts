@@ -52,6 +52,12 @@ export const zhCNMessages = {
   "supply.title": "补给仓",
   "supply.description": "安装和管理航海团、角色、主题与声音资源。补给包只包含声明式内容，不获得自动执行代码的权限。",
   "supply.install": "导入补给包",
+  "supply.legion": "智能执行器开发舰队 · 1.0.1",
+  "supply.legionIntro":
+    "随应用提供六人执行器设计军团。先安装，再确认选用。支持需求交接、传动初算、试验计划与异常追溯，无需另行下载。",
+  "supply.legionInstalled": "本机已有同编号版本，请核对来源。确认选用后，在航海图登记行程需求。",
+  "supply.addLegion": "安装随附军团",
+  "supply.enableLegion": "选用执行器军团",
   "supply.security": "所有补给包都由主进程检查版本、路径、文件类型、大小和 SHA-256 校验和，并原子安装到应用私有目录。",
   "supply.selectionNotice":
     "选用补给包仅会保存你希望使用的版本，并不等于内容已经激活。只有通过运行时校验与投影后，航海团、编制、路由信号、任务规划和调色板主题才会激活；失败时继续使用可信内置舰队。路径、任意资产、声音、Skills、完整 persona、工具声明和系统提示词 roster 注入仍未激活。",
@@ -1752,6 +1758,8 @@ export const zhCNMessages = {
   "aria.expandConnections": "展开连接面板",
   "aria.collapseConnections": "收起连接面板",
   "missionHistory.title": "任务运行历史",
+  "missionHistory.search": "搜索项目、样件或单据",
+  "missionHistory.searchPlaceholder": "例如：SEAT-97、S2-003、整改单",
   "missionHistory.retryInHistory": "这是航海图任务，请在运行历史中确认重新执行。",
   "missionHistory.retryAfterConnection": "连接完成后，请回到航海图的运行历史确认重新执行；此任务不会自动重放。",
   "missionHistory.description": "记录每次执行与中断；本轮执行结束不代表成果已验收。",
@@ -1793,7 +1801,7 @@ export const zhCNMessages = {
   ...skillsMessages["zh-CN"],
   "missionStorage.title": "任务记录备份",
   "missionStorage.retention":
-    "任务记录不会自动删除。备份含任务目标、执行蓝图、事件和已导入的试验 JSON 原文，不含 PDF 原件、对话、其他附件或 API Key。请妥善保存。",
+    "任务记录不会自动删除。备份含任务目标、执行蓝图、项目便笺、事件和已导入的试验 JSON 原文，不含 PDF 原件、对话、其他附件或 API Key。请妥善保存。",
   "missionStorage.usage": "当前保留 {count} 条记录，容量上限 {max} 条。",
   "missionStorage.capacity": "任务记录接近容量限制，请先导出备份。导出不会清空记录；达到容量上限后无法新增任务记录。",
   "missionStorage.pending": "有记录尚未保存，请先在运行历史中重试保存，再导出备份。",

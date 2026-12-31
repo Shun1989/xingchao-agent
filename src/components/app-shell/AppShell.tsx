@@ -2362,6 +2362,7 @@ export function AppShell({ auth }: { auth: UseAuth }) {
                     <FleetHarborRoute onOpenVoyage={() => setRoute("voyage")} />
                   ) : route === "voyage" ? (
                     <VoyageRoute
+                      onOpenSupply={() => setRoute("supply")}
                       loadHistory={readMissionHistory}
                       onLaunch={handleMissionLaunch}
                       onRetry={handleMissionRetry}

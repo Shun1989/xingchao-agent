@@ -1,3 +1,4 @@
+import type { ProjectReminder } from "../../src/domain/xingchao/actuator-desk.ts"
 import type { DvpReceipt } from "../../src/domain/xingchao/seat-dvp.ts"
 import type { EvidenceFileResult, TestEvidenceSummary } from "../../src/domain/xingchao/seat-evidence.ts"
 import type { SeatHandoff } from "../../src/domain/xingchao/seat-handoff.ts"
@@ -40,6 +41,7 @@ export interface MissionRunEvent {
 }
 
 export interface MissionRunSummary {
+  reminder?: ProjectReminder
   evidence?: TestEvidenceSummary
   dvp?: DvpReceipt
   dvpStale?: string
@@ -101,6 +103,9 @@ export const MissionRunService = defineService<{
     importTestEvidence(runId: string): Promise<EvidenceFileResult>
     exportTestEvidence(runId: string): Promise<EvidenceFileResult>
     exportTestTemplate(runId: string, sampleId?: string): Promise<EvidenceFileResult>
+    exportActuatorImpact(runId: string): Promise<EvidenceFileResult>
+    exportActuatorBrief(runId: string): Promise<EvidenceFileResult>
+    saveProjectReminder(runId: string, reminder: ProjectReminder): Promise<EvidenceFileResult>
   }
 }>(serviceName("mission-run-service"), {
   list: true,
@@ -111,4 +116,7 @@ export const MissionRunService = defineService<{
   importTestEvidence: true,
   exportTestEvidence: true,
   exportTestTemplate: true,
+  exportActuatorImpact: true,
+  exportActuatorBrief: true,
+  saveProjectReminder: true,
 })

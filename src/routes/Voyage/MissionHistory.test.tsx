@@ -36,17 +36,22 @@ async function mount(
     onRetry?: (run: MissionRunSummary) => Promise<void>
     error?: MissionHistoryState["error"]
     busy?: string
+    hasDraft?: boolean
   } = {},
 ) {
   const onRetry = options.onRetry ?? vi.fn(async () => undefined)
   const repair = vi.fn(async () => undefined)
   const refresh = vi.fn(async () => undefined)
   const actions = {
+    saveReminder: vi.fn(async (): Promise<EvidenceFileResult> => "done"),
+    exportBrief: vi.fn(async (): Promise<EvidenceFileResult> => "done"),
+    exportImpact: vi.fn(async (): Promise<EvidenceFileResult> => "done"),
     importReport: vi.fn(async (_runId: string): Promise<EvidenceFileResult> => "done"),
     exportTrace: vi.fn(async (_runId: string): Promise<EvidenceFileResult> => "done"),
     exportTemplate: vi.fn(async (_runId: string, _sampleId?: string): Promise<EvidenceFileResult> => "done"),
   }
   const open = vi.fn()
+  const draft = vi.fn()
   const history: MissionHistoryState = {
     items,
     loading: false,
@@ -64,6 +69,8 @@ async function mount(
         value={{ locale: "zh-CN", setLocale: () => undefined, t: (key, vars) => translate("zh-CN", key, vars) }}
       >
         <MissionHistoryView
+          hasDraft={options.hasDraft}
+          onDraft={draft}
           history={history}
           fleetRevision={options.fleetRevision ?? "f1"}
           activeSessionId={options.activeSessionId ?? "s1"}
@@ -79,7 +86,7 @@ async function mount(
     if (!button) throw new Error(`Missing button ${label}`)
     await act(async () => button.click())
   }
-  return { host, click, onRetry, repair, open, actions, refresh }
+  return { host, click, onRetry, repair, open, actions, refresh, draft }
 }
 afterEach(() => {
   act(() => root?.unmount())
@@ -302,6 +309,70 @@ function report(decision?: "return" | "accept"): TestEvidenceSummary {
     ],
   }
 }
+
+it("keeps unsaved project notes across project switches and locates the matching report beyond page one", async () => {
+  const makeSource = (identity: string, id: string): MissionRunSummary => ({
+    ...run,
+    goal: seatGoal,
+    runId: id,
+    status: "completed",
+    handoff: {
+      schema: 1,
+      identity,
+      input: { ...plan.requirement, 需求ID: identity.split("/")[1]! },
+      decision: "accepted",
+      issues: [],
+      changedFields: [],
+      affected: [],
+      previousRunId: null,
+      review: null,
+      from: { crewId: "helm-order", agentId: "ho-xulantu" },
+      to: { crewId: "legion", agentId: "reviewer" },
+      delivery: {
+        version: "A",
+        designInputId: "I-01",
+        riskId: "R-01",
+        risk: plan.risk,
+        verificationId: identity + "@A/DV-01",
+        criterion: plan.criterion,
+        measured: null,
+        result: "not-run",
+      },
+    },
+  })
+  const { host, click, actions, draft } = await mount([
+    makeSource("DEMO/SEAT-97", "source"),
+    makeSource("DEMO/SEAT-98", "other"),
+    ...Array.from({ length: 22 }, (_, i) => ({ ...run, runId: "other" + i })),
+    { ...planned, evidence: report() },
+  ])
+  const choose = async (id: string) => {
+    await act(async () =>
+      [...host.querySelectorAll<HTMLButtonElement>(".xc-desk nav button")]
+        .find((b) => b.textContent?.includes(id))!
+        .click(),
+    )
+  }
+  await choose("SEAT-97")
+  const edit = host.querySelector<HTMLTextAreaElement>(".xc-desk textarea")!
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(edit, "跟进复验单号")
+    edit.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await choose("SEAT-98")
+  expect(host.querySelector<HTMLTextAreaElement>(".xc-desk textarea")!.value).toBe("")
+  await click("起草 DVP&R")
+  expect(draft.mock.calls[0]![0]).toContain("DEMO/SEAT-98@A/DV-01")
+  await choose("SEAT-97")
+  expect(host.querySelector<HTMLTextAreaElement>(".xc-desk textarea")!.value).toBe("跟进复验单号")
+  await click("保存便笺")
+  expect(actions.saveReminder).toHaveBeenCalledWith("source", { text: "跟进复验单号", revision: 0, pinned: false })
+  await click("导出六岗交接单")
+  expect(actions.exportBrief).toHaveBeenCalledWith("source")
+  expect(host.querySelector('[data-run="plan-run"]')).toBeNull()
+  await click("查看待复核件")
+  expect(host.querySelectorAll<HTMLDetailsElement>('[data-run="plan-run"] details')[1]!.open).toBe(true)
+})
 
 it("binds the initial template and import to the plan run, serializes clicks and refreshes only after a write", async () => {
   const { host, actions, refresh, click } = await mount([planned])

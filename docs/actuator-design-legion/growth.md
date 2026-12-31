@@ -154,3 +154,9 @@ The fictional B case generated a 22 ± 1 mm plan with an inclusive range of 21 t
 The [sample trace](../seat-evidence.md) preserves adverse observations through correction, retest and independent review. The fictional third unit produced 20.60 mm and 20.90 mm before measuring 22.10 mm. The second observation required another action. The final observation still needed an explicit review decision. The plan snapshot and the acceptance authority remain separate.
 
 The local engineering reference changed since the previous comparison. No new measurements, proprietary material or conclusions from that source entered the application, pack or demo. Only fictional documents were exercised. The original five runtime documents and the 1.0.0 binding remain unchanged.
+
+## 2026-12-31 · CASE-SEAT-CHANGE-01
+
+The [actuator desk](../actuator-desk.md) keeps historical deviations visible after a new requirement or plan is registered. The six-role handover identifies missing evidence and names a responsible discipline. Editable project notes accompany the current handoff locally and remain outside model requests and engineering exports.
+
+A [steady-state worksheet](../actuator-sizing.md) compares a motor operating point with a requested linear force and speed, including both drive efficiencies. Its fictional example fails the force target at the requested speed. No measured efficiency, CAD rebuild, bench result or approval follows from that calculation. See the [qualification cases](../product-benchmark/README.md) for scope and reproducible tests.

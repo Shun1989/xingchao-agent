@@ -10,6 +10,12 @@ export interface EvidenceActions {
   importReport(runId: string): Promise<EvidenceFileResult>
   exportTrace(runId: string): Promise<EvidenceFileResult>
   exportTemplate(runId: string, sampleId?: string): Promise<EvidenceFileResult>
+  exportImpact?(runId: string): Promise<EvidenceFileResult>
+  exportBrief?(runId: string): Promise<EvidenceFileResult>
+  saveReminder?(
+    runId: string,
+    reminder: { text: string; pinned: boolean; revision: number },
+  ): Promise<EvidenceFileResult>
 }
 
 interface Props {
@@ -39,7 +45,9 @@ export function TestEvidence({ plan, runId, evidence, readOnly, disabled, action
   const { locale } = useI18n()
   const t = (zh: string, en: string) => (locale === "zh-CN" ? zh : en)
   const [busy, setBusy] = React.useState(false)
-  const [notice, setNotice] = React.useState<keyof EvidenceActions | Exclude<EvidenceFileResult, "done"> | null>(null)
+  const [notice, setNotice] = React.useState<
+    "importReport" | "exportTrace" | "exportTemplate" | Exclude<EvidenceFileResult, "done"> | null
+  >(null)
   const inFlight = React.useRef(false)
   const canAppend = !readOnly && (!evidence || evidence.status === "open")
   const messages = {
@@ -68,7 +76,7 @@ export function TestEvidence({ plan, runId, evidence, readOnly, disabled, action
     ),
     unavailable: t("文件操作未完成，请刷新后重试。", "File operation failed. Refresh and try again."),
   }
-  const run = async (operation: keyof EvidenceActions, sampleId?: string) => {
+  const run = async (operation: "importReport" | "exportTrace" | "exportTemplate", sampleId?: string) => {
     if (!actions || inFlight.current || disabled || (operation !== "exportTrace" && !canAppend)) return
     inFlight.current = true
     setBusy(true)

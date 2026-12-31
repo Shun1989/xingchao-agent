@@ -245,6 +245,33 @@ function expectSafeRuntimeFleetSnapshot(
 }
 
 describe("ContentPackServiceImpl", () => {
+  it("adds the bundled six-person roster offline and leaves its selection under native confirmation", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "legion-local-"))
+    temporaryDirectories.push(root)
+    const confirmSelection = vi.fn(async () => true).mockResolvedValueOnce(false)
+    const service = new ContentPackServiceImpl({
+      confirmSelection,
+      confirmRemoval: async () => true,
+      selectArchivePath: async () => {
+        throw new Error("unexpected picker")
+      },
+      runtimeManager: new ContentPackRuntimeManager({ appVersion: "0.1.0-beta.9", userDataDirectory: root }),
+    })
+    const { id, version, selected, agentCount } = await service.installLegion()
+    expect({ id, version, selected, agentCount }).toEqual({
+      id: "actuator-design-legion",
+      version: "1.0.1",
+      selected: false,
+      agentCount: 6,
+    })
+    expect(await service.setSelection({ id, version, selected: true })).toBe(false)
+    expect((await service.runtimeFleet()).crews).toHaveLength(10)
+    expect(await service.setSelection({ id, version, selected: true })).toBe(true)
+    expect((await service.runtimeFleet()).agents).toHaveLength(66)
+    expect(confirmSelection).toHaveBeenCalledTimes(2)
+    await expect(service.installLegion()).rejects.toThrow()
+    expect((await service.runtimeFleet()).crews).toHaveLength(11)
+  })
   it("keeps archive selection and removal confirmation in the main-process service", async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), "xingchao-pack-service-"))
     temporaryDirectories.push(root)

@@ -99,8 +99,18 @@ const missionRunEventSchema = z
   })
   .strict()
 
+export const reminderSchema = z.strictObject({
+  text: z
+    .string()
+    .max(800)
+    .refine((value) => !/[\p{Cc}\p{Cf}\p{Cs}]/u.test(value.replace(/[\n\t]/gu, ""))),
+  pinned: z.boolean(),
+  revision: z.number().int().nonnegative().safe(),
+})
+
 const persistedMissionRunSchema = z
   .object({
+    reminder: reminderSchema.optional(),
     evidenceSources: z.array(evidenceSourceSchema).min(1).optional(),
     // validateHandoffs checks the entire value against an independent replay below.
     handoff: z.custom<SeatHandoff>((value) => typeof value === "object" && !!value).optional(),
@@ -283,6 +293,14 @@ export function normalizeMissionRunState(value: unknown): PersistedMissionRunSta
     throw new Error("Mission Run event sequence is not contiguous and monotonic")
   }
   validateHandoffs(state.runs)
+  const notedProjects = new Set<string>()
+  for (const run of state.runs) {
+    const identity = run.handoff?.identity
+    if (identity && notedProjects.has(identity)) throw new Error("Obsolete project reminder")
+    if (!run.reminder) continue
+    if (!identity || run.reminder.revision === 0) throw new Error("Invalid project reminder")
+    notedProjects.add(identity)
+  }
   validateDvpHistory(state.runs)
   verifyEvidenceHistory(state)
   return state

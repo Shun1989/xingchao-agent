@@ -1,3 +1,4 @@
+import type { ProjectReminder } from "../../src/domain/xingchao/actuator-desk.ts"
 import type { RuntimeFleetSnapshot } from "../../src/domain/xingchao/runtime-fleet.ts"
 import type { EvidenceFileResult } from "../../src/domain/xingchao/seat-evidence.ts"
 import type { IConnectionService } from "../ipc/connection.ts"
@@ -24,6 +25,9 @@ import type {
 
 import { randomUUID } from "node:crypto"
 import { z } from "zod"
+import { projectBrief } from "../../src/domain/xingchao/actuator-brief.ts"
+import { actuatorProjects } from "../../src/domain/xingchao/actuator-desk.ts"
+import { actuatorImpactMarkdown, buildActuatorImpacts } from "../../src/domain/xingchao/actuator-impact.ts"
 import { missionLaunchPrompt } from "../../src/domain/xingchao/routing.ts"
 import { indexRuntimeFleet } from "../../src/domain/xingchao/runtime-fleet.ts"
 import { isSeatDvp } from "../../src/domain/xingchao/seat-dvp.ts"
@@ -36,6 +40,7 @@ import {
   missionRunBlueprintNodeSchema,
   missionRunBlueprintSchema,
   normalizeMissionRunState,
+  reminderSchema,
   MissionLedgerCorruptError,
   parseMissionBackup,
 } from "./mission-store.ts"
@@ -181,10 +186,21 @@ function originalSession(run: PersistedMissionRun, runs: PersistedMissionRun[]):
   )
 }
 
+function moveReminder(run: PersistedMissionRun, runs: PersistedMissionRun[]) {
+  const identity = run.handoff?.identity
+  if (!identity) return
+  const previous = runs.find((item) => item.handoff?.identity === identity && item.reminder)
+  if (previous?.reminder) {
+    run.reminder = previous.reminder
+    delete previous.reminder
+  }
+}
+
 function publicRun(run: PersistedMissionRun, runs: PersistedMissionRun[] = []): MissionRunSummary {
   const userMessageId = run.events.find((event) => event.type === "mission-started")?.userMessageId
   const sessionId = originalSession(run, runs)
   return {
+    ...(run.reminder ? { reminder: { ...run.reminder } } : {}),
     ...(run.evidenceSources ? { evidence: evidenceSummary(run) } : {}),
     ...(run.handoff ? { handoff: structuredClone(run.handoff), supersededBy: supersededBy(run, runs) } : {}),
     ...(run.dvp
@@ -283,6 +299,7 @@ export class MissionRunServiceImpl {
       }
       const handoff = registerHandoff(mission, state.runs)
       if (handoff) run.handoff = handoff
+      moveReminder(run, state.runs)
       const dvp = registerDvp(mission, state.runs, run.events[0]!.sequence)
       if (dvp) run.dvp = dvp
       await this.#checkDvpBinding(run)
@@ -381,6 +398,7 @@ export class MissionRunServiceImpl {
       }
       const handoff = registerHandoff(next.mission, state.runs)
       if (handoff) next.handoff = handoff
+      moveReminder(next, state.runs)
       if (previous.dvp) next.dvp = structuredClone(previous.dvp)
       state.runs.push(next)
       return { changed: true, value: publicRun(next, state.runs) }
@@ -413,6 +431,26 @@ export class MissionRunServiceImpl {
           ...publicRun(run, state.runs),
           ...(this.#pendingSettlements.has(run.runId) ? { persistencePending: true } : {}),
         }))
+    })
+  }
+
+  /** Editable local notes have no authority over a receipt or a model prompt. */
+  public async saveProjectReminder(runId: string, reminder: ProjectReminder) {
+    const parsed = reminderSchema.safeParse(reminder)
+    if (!parsed.success) throw new Error("invalid")
+    await this.#mutate(async (state) => {
+      const run = state.runs.find((r) => r.runId === runId)
+      const identity = run?.handoff?.identity
+      if (
+        !run ||
+        !identity ||
+        this.#pendingSettlements.has(runId) ||
+        state.runs.findLast((r) => r.handoff?.identity === identity) !== run
+      )
+        throw new Error("stale")
+      if ((run.reminder?.revision ?? 0) !== parsed.data.revision) throw new Error("conflict")
+      run.reminder = { ...parsed.data, text: parsed.data.text.trim(), revision: parsed.data.revision + 1 }
+      return { changed: true, value: publicRun(run, state.runs) }
     })
   }
 
@@ -725,7 +763,7 @@ export interface MissionFileDialogs {
   save(contents: string): Promise<MissionFileResult>
   chooseBackup(): Promise<string | null>
   chooseTestEvidence?(): Promise<PickedEvidence | null>
-  saveTestFile?(contents: string, template: boolean): Promise<MissionFileResult>
+  saveTestFile?(contents: string, template: boolean, purpose?: "impact" | "brief"): Promise<MissionFileResult>
 }
 
 export class MissionRunQueryService
@@ -787,6 +825,29 @@ export class MissionRunQueryService
     return this.#evidenceOperation(async () => {
       if (!this.#files?.saveTestFile) return "unavailable"
       return this.#files.saveTestFile(await this.#manager.testEvidenceFile(runId, false), false)
+    })
+  }
+  public saveProjectReminder(runId: string, reminder: ProjectReminder): Promise<EvidenceFileResult> {
+    return this.#evidenceOperation(async () => {
+      await this.#manager.saveProjectReminder(runId, reminder)
+      return "done"
+    })
+  }
+  public exportActuatorImpact(runId: string): Promise<EvidenceFileResult> {
+    return this.#evidenceOperation(async () => {
+      if (!this.#files?.saveTestFile) return "unavailable"
+      const impact = buildActuatorImpacts(await this.#manager.list()).find((i) => i.runId === runId)
+      if (!impact) return "stale"
+      return this.#files.saveTestFile(actuatorImpactMarkdown(impact), false, "impact")
+    })
+  }
+  public exportActuatorBrief(runId: string): Promise<EvidenceFileResult> {
+    return this.#evidenceOperation(async () => {
+      if (!this.#files?.saveTestFile) return "unavailable"
+      const runs = await this.#manager.list()
+      const project = actuatorProjects(runs).find((p) => p.source.runId === runId)
+      if (!project) return "stale"
+      return this.#files.saveTestFile(projectBrief(project, buildActuatorImpacts(project.runs)), false, "brief")
     })
   }
   public exportTestTemplate(runId: string, sampleId?: string): Promise<EvidenceFileResult> {

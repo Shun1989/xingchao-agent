@@ -100,6 +100,20 @@ afterEach(() => {
 })
 
 describe("SupplyDepotRoute content-pack selection", () => {
+  it("offers local installation only when necessary and requires a separate selection step", async () => {
+    const installLegion = vi.fn()
+    const { host, select } = await renderSupply({ installLegion }, "zh-CN")
+    await act(async () => buttonWithText(host, "安装随附军团")!.click())
+    expect(installLegion).toHaveBeenCalledOnce()
+    expect(select).not.toHaveBeenCalled()
+    const pack = { ...unselectedPack, id: "actuator-design-legion", version: "1.0.1" }
+    const ready = await renderSupply({ items: [builtinPack, pack] }, "zh-CN")
+    expect(buttonWithText(ready.host, "安装随附军团")).toBeUndefined()
+    await act(async () => buttonWithText(ready.host, "选用执行器军团")!.click())
+    expect(ready.select).toHaveBeenCalledExactlyOnceWith(pack.id, pack.version, true)
+    const active = await renderSupply({ items: [builtinPack, { ...pack, selected: true }] }, "zh-CN")
+    expect(buttonWithText(active.host, "选用执行器军团")).toBeUndefined()
+  })
   it("shows truthful runtime-selection status for built-in, selected, and unselected packs", async () => {
     const { host } = await renderSupply()
 

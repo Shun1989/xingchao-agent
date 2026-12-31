@@ -21,6 +21,7 @@ import { useT } from "@/i18n/i18n"
 export function SupplyDepotRoute() {
   const t = useT()
   const packs = useContentPacks()
+  const legion = packs.items.find((p) => p.id === "actuator-design-legion" && p.version === "1.0.1")
 
   return (
     <div className="fleet-route xc-depot h-full overflow-y-auto">
@@ -42,6 +43,22 @@ export function SupplyDepotRoute() {
           </div>
         </section>
 
+        {!packs.loading && !legion?.selected && (
+          <section className="fleet-panel flex flex-wrap items-center justify-between gap-4 p-5">
+            <div className="max-w-2xl min-w-0 space-y-1">
+              <h2 className="text-lg font-semibold">{t("supply.legion")}</h2>
+              <p className="text-sm text-muted-foreground">
+                {t(legion ? "supply.legionInstalled" : "supply.legionIntro")}
+              </p>
+            </div>
+            <Button
+              disabled={!!packs.busy}
+              onClick={() => void (legion ? packs.select(legion.id, legion.version, true) : packs.installLegion())}
+            >
+              {t(legion ? "supply.enableLegion" : "supply.addLegion")}
+            </Button>
+          </section>
+        )}
         <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
           <p className="leading-6 text-muted-foreground">{t("supply.security")}</p>
