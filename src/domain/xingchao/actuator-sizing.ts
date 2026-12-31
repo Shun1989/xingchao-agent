@@ -48,6 +48,30 @@ export interface SizingResult {
   point: MotorPoint | null
 }
 
+// Valid inputs have at most seven decimal places. Compare n × L with
+// 60 × i × v before converting the signed difference to floating point.
+// A generic tolerance would incorrectly pass a small but real deficit.
+function speedAtPoint(inputs: SizingInput) {
+  const scale = 10_000_000n
+  const scaled = (value: string) => {
+    const [integer, fraction = ""] = value.split(".")
+    return BigInt(integer + fraction.padEnd(7, "0"))
+  }
+  const ratio = scaled(inputs.ratio)
+  const actual = scaled(inputs.motorRpm) * scaled(inputs.leadMm)
+  const target = 60n * scaled(inputs.targetMmS)
+  const delta = actual - target * ratio
+  const direct = target * scale
+  const divisor = 60n * ratio * scale
+  return {
+    speedMmS: delta === 0n ? Number(inputs.targetMmS) : Number(actual) / Number(divisor),
+    speedDeltaMmS: Number(delta) / Number(divisor),
+    speedMarginPct: Number(delta * 100n) / Number(target * ratio),
+    maxRatio: delta === 0n ? Number(inputs.ratio) : actual === direct ? 1 : Number(actual) / Number(direct),
+    tooSlowAtDirectDrive: actual < direct,
+  }
+}
+
 export function sizeActuator(raw: SizingInput): { errors: IssueMap; result: SizingResult | null } {
   const values = {} as Record<SizingKey, number>
   const inputs = {} as SizingInput
@@ -77,12 +101,10 @@ export function sizeActuator(raw: SizingInput): { errors: IssueMap; result: Sizi
     const screwRpm = motorRpm / ratio
     const screwTorqueNm = torqueNm * ratio * (gearPct / 100)
     const forceN = (2000 * Math.PI * screwTorqueNm * (screwPct / 100)) / leadMm
-    const speedMmS = (screwRpm * leadMm) / 60
+    const { speedMmS, speedDeltaMmS, speedMarginPct, maxRatio, tooSlowAtDirectDrive } = speedAtPoint(inputs)
     const motorW = (torqueNm * 2 * Math.PI * motorRpm) / 60
     const minRatio = Math.max(1, (targetN * leadMm) / (2000 * Math.PI * torqueNm * totalEfficiency))
-    const maxRatio = (motorRpm * leadMm) / (60 * targetMmS)
-    const forceDeltaN = forceN - targetN,
-      speedDeltaMmS = speedMmS - targetMmS
+    const forceDeltaN = forceN - targetN
     result.point = {
       screwRpm,
       screwTorqueNm,
@@ -91,13 +113,13 @@ export function sizeActuator(raw: SizingInput): { errors: IssueMap; result: Sizi
       forceDeltaN,
       speedDeltaMmS,
       forceMarginPct: (forceDeltaN / targetN) * 100,
-      speedMarginPct: (speedDeltaMmS / targetMmS) * 100,
+      speedMarginPct,
       motorW,
       usefulW: (forceN * speedMmS) / 1000,
       transmittedW: motorW * totalEfficiency,
       minRatio,
       maxRatio,
-      ratioConflict: minRatio > maxRatio,
+      ratioConflict: minRatio === 1 ? tooSlowAtDirectDrive : minRatio > maxRatio,
     }
   }
   return { errors, result }

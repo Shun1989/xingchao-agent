@@ -1,9 +1,15 @@
 import type { ProjectReminder } from "../../src/domain/xingchao/actuator-desk.ts"
 import type { TeamRequest, TeamResult, TeamRun } from "../../src/domain/xingchao/actuator-team.ts"
+import type {
+  EngineeringRequest,
+  EngineeringReceipt,
+  EngineeringResult,
+} from "../../src/domain/xingchao/engineering.ts"
 import type { RuntimeFleetSnapshot } from "../../src/domain/xingchao/runtime-fleet.ts"
 import type { EvidenceFileResult } from "../../src/domain/xingchao/seat-evidence.ts"
 import type { IConnectionService } from "../ipc/connection.ts"
 import type { ActuatorKnowledgeBundle } from "./actuator-knowledge.ts"
+import type { EngineeringService } from "./engineering-service.ts"
 import type {
   AdmitMissionRunRequest,
   FailMissionDispatchRequest,
@@ -36,6 +42,7 @@ import { isSeatDvp } from "../../src/domain/xingchao/seat-dvp.ts"
 import { legionCrew } from "../../src/domain/xingchao/seat-handoff.ts"
 import { ConnectionService } from "../ipc/connection.ts"
 import { ServiceEvent } from "../service-events.ts"
+import { calculateDrive } from "./engineering-packet.ts"
 import { evidenceDigest, evidenceRecord, evidenceSummary, evidenceTemplate } from "./evidence-history.ts"
 import { MissionRunService as MissionRunServiceName } from "./mission-common.ts"
 import {
@@ -767,6 +774,8 @@ export interface PickedEvidence {
 }
 
 export interface MissionFileDialogs {
+  chooseAssembly?(): Promise<string | null>
+  saveEngineering?(bytes: Uint8Array): Promise<MissionFileResult>
   save(contents: string): Promise<MissionFileResult>
   chooseBackup(): Promise<string | null>
   chooseTestEvidence?(): Promise<PickedEvidence | null>
@@ -782,12 +791,19 @@ export class MissionRunQueryService
   readonly #files?: MissionFileDialogs
   #fileOperation = false
   readonly #teams?: ActuatorTeamService
+  readonly #engineering?: EngineeringService
   readonly #offTeam?: () => void
-  public constructor(manager: MissionRunServiceImpl, files?: MissionFileDialogs, teams?: ActuatorTeamService) {
+  public constructor(
+    manager: MissionRunServiceImpl,
+    files?: MissionFileDialogs,
+    teams?: ActuatorTeamService,
+    engineering?: EngineeringService,
+  ) {
     super(MissionRunServiceName)
     this.#manager = manager
     this.#files = files
     this.#teams = teams
+    this.#engineering = engineering
     this.#offTeam = teams?.changed.on((event) => {
       void this.send("teamsChanged", event).catch(() => undefined)
     })
@@ -821,6 +837,52 @@ export class MissionRunQueryService
   }
   public startTeam(input: TeamRequest) {
     return this.#teamAction((team) => team.start(input))
+  }
+  public startEngineeringTeam(id: string) {
+    return this.#teamAction((team) => team.startEngineering(id))
+  }
+  public async engineeringDamageCount() {
+    return this.#engineering?.damageCount ?? 0
+  }
+  public async listEngineering(): Promise<EngineeringReceipt[]> {
+    try {
+      return this.#engineering ? await this.#engineering.list() : []
+    } catch {
+      throw new Error("Engineering records unavailable")
+    }
+  }
+  public async collectEngineering(input: EngineeringRequest): Promise<EngineeringResult> {
+    if (!this.#files?.chooseAssembly || !this.#engineering) return "unavailable"
+    if (this.#fileOperation) return "busy"
+    this.#fileOperation = true
+    try {
+      calculateDrive(input)
+      const selected = await this.#files.chooseAssembly()
+      if (!selected) return "cancelled"
+      const receipt = await this.#engineering.collect(input, selected)
+      void this.send("engineeringChanged", { id: receipt.id }).catch(() => undefined)
+      return "done"
+    } catch (error) {
+      const code = error instanceof Error ? error.message : ""
+      if (code === "unsupported" || code === "invalid" || code === "cad" || code === "stale") return code
+      return "storage"
+    } finally {
+      this.#fileOperation = false
+    }
+  }
+  public async exportEngineering(id: string): Promise<EngineeringResult> {
+    if (!this.#engineering || !this.#files?.saveEngineering) return "unavailable"
+    if (this.#fileOperation) return "busy"
+    this.#fileOperation = true
+    try {
+      const teams = await this.#teams?.list().catch(() => [])
+      const review = teams?.find((run) => run.engineering?.id === id)
+      return await this.#files.saveEngineering(await this.#engineering.archive(id, review))
+    } catch {
+      return "storage"
+    } finally {
+      this.#fileOperation = false
+    }
   }
   public resumeTeam(id: string) {
     return this.#teamAction((team) => team.resume(id))

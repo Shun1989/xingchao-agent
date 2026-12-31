@@ -10,6 +10,7 @@ import {
   specialists,
 } from "../../src/domain/xingchao/actuator-team.ts"
 import { isManagedSeatGoal } from "../../src/domain/xingchao/seat-dvp.ts"
+import { engineeringSchema, engineeringGoal } from "./engineering-packet.ts"
 import { validateTeamOutput } from "./team-model.ts"
 
 const id = z
@@ -50,6 +51,7 @@ const taskSchema = z.strictObject({
   error: failure.optional(),
 })
 const runSchema = teamRequest.extend({
+  engineering: engineeringSchema.optional(),
   id,
   sourceLabel: safeLine.optional(),
   sourceDigest: digest.optional(),
@@ -112,6 +114,7 @@ export function claimDigest(run: TeamRun, task: TeamTask, prior: TeamTask[]) {
     run.sourceRunId,
     run.sourceLabel,
     run.sourceDigest,
+    ...(run.engineering ? [run.engineering.digest] : []),
     task.id,
     task.role,
     task.owner,
@@ -191,6 +194,7 @@ export function parseTeamLedger(raw: unknown): TeamRun[] {
     if (!!row.sourceRunId !== !!row.sourceLabel || !!row.sourceRunId !== !!row.sourceDigest) invalid()
     ids.add(row.id)
     const run = row as TeamRun
+    if (run.engineering && (run.sourceRunId || run.goal !== engineeringGoal(run.engineering))) invalid()
     let last = row.createdAt
     for (const [index, t] of run.tasks.entries()) {
       if (ids.has(t.id) || t.startedAt < last || t.startedAt > row.updatedAt) invalid()

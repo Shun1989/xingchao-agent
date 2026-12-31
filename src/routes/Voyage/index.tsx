@@ -424,7 +424,18 @@ export function VoyageRoute({
               {goal.trim() ? "离开前请先保留并清空草稿。" : ""}
             </p>
           )}
-          <ActuatorSizing onDraft={loadDraft} hasDraft={!!goal.trim() || launching} />
+          <ActuatorSizing
+            onDraft={loadDraft}
+            hasDraft={!!goal.trim() || launching}
+            onEngineeringStarted={
+              legionReady && onOpenSession && onRetry
+                ? () => {
+                    setTeamFocus((id) => id + 1)
+                    document.getElementById("actuator-team")?.scrollIntoView?.({ block: "start" })
+                  }
+                : undefined
+            }
+          />
         </section>
         {onOpenSession && onRetry && <ActuatorTeam goal={goal} ready={legionReady} focusId={teamFocus} />}
         {mission ? (

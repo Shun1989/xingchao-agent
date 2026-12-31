@@ -1,6 +1,7 @@
 import type { SizingInput, SizingKey, SizingResult } from "@/domain/xingchao/actuator-sizing.ts"
 
 import * as React from "react"
+import { EngineeringChecks } from "./EngineeringChecks.tsx"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -18,7 +19,15 @@ const groups = [
   ["候选电机 · 仅反求时两项均留空", ["motorRpm", "torqueNm"]],
 ] as const
 
-export function ActuatorSizing({ onDraft, hasDraft }: { onDraft: (text: string) => void; hasDraft: boolean }) {
+export function ActuatorSizing({
+  onDraft,
+  hasDraft,
+  onEngineeringStarted,
+}: {
+  onDraft: (text: string) => void
+  hasDraft: boolean
+  onEngineeringStarted?: () => void
+}) {
   const id = React.useId()
   const [inputs, setInputs] = React.useState<SizingInput>(empty)
   const [demo, setDemo] = React.useState(false)
@@ -31,84 +40,87 @@ export function ActuatorSizing({ onDraft, hasDraft }: { onDraft: (text: string) 
     setDemo(example)
   }
   return (
-    <details className="min-w-0 space-y-4 border-t pt-3 text-sm leading-relaxed [overflow-wrap:anywhere] tabular-nums">
-      <summary className="cursor-pointer rounded font-semibold focus-visible:ring-2 focus-visible:ring-ring">
-        丝杠执行器选型初算
-      </summary>
-      <p>电机 → 减速器 → 丝杠。按匀速正驱、效率恒定估算。请用同一负载点的转速与扭矩，勿拼接空载转速与堵转扭矩。</p>
-      <div className="flex flex-wrap items-center gap-3">
-        {blank && !demo ? (
-          <Button type="button" variant="outline" onClick={() => reset(true)}>
-            填入演练示例
+    <>
+      <details className="min-w-0 space-y-4 border-t pt-3 text-sm leading-relaxed [overflow-wrap:anywhere] tabular-nums">
+        <summary className="cursor-pointer rounded font-semibold focus-visible:ring-2 focus-visible:ring-ring">
+          丝杠执行器选型初算
+        </summary>
+        <p>电机 → 减速器 → 丝杠。按匀速正驱、效率恒定估算。请用同一负载点的转速与扭矩，勿拼接空载转速与堵转扭矩。</p>
+        <div className="flex flex-wrap items-center gap-3">
+          {blank && !demo ? (
+            <Button type="button" variant="outline" onClick={() => reset(true)}>
+              填入演练示例
+            </Button>
+          ) : (
+            <Button type="button" variant="outline" onClick={() => reset(false)}>
+              清空初算
+            </Button>
+          )}
+          {demo && <span>演练数据 · 修改后仍按演练处理，正式录入前请先清空。</span>}
+        </div>
+        {groups.map(([title, keys]) => (
+          <fieldset key={title} className="min-w-0">
+            <legend className="mb-2 font-medium">{title}</legend>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
+              {keys.map((key) => {
+                const issue = visited[key] ? errors[key] : undefined
+                const fieldId = id + "-" + key
+                return (
+                  <div key={key} className="min-w-0">
+                    <label htmlFor={fieldId}>{sizingFields[key]}</label>
+                    <Input
+                      id={fieldId}
+                      className="mt-1"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      value={inputs[key]}
+                      required={key !== "motorRpm" && key !== "torqueNm"}
+                      aria-invalid={!!issue}
+                      aria-describedby={issue ? fieldId + "-issue" : undefined}
+                      onBlur={() => setVisited((prev) => ({ ...prev, [key]: true }))}
+                      onChange={(event) => setInputs({ ...inputs, [key]: event.target.value })}
+                    />
+                    {issue && (
+                      <p className="mt-1 text-destructive" id={fieldId + "-issue"}>
+                        {issue}
+                      </p>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </fieldset>
+        ))}
+        <div role="status" className="font-medium">
+          {result ? (
+            <>
+              反求电机轴工作点约 {n(result.requiredRpm)} r/min · {n(result.requiredTorqueNm)} N·m ·{" "}
+              {n(result.requiredW)} W
+            </>
+          ) : blank ? (
+            "填写目标和传动链的六项数值即可反求电机需求。"
+          ) : (
+            "待补正　" + (Object.keys(errors) as SizingKey[]).map((key) => sizingFields[key]).join("、")
+          )}
+        </div>
+        {result && <SizingDetails result={result} />}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            disabled={!result || hasDraft}
+            onClick={() => {
+              if (result && !hasDraft) onDraft(sizingDraft(result, demo))
+            }}
+          >
+            起草传动复核任务
           </Button>
-        ) : (
-          <Button type="button" variant="outline" onClick={() => reset(false)}>
-            清空初算
-          </Button>
-        )}
-        {demo && <span>演练数据 · 修改后仍按演练处理，正式录入前请先清空。</span>}
-      </div>
-      {groups.map(([title, keys]) => (
-        <fieldset key={title} className="min-w-0">
-          <legend className="mb-2 font-medium">{title}</legend>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
-            {keys.map((key) => {
-              const issue = visited[key] ? errors[key] : undefined
-              const fieldId = id + "-" + key
-              return (
-                <div key={key} className="min-w-0">
-                  <label htmlFor={fieldId}>{sizingFields[key]}</label>
-                  <Input
-                    id={fieldId}
-                    className="mt-1"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={inputs[key]}
-                    required={key !== "motorRpm" && key !== "torqueNm"}
-                    aria-invalid={!!issue}
-                    aria-describedby={issue ? fieldId + "-issue" : undefined}
-                    onBlur={() => setVisited((prev) => ({ ...prev, [key]: true }))}
-                    onChange={(event) => setInputs({ ...inputs, [key]: event.target.value })}
-                  />
-                  {issue && (
-                    <p className="mt-1 text-destructive" id={fieldId + "-issue"}>
-                      {issue}
-                    </p>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </fieldset>
-      ))}
-      <div role="status" className="font-medium">
-        {result ? (
-          <>
-            反求电机轴工作点约 {n(result.requiredRpm)} r/min · {n(result.requiredTorqueNm)} N·m · {n(result.requiredW)}{" "}
-            W
-          </>
-        ) : blank ? (
-          "填写目标和传动链的六项数值即可反求电机需求。"
-        ) : (
-          "待补正　" + (Object.keys(errors) as SizingKey[]).map((key) => sizingFields[key]).join("、")
-        )}
-      </div>
-      {result && <SizingDetails result={result} />}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="button"
-          disabled={!result || hasDraft}
-          onClick={() => {
-            if (result && !hasDraft) onDraft(sizingDraft(result, demo))
-          }}
-        >
-          起草传动复核任务
-        </Button>
-        <p className="text-muted-foreground">
-          {hasDraft ? "目标框已有内容。请先保留或清空原稿。" : "仅填入目标框，确认执行前请核对输入和来源。"}
-        </p>
-      </div>
-    </details>
+          <p className="text-muted-foreground">
+            {hasDraft ? "目标框已有内容。请先保留或清空原稿。" : "仅填入目标框，确认执行前请核对输入和来源。"}
+          </p>
+        </div>
+      </details>
+      {onEngineeringStarted && <EngineeringChecks result={result} demo={demo} onStarted={onEngineeringStarted} />}
+    </>
   )
 }
 

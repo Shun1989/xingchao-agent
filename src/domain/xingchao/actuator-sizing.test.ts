@@ -48,6 +48,33 @@ it("permits inverse sizing before selecting a motor and withholds all candidate 
   expect(sizingDraft(result!, false)).not.toContain("计算推力")
 })
 
+it("keeps a decimal speed exactly on target at direct drive and through a reduction without masking real shortfalls", () => {
+  for (const [motorRpm, ratio] of [
+    ["100", "1"],
+    ["1000", "10"],
+    ["125", "1.25"],
+  ]) {
+    const base = { ...sizingExample, targetN: "1", motorRpm, ratio, leadMm: "5.1000000" }
+    const point = (targetMmS: string) => sizeActuator({ ...base, targetMmS }).result!.point!
+    const onTarget = point("8.5")
+    expect(onTarget).toMatchObject({
+      speedMmS: 8.5,
+      speedDeltaMmS: 0,
+      speedMarginPct: 0,
+      ratioConflict: false,
+      maxRatio: Number(ratio),
+    })
+    const slower = point("8.5000001")
+    expect(slower.speedDeltaMmS).toBeLessThan(0)
+    expect(slower.speedMarginPct).toBeLessThan(0)
+    expect(slower.ratioConflict).toBe(ratio === "1")
+    const faster = point("8.4999999")
+    expect(faster.speedDeltaMmS).toBeGreaterThan(0)
+    expect(faster.speedMarginPct).toBeGreaterThan(0)
+    expect(faster.ratioConflict).toBe(false)
+  }
+})
+
 it("conserves mechanical power over a range of reductions and drive efficiencies", () => {
   for (const ratio of ["1", "1.5", "32", "107.4"])
     for (const gearPct of ["43.5", "87", "100"])

@@ -44,6 +44,44 @@ it("presents the selected model, full goal and remaining request budget with can
     for (const text of [input.model, input.origin, input.goal, "22"]) expect(options.detail).toContain(text)
   }
 })
+
+it("exports a fresh engineering ZIP only outside application storage and preserves prior bytes", async () => {
+  const { files, root, profile } = await fixture()
+  const choose = (filePath: string) => dialogs.showSaveDialog.mockResolvedValueOnce({ canceled: false, filePath })
+  const data = Buffer.from("archive fixture")
+  choose(path.join(profile, "private.zip"))
+  await expect(files.saveEngineering!(data)).rejects.toThrow("outside")
+  choose(path.join(root, "other.SLDASM"))
+  await expect(files.saveEngineering!(data)).rejects.toThrow("invalid")
+  const file = path.join(root, "demo.zip")
+  choose(file)
+  expect(await files.saveEngineering!(data)).toBe("done")
+  choose(file)
+  await expect(files.saveEngineering!(Buffer.from("other"))).rejects.toThrow()
+  expect(await readFile(file)).toEqual(data)
+})
+
+it("requires a native selection and a separate default-cancel confirmation before inspecting SOLIDWORKS", async () => {
+  const { files, root } = await fixture()
+  if (process.platform !== "win32") {
+    await expect(files.chooseAssembly!()).rejects.toThrow("unsupported")
+    return
+  }
+  const target = path.join(root, "示例.SLDASM")
+  dialogs.showOpenDialog
+    .mockResolvedValueOnce({ canceled: true, filePaths: [] })
+    .mockResolvedValue({ canceled: false, filePaths: [target] })
+  dialogs.showMessageBox.mockResolvedValueOnce({ response: 0 }).mockResolvedValueOnce({ response: 1 })
+  expect(await files.chooseAssembly!()).toBeNull()
+  expect(dialogs.showMessageBox).not.toHaveBeenCalled()
+  expect(await files.chooseAssembly!()).toBeNull()
+  expect(dialogs.showMessageBox.mock.calls[0]?.[0]).toMatchObject({
+    cancelId: 0,
+    defaultId: 0,
+    detail: expect.stringContaining(target),
+  })
+  expect(await files.chooseAssembly!()).toBe(target)
+})
 it("cancelled save and cancelled restore have no file effects", async () => {
   const { files } = await fixture()
   dialogs.showSaveDialog.mockResolvedValueOnce({ canceled: true })

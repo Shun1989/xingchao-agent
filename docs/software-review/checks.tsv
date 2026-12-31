@@ -686,3 +686,28 @@ XC684	六岗并行与统一验收	进度面板能否同时显示交付、复核�
 XC685	六岗并行与统一验收	历史操作能否精确定位当前选中任务并识别过期和暂停记录？	src/routes/Voyage/ActuatorTeam.test.tsx	targets the selected history ID and checks stale, interrupted, blocked and re-focused project runs
 XC686	六岗并行与统一验收	异步刷新乱序或读盘失败时能否保留停止入口？	src/routes/Voyage/ActuatorTeam.test.tsx	ignores delayed reloads and keeps stop available if the latest refresh fails
 XC687	六岗并行与统一验收	发起协作前能否显示服务、目标和剩余预算并默认取消？	electron/xingchao/mission-file-dialogs.test.ts	presents the selected model, full goal and remaining request budget with cancellation as the default
+XC688	原生装配与工程文件验收	能否从原始工作点重算并按实际零件和配置归组，再逐个核对 ZIP 文件？	electron/xingchao/engineering-service.test.ts	recalculates the drive, groups actual instances by file and configuration, and verifies all ZIP entries
+XC689	原生装配与工程文件验收	能否在连接 CAD 前拒绝界面传路径、异常输入与空工作点并响应取消？	electron/xingchao/engineering-service.test.ts	rejects renderer paths, bad numeric inputs, empty motor data and cancelled selections before CAD
+XC690	原生装配与工程文件验收	推力不足或存在实体干涉时能否保留检查回执并在模型调用前拦截验收？	electron/xingchao/engineering-service.test.ts	keeps low force and overlapping solids as negative evidence and blocks paid review before confirmation
+XC691	原生装配与工程文件验收	源文件缺失、实例重复或干涉引用不明时能否避免发布半份结果？	electron/xingchao/engineering-service.test.ts	fails closed on missing, duplicated, unmatched and unsupported CAD data without a partial published packet
+XC692	原生装配与工程文件验收	能否阻止修改工程包、替换交付文件和伪造验收来源？	electron/xingchao/engineering-service.test.ts	rejects edited engineering packets, swapped raw files and forged ordinary team requests
+XC693	原生装配与工程文件验收	确认后、模型调用前能否发现打开的装配已经切换配置？	electron/xingchao/engineering-service.test.ts	checks the current SOLIDWORKS configuration again after consent and before any request
+XC694	原生装配与工程文件验收	六份工作稿、互审与终审能否绑定同一工程包并从目标剔除零件名？	electron/xingchao/engineering-service.test.ts	binds six authors, peers and the lead to one packet while excluding private names from the goal
+XC695	原生装配与工程文件验收	终审模型返回通过但零件文件已修改时能否拒收入账？	electron/xingchao/engineering-service.test.ts	does not accept a changed part even if the final model returned an approval
+XC696	原生装配与工程文件验收	终审回复后解析模型设置期间切换 CAD 配置能否阻止验收？	electron/xingchao/engineering-service.test.ts	rechecks the running CAD configuration after the lead replies and the model is resolved
+XC697	原生装配与工程文件验收	损坏的一份工程快照是否会阻塞其他完好项目和新建检查？	electron/xingchao/engineering-service.test.ts	isolates corrupted snapshots without preventing further checks or verified exports
+XC698	原生装配与工程文件验收	同样数据以不同字段顺序写入后能否得到一致的文件与摘要？	electron/xingchao/engineering-service.test.ts	normalizes input object key order before hashing both the model snapshot and BOM
+XC699	原生装配与工程文件验收	能否按选择路径保留重复零件的不同实例以及小体积正干涉？	electron/xingchao/solidworks-bridge.test.ts	keeps repeated component instances and the full precision of positive overlap volumes from the selected path
+XC700	原生装配与工程文件验收	路径不一致、配置不合法或存在歧义时能否拒绝结果并保护文件名？	electron/xingchao/solidworks-bridge.test.ts	rejects incomplete, out-of-scope or ambiguous selections without leaking the file name
+XC701	原生装配与工程文件验收	无法对应实例、零体积或无效干涉项能否避免误报为无干涉？	electron/xingchao/solidworks-bridge.test.ts	does not treat a malformed, unmatched, or zero-volume clash as a clean inspection
+XC702	原生装配与工程文件验收	不支持的平台、相对路径及网络位置能否在启动探针前被拦截？	electron/xingchao/solidworks-bridge.test.ts	does not start a native probe for unsupported platforms or non-local, relative and non-assembly targets
+XC703	原生装配与工程文件验收	采集工作点是否只提交一次且不会自动发送工程资料？	src/routes/Voyage/EngineeringChecks.test.tsx	sends the explicit local work point once, without a file path or automatic team request
+XC704	原生装配与工程文件验收	用户修改输入后可否继续按所选历史回执导出和验收？	src/routes/Voyage/EngineeringChecks.test.tsx	keeps an older receipt independent of live inputs and targets only its ID for export and team review
+XC705	原生装配与工程文件验收	缺文件、过期、碰撞和性能不足是否都能在界面上阻止验收？	src/routes/Voyage/EngineeringChecks.test.tsx	prevents sending stale, incomplete, colliding or underpowered snapshots even when the issue list is empty
+XC706	原生装配与工程文件验收	工程验收界面能否区分恰等于目标与显示精度以下的真实速度不足？	src/routes/Voyage/EngineeringChecks.test.tsx	accepts exact decimal speed equality and blocks a true deficit smaller than display precision
+XC707	原生装配与工程文件验收	读取历史跳过损坏回执后是否仍可看到提示并继续新建检查？	src/routes/Voyage/EngineeringChecks.test.tsx	warns when corrupt history was skipped but keeps new collection and healthy evidence available
+XC708	原生装配与工程文件验收	乱序响应与读取失败能否保留已显示的工程结果且不泄露错误详情？	src/routes/Voyage/EngineeringChecks.test.tsx	discards out-of-order reads and retains the previous evidence without forwarding raw errors
+XC709	原生装配与工程文件验收	协作界面能否显示工程检查编号、演练状态和摘要且不露出零件名？	src/routes/Voyage/EngineeringChecks.test.tsx	shows engineering ID, mode and digest on the team without leaking part filenames
+XC710	原生装配与工程文件验收	工程 ZIP 另存是否避开程序数据目录且保护已有文件？	electron/xingchao/mission-file-dialogs.test.ts	exports a fresh engineering ZIP only outside application storage and preserves prior bytes
+XC711	原生装配与工程文件验收	读取装配前是否需要原生文件选择与默认取消的本地确认？	electron/xingchao/mission-file-dialogs.test.ts	requires a native selection and a separate default-cancel confirmation before inspecting SOLIDWORKS
+XC712	原生装配与工程文件验收	十进制速度恰好等于目标时能否避免误判并继续识别微小真实偏差？	src/domain/xingchao/actuator-sizing.test.ts	keeps a decimal speed exactly on target at direct drive and through a reduction without masking real shortfalls

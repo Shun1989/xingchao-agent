@@ -1,5 +1,6 @@
 import type { ActuatorProject } from "./actuator-desk.ts"
 import type { ActuatorRole } from "./actuator-routing.ts"
+import type { EngineeringReceipt } from "./engineering.ts"
 
 export const specialists = ["input", "transmission", "modeling", "assembly", "drawing", "acceptance"] as const
 export type Specialist = ActuatorRole
@@ -52,6 +53,7 @@ export interface TeamTask {
 }
 
 export interface TeamRun {
+  engineering?: EngineeringReceipt
   id: string
   goal: string
   sourceRunId?: string

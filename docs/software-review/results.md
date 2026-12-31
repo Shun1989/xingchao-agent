@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.10 · 软件行为审查
+# 星潮航局 0.1.0-beta.11 · 软件行为审查
 
-测试开始时间为 2026-12-31T15:23:18.821Z。应有 400 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2026-12-31T15:52:32.330Z。应有 403 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 687 个问题，覆盖 24 个领域、220 个测试文件。通过 687 项，失败 0 项，未执行或未匹配 0 项。共匹配 693 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 712 个问题，覆盖 25 个领域、223 个测试文件。通过 712 项，失败 0 项，未执行或未匹配 0 项。共匹配 718 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3277 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3302 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `c542df4a30645b72b4ce351e2aaae74a2c16164b48ed2014c348790e99d91002`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `57618392ff69464808ba77ea15c5495268d756b2df94e124d1d4f19f0e4f5122`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -34,6 +34,7 @@
 - 试验报告与样件闭环　26 / 26
 - 专业舰队与工程变更　27 / 27
 - 六岗并行与统一验收　34 / 34
+- 原生装配与工程文件验收　25 / 25
 
 ## 座椅需求、设计与验证
 
@@ -98,7 +99,7 @@
 - **XC053 · 通过**　替换失败是否同时保留原件和保留副本？ [测试 L106](../../electron/xingchao/mission-backup.test.ts#L106)　failed replacement retains the original and its preserved copy
 - **XC054 · 通过**　尚未写入的终态能否误导导出快照？ [测试 L121](../../electron/xingchao/mission-backup.test.ts#L121)　pending terminal writes prevent misleading export snapshots
 - **XC055 · 通过**　历史是否只导出到用户在原生对话框选定的外部文件？ [测试 L21](../../electron/xingchao/mission-file-dialogs.test.ts#L21)　exports only to a native-selected file outside application storage
-- **XC056 · 通过**　备份是否先通过校验再要求本人确认？ [测试 L55](../../electron/xingchao/mission-file-dialogs.test.ts#L55)　invalid backups are rejected before confirmation and valid backups require explicit confirmation
+- **XC056 · 通过**　备份是否先通过校验再要求本人确认？ [测试 L93](../../electron/xingchao/mission-file-dialogs.test.ts#L93)　invalid backups are rejected before confirmation and valid backups require explicit confirmation
 - **XC057 · 通过**　正常保存能否原子回读而不残留临时文件？ [测试 L74](../../electron/xingchao/mission-store.test.ts#L74)　round-trips a validated event ledger atomically without temporary files
 - **XC058 · 通过**　恢复入口是否只面向真实损坏？ [测试 L35](../../src/routes/Voyage/MissionStorage.test.tsx#L35)　offers recovery only for corrupt storage and cancel leaves history untouched
 - **XC059 · 通过**　重复点击导出是否只执行一次？ [测试 L46](../../src/routes/Voyage/MissionStorage.test.tsx#L46)　deduplicates export clicks and renders no raw exception
@@ -719,8 +720,8 @@
 - **XC617 · 通过**　追溯文件在关闭异常后能否仍查到两次超差和每轮措施？ [测试 L49](../../electron/xingchao/seat-evidence-export.test.ts#L49)　keeps both out-of-range readings and their individual corrections after the exercise closes
 - **XC618 · 通过**　历史快照能否区分待复核、退回与已关闭？ [测试 L93](../../electron/xingchao/seat-evidence-export.test.ts#L93)　distinguishes a pending recheck and a returned review from closure on an obsolete plan
 - **XC619 · 通过**　外部报告引用能否按纯文本导出且保留 PDF 摘要？ [测试 L111](../../electron/xingchao/seat-evidence-export.test.ts#L111)　keeps original references inert and the PDF digest visible for declared non-demo records
-- **XC620 · 通过**　文件确认框能否列出演练标记、读数并默认取消？ [测试 L70](../../electron/xingchao/mission-file-dialogs.test.ts#L70)　previews the test mode and readings and requires confirmation before returning report bytes
-- **XC621 · 通过**　另存时能否保护原始报告、应用目录和文件格式？ [测试 L85](../../electron/xingchao/mission-file-dialogs.test.ts#L85)　never overwrites a test report, writes into the application profile or substitutes an export extension
+- **XC620 · 通过**　文件确认框能否列出演练标记、读数并默认取消？ [测试 L108](../../electron/xingchao/mission-file-dialogs.test.ts#L108)　previews the test mode and readings and requires confirmation before returning report bytes
+- **XC621 · 通过**　另存时能否保护原始报告、应用目录和文件格式？ [测试 L123](../../electron/xingchao/mission-file-dialogs.test.ts#L123)　never overwrites a test report, writes into the application profile or substitutes an export extension
 - **XC622 · 通过**　界面是否绑定正确计划并防止重复点击触发多次导入？ [测试 L377](../../src/routes/Voyage/MissionHistory.test.tsx#L377)　binds the initial template and import to the plan run, serializes clicks and refreshes only after a write
 - **XC623 · 通过**　旧计划能否查看精确读数、复验失败和复核历史并导出？ [测试 L416](../../src/routes/Voyage/MissionHistory.test.tsx#L416)　keeps a superseded plan exportable, shows the failed retest and preserves review history and raw precision
 - **XC624 · 通过**　正式记录闭环后是否停止提供模板并保留制造批准边界？ [测试 L440](../../src/routes/Voyage/MissionHistory.test.tsx#L440)　shows a closed formal record without offering a new template or implying manufacturing approval
@@ -743,9 +744,9 @@
 - **XC638 · 通过**　候选电机和反求草稿能否交给传动岗位且不创建试验回执？ [测试 L10](../../src/domain/xingchao/actuator-sizing.test.ts#L10)　routes inverse and candidate worksheets to the transmission specialist without fabricating a managed receipt
 - **XC639 · 通过**　两级效率与导程换算能否识别速比无交集？ [测试 L24](../../src/domain/xingchao/actuator-sizing.test.ts#L24)　converts lead and N m correctly through both lossy stages and detects a ratio conflict
 - **XC640 · 通过**　未填候选电机时是否只显示反求结果？ [测试 L43](../../src/domain/xingchao/actuator-sizing.test.ts#L43)　permits inverse sizing before selecting a motor and withholds all candidate claims
-- **XC641 · 通过**　功率在不同减速比和效率组合下能否交叉复算？ [测试 L51](../../src/domain/xingchao/actuator-sizing.test.ts#L51)　conserves mechanical power over a range of reductions and drive efficiencies
-- **XC642 · 通过**　推力过剩和速度不足能否分开显示并保留微小偏差的方向？ [测试 L65](../../src/domain/xingchao/actuator-sizing.test.ts#L65)　reports excess force separately from a speed deficit and preserves tiny signed differences
-- **XC643 · 通过**　错单位、无效效率和不成对工作点能否清除旧计算？ [测试 L75](../../src/domain/xingchao/actuator-sizing.test.ts#L75)　rejects invalid values, mixed units and incomplete operating points without emitting stale results
+- **XC641 · 通过**　功率在不同减速比和效率组合下能否交叉复算？ [测试 L78](../../src/domain/xingchao/actuator-sizing.test.ts#L78)　conserves mechanical power over a range of reductions and drive efficiencies
+- **XC642 · 通过**　推力过剩和速度不足能否分开显示并保留微小偏差的方向？ [测试 L92](../../src/domain/xingchao/actuator-sizing.test.ts#L92)　reports excess force separately from a speed deficit and preserves tiny signed differences
+- **XC643 · 通过**　错单位、无效效率和不成对工作点能否清除旧计算？ [测试 L102](../../src/domain/xingchao/actuator-sizing.test.ts#L102)　rejects invalid values, mixed units and incomplete operating points without emitting stale results
 - **XC644 · 通过**　完成登记后能否生成绑定 DV 的可编辑计划？ [测试 L59](../../src/domain/xingchao/actuator-desk.test.ts#L59)　projects a completed requirement without evidence to a plan action and creates a bounded plan draft
 - **XC645 · 通过**　全局检索能否同时覆盖需求、样件与异常单号？ [测试 L67](../../src/domain/xingchao/actuator-desk.test.ts#L67)　searches across the project, sample and evidence identifiers without changing the ledger
 - **XC646 · 通过**　已有任务时能否避免覆盖原稿或自动派工？ [测试 L33](../../src/routes/Voyage/ActuatorSizing.test.tsx#L33)　opens as an empty disclosure and never writes or overwrites a prior mission without explicit action
@@ -793,3 +794,31 @@
 - **XC685 · 通过**　历史操作能否精确定位当前选中任务并识别过期和暂停记录？ [测试 L211](../../src/routes/Voyage/ActuatorTeam.test.tsx#L211)　targets the selected history ID and checks stale, interrupted, blocked and re-focused project runs
 - **XC686 · 通过**　异步刷新乱序或读盘失败时能否保留停止入口？ [测试 L249](../../src/routes/Voyage/ActuatorTeam.test.tsx#L249)　ignores delayed reloads and keeps stop available if the latest refresh fails
 - **XC687 · 通过**　发起协作前能否显示服务、目标和剩余预算并默认取消？ [测试 L31](../../electron/xingchao/mission-file-dialogs.test.ts#L31)　presents the selected model, full goal and remaining request budget with cancellation as the default
+
+## 原生装配与工程文件验收
+
+- **XC688 · 通过**　能否从原始工作点重算并按实际零件和配置归组，再逐个核对 ZIP 文件？ [测试 L129](../../electron/xingchao/engineering-service.test.ts#L129)　recalculates the drive, groups actual instances by file and configuration, and verifies all ZIP entries
+- **XC689 · 通过**　能否在连接 CAD 前拒绝界面传路径、异常输入与空工作点并响应取消？ [测试 L159](../../electron/xingchao/engineering-service.test.ts#L159)　rejects renderer paths, bad numeric inputs, empty motor data and cancelled selections before CAD
+- **XC690 · 通过**　推力不足或存在实体干涉时能否保留检查回执并在模型调用前拦截验收？ [测试 L172](../../electron/xingchao/engineering-service.test.ts#L172)　keeps low force and overlapping solids as negative evidence and blocks paid review before confirmation
+- **XC691 · 通过**　源文件缺失、实例重复或干涉引用不明时能否避免发布半份结果？ [测试 L188](../../electron/xingchao/engineering-service.test.ts#L188)　fails closed on missing, duplicated, unmatched and unsupported CAD data without a partial published packet
+- **XC692 · 通过**　能否阻止修改工程包、替换交付文件和伪造验收来源？ [测试 L205](../../electron/xingchao/engineering-service.test.ts#L205)　rejects edited engineering packets, swapped raw files and forged ordinary team requests
+- **XC693 · 通过**　确认后、模型调用前能否发现打开的装配已经切换配置？ [测试 L219](../../electron/xingchao/engineering-service.test.ts#L219)　checks the current SOLIDWORKS configuration again after consent and before any request
+- **XC694 · 通过**　六份工作稿、互审与终审能否绑定同一工程包并从目标剔除零件名？ [测试 L229](../../electron/xingchao/engineering-service.test.ts#L229)　binds six authors, peers and the lead to one packet while excluding private names from the goal
+- **XC695 · 通过**　终审模型返回通过但零件文件已修改时能否拒收入账？ [测试 L257](../../electron/xingchao/engineering-service.test.ts#L257)　does not accept a changed part even if the final model returned an approval
+- **XC696 · 通过**　终审回复后解析模型设置期间切换 CAD 配置能否阻止验收？ [测试 L275](../../electron/xingchao/engineering-service.test.ts#L275)　rechecks the running CAD configuration after the lead replies and the model is resolved
+- **XC697 · 通过**　损坏的一份工程快照是否会阻塞其他完好项目和新建检查？ [测试 L290](../../electron/xingchao/engineering-service.test.ts#L290)　isolates corrupted snapshots without preventing further checks or verified exports
+- **XC698 · 通过**　同样数据以不同字段顺序写入后能否得到一致的文件与摘要？ [测试 L302](../../electron/xingchao/engineering-service.test.ts#L302)　normalizes input object key order before hashing both the model snapshot and BOM
+- **XC699 · 通过**　能否按选择路径保留重复零件的不同实例以及小体积正干涉？ [测试 L19](../../electron/xingchao/solidworks-bridge.test.ts#L19)　keeps repeated component instances and the full precision of positive overlap volumes from the selected path
+- **XC700 · 通过**　路径不一致、配置不合法或存在歧义时能否拒绝结果并保护文件名？ [测试 L23](../../electron/xingchao/solidworks-bridge.test.ts#L23)　rejects incomplete, out-of-scope or ambiguous selections without leaking the file name
+- **XC701 · 通过**　无法对应实例、零体积或无效干涉项能否避免误报为无干涉？ [测试 L45](../../electron/xingchao/solidworks-bridge.test.ts#L45)　does not treat a malformed, unmatched, or zero-volume clash as a clean inspection
+- **XC702 · 通过**　不支持的平台、相对路径及网络位置能否在启动探针前被拦截？ [测试 L57](../../electron/xingchao/solidworks-bridge.test.ts#L57)　does not start a native probe for unsupported platforms or non-local, relative and non-assembly targets
+- **XC703 · 通过**　采集工作点是否只提交一次且不会自动发送工程资料？ [测试 L116](../../src/routes/Voyage/EngineeringChecks.test.tsx#L116)　sends the explicit local work point once, without a file path or automatic team request
+- **XC704 · 通过**　用户修改输入后可否继续按所选历史回执导出和验收？ [测试 L138](../../src/routes/Voyage/EngineeringChecks.test.tsx#L138)　keeps an older receipt independent of live inputs and targets only its ID for export and team review
+- **XC705 · 通过**　缺文件、过期、碰撞和性能不足是否都能在界面上阻止验收？ [测试 L176](../../src/routes/Voyage/EngineeringChecks.test.tsx#L176)　prevents sending stale, incomplete, colliding or underpowered snapshots even when the issue list is empty
+- **XC706 · 通过**　工程验收界面能否区分恰等于目标与显示精度以下的真实速度不足？ [测试 L201](../../src/routes/Voyage/EngineeringChecks.test.tsx#L201)　accepts exact decimal speed equality and blocks a true deficit smaller than display precision
+- **XC707 · 通过**　读取历史跳过损坏回执后是否仍可看到提示并继续新建检查？ [测试 L214](../../src/routes/Voyage/EngineeringChecks.test.tsx#L214)　warns when corrupt history was skipped but keeps new collection and healthy evidence available
+- **XC708 · 通过**　乱序响应与读取失败能否保留已显示的工程结果且不泄露错误详情？ [测试 L228](../../src/routes/Voyage/EngineeringChecks.test.tsx#L228)　discards out-of-order reads and retains the previous evidence without forwarding raw errors
+- **XC709 · 通过**　协作界面能否显示工程检查编号、演练状态和摘要且不露出零件名？ [测试 L244](../../src/routes/Voyage/EngineeringChecks.test.tsx#L244)　shows engineering ID, mode and digest on the team without leaking part filenames
+- **XC710 · 通过**　工程 ZIP 另存是否避开程序数据目录且保护已有文件？ [测试 L48](../../electron/xingchao/mission-file-dialogs.test.ts#L48)　exports a fresh engineering ZIP only outside application storage and preserves prior bytes
+- **XC711 · 通过**　读取装配前是否需要原生文件选择与默认取消的本地确认？ [测试 L64](../../electron/xingchao/mission-file-dialogs.test.ts#L64)　requires a native selection and a separate default-cancel confirmation before inspecting SOLIDWORKS
+- **XC712 · 通过**　十进制速度恰好等于目标时能否避免误判并继续识别微小真实偏差？ [测试 L51](../../src/domain/xingchao/actuator-sizing.test.ts#L51)　keeps a decimal speed exactly on target at direct drive and through a reduction without masking real shortfalls

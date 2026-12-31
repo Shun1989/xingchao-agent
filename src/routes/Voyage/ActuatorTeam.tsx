@@ -233,6 +233,24 @@ export function ActuatorTeam({ goal, ready, focusId = 0 }: Props) {
               </Button>
             </div>
             <p className="xc-team-text">{run.goal}</p>
+            {run.engineering && (
+              <details className="xc-team-record">
+                <summary>
+                  工程检查 · {run.engineering.demo ? "演练资料" : "本机记录"} · {run.engineering.parts.length} 行 BOM ·{" "}
+                  {run.engineering.clashes.length} 对干涉
+                </summary>
+                <p>
+                  检查编号　<code>{run.engineering.id}</code>
+                </p>
+                <p>
+                  工程摘要 SHA-256　<code className="select-all">{run.engineering.digest}</code>
+                </p>
+                <p>
+                  {run.engineering.demo ? "演练资料仅用于验证流程。" : ""}
+                  验收仅针对本次工程资料，当前配置的静态检查不代表全行程验证。
+                </p>
+              </details>
+            )}
             {run.reason && <p className="xc-team-caution">{reasons[run.reason]}</p>}
             {run.stale && <p className="xc-team-caution">协作依据已变化。此处保留历史状态，请以当前资料重新发起。</p>}
             {run.sourceRunId && (

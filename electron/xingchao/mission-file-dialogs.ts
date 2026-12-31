@@ -50,6 +50,45 @@ export async function confirmTeamRun(info: TeamConfirmation, locale: AppLocale) 
 
 export function createMissionFileDialogs(userData: string, locale: () => AppLocale): MissionFileDialogs {
   return {
+    async chooseAssembly() {
+      if (process.platform !== "win32") throw new Error("unsupported")
+      const zh = locale() === "zh-CN"
+      const result = await dialog.showOpenDialog({
+        title: zh ? "选择 SOLIDWORKS 中已打开、已保存的装配体" : "Choose a saved assembly already open in SOLIDWORKS",
+        properties: ["openFile"],
+        filters: [{ name: "SOLIDWORKS", extensions: ["sldasm"] }],
+      })
+      if (result.canceled || !result.filePaths[0]) return null
+      const answer = await dialog.showMessageBox({
+        type: "question",
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+        message: zh ? "读取当前配置并检查静态干涉？" : "Read this configuration and check static interference?",
+        detail:
+          result.filePaths[0] +
+          "\n" +
+          (zh
+            ? "将读取已解析的本地零件，计算摘要并生成本机工程文件。不会保存或重建模型，不会向模型服务发送内容。"
+            : "This reads resolved local parts and creates a local engineering packet. No model rebuild, CAD save or network submission."),
+        buttons: zh ? ["取消", "执行检查"] : ["Cancel", "Run checks"],
+      })
+      return answer.response === 1 ? result.filePaths[0] : null
+    },
+    async saveEngineering(bytes) {
+      const result = await dialog.showSaveDialog({
+        title:
+          locale() === "zh-CN"
+            ? "另存工程文件包（含零件名，使用新文件名）"
+            : "Save engineering ZIP with part names to a new file",
+        defaultPath: "Actuator-engineering-" + Date.now() + ".zip",
+        filters: [{ name: "ZIP", extensions: ["zip"] }],
+      })
+      if (result.canceled || !result.filePath) return "cancelled"
+      if (path.extname(result.filePath).toLowerCase() !== ".zip") throw new Error("invalid")
+      await writeFile(await outsideProfile(result.filePath, userData), bytes, { flag: "wx", mode: 0o600 })
+      return "done"
+    },
     async save(contents) {
       const zh = locale() === "zh-CN"
       const picked = await dialog.showSaveDialog({

@@ -1,5 +1,10 @@
 import type { ProjectReminder } from "../../src/domain/xingchao/actuator-desk.ts"
 import type { TeamRequest, TeamResult, TeamRun } from "../../src/domain/xingchao/actuator-team.ts"
+import type {
+  EngineeringRequest,
+  EngineeringReceipt,
+  EngineeringResult,
+} from "../../src/domain/xingchao/engineering.ts"
 import type { DvpReceipt } from "../../src/domain/xingchao/seat-dvp.ts"
 import type { EvidenceFileResult, TestEvidenceSummary } from "../../src/domain/xingchao/seat-evidence.ts"
 import type { SeatHandoff } from "../../src/domain/xingchao/seat-handoff.ts"
@@ -93,10 +98,16 @@ export type MissionFileResult = "done" | "cancelled"
 export type MissionRunService = typeof MissionRunService
 export const MissionRunService = defineService<{
   ServerEvents: {
+    engineeringChanged: { id: string }
     teamsChanged: { id: string }
     missionRunChanged: MissionRunChangedEvent
   }
   ClientInvokes: {
+    collectEngineering(input: EngineeringRequest): Promise<EngineeringResult>
+    listEngineering(): Promise<EngineeringReceipt[]>
+    engineeringDamageCount(): Promise<number>
+    exportEngineering(id: string): Promise<EngineeringResult>
+    startEngineeringTeam(id: string): Promise<TeamResult>
     listTeams(): Promise<TeamRun[]>
     startTeam(input: TeamRequest): Promise<TeamResult>
     resumeTeam(id: string): Promise<TeamResult>
@@ -115,6 +126,11 @@ export const MissionRunService = defineService<{
     saveProjectReminder(runId: string, reminder: ProjectReminder): Promise<EvidenceFileResult>
   }
 }>(serviceName("mission-run-service"), {
+  collectEngineering: true,
+  listEngineering: true,
+  engineeringDamageCount: true,
+  exportEngineering: true,
+  startEngineeringTeam: true,
   listTeams: true,
   startTeam: true,
   resumeTeam: true,

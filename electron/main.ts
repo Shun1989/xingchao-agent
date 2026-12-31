@@ -116,11 +116,13 @@ import {
 import { createHideOnCloseHandler, revealMainWindow } from "./window/window-close-behavior.ts"
 import { createWindowsTrayLifecycle } from "./window/windows-tray-lifecycle.ts"
 import { loadActuatorLegionKnowledge } from "./xingchao/actuator-knowledge.ts"
+import { EngineeringService } from "./xingchao/engineering-service.ts"
 import { confirmTeamRun, createMissionFileDialogs } from "./xingchao/mission-file-dialogs.ts"
 import { MissionRunServiceImpl, MissionRunQueryService } from "./xingchao/mission-service.ts"
 import { MissionRunStore } from "./xingchao/mission-store.ts"
 import { ContentPackServiceImpl } from "./xingchao/node.ts"
 import { ContentPackRuntimeManager } from "./xingchao/runtime-manager.ts"
+import { inspectSolidWorks } from "./xingchao/solidworks-bridge.ts"
 import { ActuatorTeamService, teamFiles } from "./xingchao/team-service.ts"
 
 declare const __APP_COMMIT__: string | undefined
@@ -265,7 +267,14 @@ const missionRuns = new MissionRunServiceImpl({
   store: new MissionRunStore(app.getPath("userData")),
   runtimeFleet: runtimeFleetSnapshot,
 })
+const engineering = new EngineeringService(app.getPath("userData"), (file) =>
+  inspectSolidWorks(
+    app.isPackaged ? path.join(process.resourcesPath, "engineering") : path.join(appRoot, "resources", "engineering"),
+    file,
+  ),
+)
 const actuatorTeam = new ActuatorTeamService({
+  engineering,
   store: teamFiles(app.getPath("userData")),
   knowledge: actuatorKnowledge,
   fleet: runtimeFleetSnapshot,
@@ -282,6 +291,7 @@ const missionRunService = new MissionRunQueryService(
   missionRuns,
   createMissionFileDialogs(app.getPath("userData"), () => activeLocale()),
   actuatorTeam,
+  engineering,
 )
 const chatService = new ChatServiceImpl(null, {
   missionRuns,

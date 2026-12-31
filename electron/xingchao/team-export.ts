@@ -156,6 +156,23 @@ export function teamMarkdown(run: TeamRun, stale = false): string {
       outcomes[run.status] +
       (run.reason ? " · " + reasons[run.reason] : ""),
     "任务目标\n\n" + body(run.goal),
+    ...(run.engineering
+      ? [
+          "## 四岗工程文件",
+          (run.engineering.demo ? "**演练工程包**" : "**工程登记**") + "　" + literal(run.engineering.id),
+          "绑定摘要　" + run.engineering.digest,
+          table(
+            ["本机岗位", "文件", "字节数", "SHA-256"],
+            run.engineering.files.map((f, i) => [
+              ["传动计算", "模型快照", "静态干涉", "BOM"][i]!,
+              f.name,
+              String(f.size),
+              f.sha256,
+            ]),
+          ),
+          "本机按原始文件重新核验。模型只收到脱敏摘要，回复须对应同一工程包。选型参数由操作者提供，未验证与模型几何、驱动或材料的一致性。",
+        ]
+      : []),
     "验收范围仅限工程资料。模型所列依据仍需核对原件。此记录不证明 CAD 已重建、台架已实测、客户已签核或取得制造放行。",
     "## 澜汐统一验收",
     ...(chief?.output?.kind === "chief"

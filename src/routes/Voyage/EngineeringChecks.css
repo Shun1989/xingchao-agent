@@ -1,0 +1,193 @@
+.xc-engineering {
+  container: engineering / inline-size;
+  min-width: 0;
+  margin-top: 0.5rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--xc-edge, var(--border));
+  font:
+    0.875rem/1.65 system-ui,
+    "PingFang SC",
+    "Microsoft YaHei UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.xc-engineering summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.55;
+  padding-block: 0.65rem;
+  border-radius: 0.35rem;
+}
+.xc-engineering :is(summary, select, .xc-eng-scroll):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.xc-eng-body,
+.xc-eng-snapshot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.xc-eng-body {
+  padding: 0.5rem 0.125rem 1rem;
+}
+.xc-eng-body button {
+  min-height: 2.25rem;
+  height: auto;
+  max-width: 100%;
+  white-space: normal;
+}
+.xc-eng-controls,
+.xc-eng-actions,
+.xc-eng-heading,
+.xc-eng-collect {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+.xc-eng-collect,
+.xc-eng-heading {
+  justify-content: space-between;
+}
+.xc-eng-collect > div {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+.xc-eng-collect p {
+  max-width: 70ch;
+}
+.xc-eng-body h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.xc-eng-current {
+  margin-top: 0.5rem;
+  font-weight: 500;
+}
+.xc-eng-heading span,
+.xc-eng-muted,
+.xc-eng-fields dt,
+.xc-engineering > summary span {
+  color: var(--xc-note, var(--muted-foreground));
+  font-weight: 400;
+}
+.xc-eng-controls {
+  border-top: 1px solid var(--xc-edge, var(--border));
+  padding-top: 1rem;
+}
+.xc-eng-controls label {
+  display: flex;
+  flex: 1 1 20rem;
+  align-items: center;
+  min-width: 0;
+  gap: 0.75rem;
+}
+.xc-eng-controls select {
+  color: var(--foreground);
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+  padding: 0.45rem 0.65rem;
+}
+.xc-eng-snapshot {
+  padding-inline: 0.125rem;
+  gap: 0.35rem;
+}
+.xc-eng-snapshot > details {
+  border-top: 1px solid var(--xc-edge, var(--border));
+}
+.xc-eng-snapshot code {
+  user-select: all;
+  font-size: 0.8125rem;
+}
+.xc-eng-criteria,
+.xc-eng-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.5rem 1rem;
+}
+.xc-eng-criteria {
+  padding: 0.75rem;
+  background: var(--xc-tint, var(--secondary));
+  border-radius: 0.5rem;
+  margin-block: 0.4rem;
+}
+.xc-eng-fields {
+  padding-bottom: 0.65rem;
+}
+.xc-eng-fields > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.xc-eng-list,
+.xc-eng-scroll {
+  max-block-size: 18rem;
+  overflow: auto;
+}
+.xc-eng-list li {
+  padding-block: 0.25rem;
+}
+.xc-eng-scroll table {
+  table-layout: fixed;
+  text-align: left;
+  width: 100%;
+}
+.xc-eng-scroll :is(th, td) {
+  padding: 0.5rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--xc-edge, var(--border));
+}
+.xc-eng-scroll th:first-child {
+  width: 52%;
+}
+.xc-eng-scroll th:last-child {
+  width: 4rem;
+}
+.xc-eng-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--xc-paper, var(--card));
+}
+.xc-eng-scroll :is(td:last-child, th:last-child) {
+  text-align: right;
+}
+.xc-eng-scroll tbody summary {
+  padding: 0;
+  font-weight: 500;
+}
+.xc-eng-scroll tbody p {
+  font-weight: 400;
+}
+@container engineering (max-width:34rem) {
+  .xc-eng-collect > button,
+  .xc-eng-actions > button {
+    width: 100%;
+  }
+  .xc-eng-body button {
+    min-height: 2.625rem;
+  }
+  .xc-eng-controls label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .xc-eng-controls select {
+    width: 100%;
+  }
+  .xc-eng-heading {
+    gap: 0.2rem 0.6rem;
+  }
+  .xc-eng-scroll :is(th, td) {
+    padding: 0.4rem 0.2rem;
+  }
+  .xc-eng-scroll th:first-child {
+    width: 48%;
+  }
+  .xc-eng-scroll th:last-child {
+    width: 2.75rem;
+  }
+}

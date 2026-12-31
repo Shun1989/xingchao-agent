@@ -1,6 +1,7 @@
 import type { TeamRequest, TeamResult, TeamRun, TeamTask } from "../../src/domain/xingchao/actuator-team.ts"
 import type { RuntimeFleetSnapshot } from "../../src/domain/xingchao/runtime-fleet.ts"
 import type { ActuatorKnowledgeBundle } from "./actuator-knowledge.ts"
+import type { EngineeringService } from "./engineering-service.ts"
 import type { MissionRunSummary } from "./mission-common.ts"
 import type { TeamTarget } from "./team-model.ts"
 
@@ -13,6 +14,7 @@ import { maxTeamCalls, maxTeamParallel, projectTeamGoal, specialists } from "../
 import { legionCrew } from "../../src/domain/xingchao/seat-handoff.ts"
 import { atomicWriteText } from "../atomic-file.ts"
 import { ServiceEvent } from "../service-events.ts"
+import { engineeringGoal } from "./engineering-packet.ts"
 import { teamMarkdown } from "./team-export.ts"
 import { requestTeamOutput, validateTeamOutput } from "./team-model.ts"
 import { claimDigest, resultDigest, parseTeamLedger, teamRequest, teamStep } from "./team-state.ts"
@@ -51,6 +53,7 @@ export interface TeamConfirmation {
   resume: boolean
 }
 export interface TeamDependencies {
+  engineering?: Pick<EngineeringService, "verify">
   store: TeamPersistence
   fleet(): Promise<RuntimeFleetSnapshot>
   knowledge(): Promise<ActuatorKnowledgeBundle>
@@ -230,6 +233,12 @@ export class ActuatorTeamService {
       throw new Error("stale")
     return env
   }
+  async #engineering(run: TeamRun, depth: "live" | "files" | "metadata") {
+    const ref = run.engineering
+    if (!ref) return
+    const checked = await this.#deps.engineering?.verify(ref.id, depth)
+    if (!checked || checked.digest !== ref.digest || engineeringGoal(checked) !== run.goal) throw new Error("stale")
+  }
   // Keep the final decision ordered with changes to its source. A network
   // request is never awaited while the Mission write queue is held.
   async #atSource<T>(run: TeamRun, operation: () => Promise<T>): Promise<T> {
@@ -252,21 +261,39 @@ export class ActuatorTeamService {
       for (const run of runs)
         if (run.sourceRunId && current.get(run.sourceRunId)?.sourceDigest !== run.sourceDigest) run.stale = true
     }
+    for (const run of runs)
+      if (run.engineering) {
+        try {
+          await this.#engineering(run, "metadata")
+        } catch {
+          run.stale = true
+        }
+      }
     return runs
   }
   async markdown(id: string) {
     const run = (await this.list()).find((r) => r.id === id)
     if (!run || run.status === "running") throw new Error("stale")
+    if (run.engineering)
+      try {
+        await this.#engineering(run, "files")
+      } catch {
+        run.stale = true
+      }
     return teamMarkdown(run, run.stale)
   }
   start(input: TeamRequest) {
     return this.#launch(input)
   }
+  startEngineering(id: string) {
+    if (typeof id !== "string" || !id) return Promise.resolve("invalid" as const)
+    return this.#launch(undefined, undefined, id)
+  }
   resume(id: string) {
     if (typeof id !== "string" || !id) return Promise.resolve("invalid" as const)
     return this.#launch(undefined, id)
   }
-  async #launch(input?: TeamRequest, id?: string): Promise<TeamResult> {
+  async #launch(input?: TeamRequest, id?: string, packetId?: string): Promise<TeamResult> {
     if (this.#starting || this.#active || this.#disposed) return "busy"
     this.#starting = true
     try {
@@ -277,14 +304,25 @@ export class ActuatorTeamService {
         const previous = runs.find((r) => r.id === id)
         if (!previous || previous.status !== "paused") return previous?.status === "blocked" ? "limit" : "stale"
         run = structuredClone(previous)
+        await this.#engineering(run, "files")
         binding = await this.#bound(run)
       } else {
-        const parsed = teamRequest.safeParse(input)
+        const packet = packetId ? await this.#deps.engineering?.verify(packetId, "files") : undefined
+        if (packetId && !packet) return "stale"
+        const parsed = teamRequest.safeParse(packet ? { goal: engineeringGoal(packet) } : input)
         if (!parsed.success) return "invalid"
         if (runs.length >= 200) return "storage"
         binding = await this.resolve(parsed.data)
         const now = Date.now()
-        run = { ...binding.metadata, id: randomUUID(), createdAt: now, updatedAt: now, status: "running", tasks: [] }
+        run = {
+          ...binding.metadata,
+          ...(packet ? { engineering: packet } : {}),
+          id: randomUUID(),
+          createdAt: now,
+          updatedAt: now,
+          status: "running",
+          tasks: [],
+        }
       }
       if (
         !(await this.#deps.confirm({
@@ -296,6 +334,7 @@ export class ActuatorTeamService {
         }))
       )
         return "cancelled"
+      await this.#engineering(run, "live")
       const fresh = await this.#bound(run)
       if (this.#disposed || binding.target.apiKey !== fresh.target.apiKey) return "stale"
       run.status = "running"
@@ -321,6 +360,7 @@ export class ActuatorTeamService {
   }
 
   async #execute(active: Active, approved: Binding) {
+    let firstBatch = true
     const inFlight = new Set<Promise<void>>()
     while (this.#active === active && !active.controller.signal.aborted) {
       const current = this.#runs!.find((r) => r.id === active.id)!
@@ -349,6 +389,10 @@ export class ActuatorTeamService {
         return { run, tasks }
       })
       if (!batch) return
+      if (batch.tasks.length) {
+        await this.#engineering(batch.run, firstBatch || batch.tasks[0]?.kind === "chief" ? "live" : "metadata")
+        firstBatch = false
+      }
       if (batch.tasks.length)
         await this.#atSource(batch.run, async () => {
           for (const task of batch.tasks) {
@@ -410,6 +454,7 @@ export class ActuatorTeamService {
         }
         if (task.kind === "chief")
           await this.#atSource(run, async () => {
+            await this.#engineering(run, "live")
             if (!signal.aborted && this.#active === active) await this.#commit(run)
           })
         else await this.#commit(run)

@@ -33,6 +33,7 @@ export default {
   // resources/skills 是 oo 自带的 4 个内置 skill（同由 prepare-binaries.ts 导出）；运行时拷进 OpenCode
   // workspace 的 .opencode/skill/，使 Wanta agent 直接读到。
   extraResources: [
+    { from: "resources/engineering", to: "engineering", filter: ["**/*.ps1", "**/*.cs"] },
     {
       from: "docs/actuator-design-legion",
       to: "knowledge/actuator-design-legion/1.0.0",
