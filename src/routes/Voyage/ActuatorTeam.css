@@ -1,0 +1,196 @@
+.xc-team {
+  container: team / inline-size;
+  min-inline-size: 0;
+  color: var(--foreground);
+  padding-inline: clamp(1rem, 2.5vw, 1.5rem);
+  font:
+    0.9375rem/1.62 system-ui,
+    "PingFang SC",
+    "Microsoft YaHei UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.xc-chart .xc-team summary {
+  cursor: pointer;
+  line-height: 1.55;
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  padding-block: 0.75rem;
+}
+.xc-team summary:focus-visible,
+.xc-team select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.xc-team > summary > .xc-team-caption {
+  margin-inline-start: 1rem;
+}
+.xc-team .xc-team-heading {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.xc-team-caption {
+  color: var(--xc-note, var(--muted-foreground));
+  font-size: 0.875rem;
+}
+.xc-team-body,
+.xc-team-report {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.xc-team-body {
+  padding-block: 0.5rem 1rem;
+}
+.xc-team-toolbar,
+.xc-team-start,
+.xc-team-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+}
+.xc-team-start {
+  justify-content: space-between;
+}
+.xc-team-start > div {
+  flex: 1 1 22rem;
+}
+.xc-team-start .xc-team-text {
+  max-height: 8rem;
+  overflow: auto;
+}
+.xc-team-text {
+  white-space: pre-wrap;
+}
+.xc-team-toolbar > h3 {
+  margin-inline-end: auto;
+}
+.xc-team-label {
+  font-weight: 600;
+}
+.xc-team-select {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1 1 23rem;
+}
+.xc-team-select select {
+  flex: 1;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0.45rem 0.6rem;
+  color: var(--foreground);
+}
+.xc-team-report {
+  border-top: 1px solid var(--xc-edge, var(--border));
+  padding-top: 1rem;
+}
+.xc-team-progress {
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.625rem 0.9rem;
+  background-color: var(--xc-tint, var(--secondary));
+  border-radius: 0.5rem;
+  justify-content: space-between;
+}
+.xc-team-row {
+  border-bottom: 1px solid var(--xc-edge, var(--border));
+}
+.xc-team-row > summary:hover,
+.xc-team-row[open] > summary {
+  background: var(--xc-tint, var(--secondary));
+}
+.xc-team-grid {
+  display: inline-grid;
+  inline-size: calc(100% - 1.6rem);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.94fr);
+  gap: 0.35rem 0.85rem;
+  vertical-align: middle;
+  align-items: baseline;
+}
+.xc-team-grid > :last-child {
+  text-align: end;
+}
+.xc-team-row > .xc-team-caption {
+  padding-block: 0.6rem;
+}
+.xc-team-caution,
+.xc-team-warn {
+  font-weight: 600;
+}
+.xc-team-caution {
+  background: var(--xc-tint, var(--secondary));
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.9rem;
+}
+.xc-team-log > li {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.85rem;
+  background-color: var(--background);
+}
+.xc-team-log > li + li {
+  border-top: 1px solid var(--xc-edge, var(--border));
+}
+.xc-team-log ul {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+}
+.xc-team-final {
+  display: grid;
+  gap: 0.45rem;
+}
+.xc-team-record > summary {
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+.xc-team-record p {
+  margin-bottom: 0.35rem;
+}
+.xc-team code {
+  font-size: 0.8125rem;
+  user-select: all;
+}
+@container team (max-width: 40rem) {
+  .xc-team > summary > .xc-team-caption {
+    display: block;
+    margin-inline-start: 1.1rem;
+  }
+  .xc-team button {
+    min-height: 2.75rem;
+    white-space: normal;
+    height: auto;
+    max-width: 100%;
+  }
+  .xc-team-select {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .xc-team-select select {
+    flex-basis: 100%;
+  }
+  .xc-team-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    gap: 0.25rem;
+  }
+  .xc-team-grid > strong {
+    grid-column: 1 / -1;
+  }
+  .xc-team-grid > :last-child {
+    font-size: 0.875rem;
+  }
+  .xc-team-progress {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.7rem;
+  }
+  .xc-team-log > li {
+    padding: 0.7rem;
+  }
+}

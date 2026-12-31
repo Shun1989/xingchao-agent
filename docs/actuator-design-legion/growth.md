@@ -160,3 +160,7 @@ The local engineering reference changed since the previous comparison. No new me
 The [actuator desk](../actuator-desk.md) keeps historical deviations visible after a new requirement or plan is registered. The six-role handover identifies missing evidence and names a responsible discipline. Editable project notes accompany the current handoff locally and remain outside model requests and engineering exports.
 
 A [steady-state worksheet](../actuator-sizing.md) compares a motor operating point with a requested linear force and speed, including both drive efficiencies. Its fictional example fails the force target at the requested speed. No measured efficiency, CAD rebuild, bench result or approval follows from that calculation. See the [qualification cases](../product-benchmark/README.md) for scope and reproducible tests.
+
+## 2026-12-31 · CASE-TEAM-REVIEW-01
+
+The [specialist review](../actuator-team.md) now schedules a dedicated text task for each role on one selected model. A different specialist checks each version. In the fictional integration exercise, a transmission definition was returned by its peer and an assembly reference was returned by the lead. Both owners revised their own drafts. Earlier decisions remained linked to the exact inputs used at the time. The second lead review accepted the material. The simulation did not establish engineering compliance, CAD execution, equipment operation or production approval.

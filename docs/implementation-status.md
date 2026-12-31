@@ -4,7 +4,9 @@ This document separates implemented behavior from planned release work. A passin
 
 ## Current source/content preview
 
-The `source-preview-v0.1.0-beta.9` tag targets application source 0.1.0-beta.9, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
+The `source-preview-v0.1.0-beta.10` tag targets application source 0.1.0-beta.10, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
+
+Beta.10 adds [opt-in six-role review](actuator-team.md). The host records exclusive claims before issuing up to four simultaneous, tool-free requests to the selected custom Chat Completions model. Each draft has a separate reviewer and revision. Returns reopen only the specified work. The lead checks the latest approved submissions before accepting or returning them. An interrupted run reopens paused. The project path validates the current ledger at dispatch and final settlement. The team ledger is separate from the original mission backup. No role output can approve a physical test, run CAD or update DVP&R results.
 
 Beta.9 bundles the manifest-only Legion for local installation with a separate selection confirmation. The [actuator desk](actuator-desk.md) projects current needs, previous deviations and sample evidence from the ledger. Project notes are editable, locally backed up and excluded from exported engineering documents and dispatch prompts. The [sizing tool](actuator-sizing.md) prepares a steady-state worksheet for transmission review. Role routing assigns one specialist per ordinary Legion task. See [benchmarks and limitations](product-benchmark/README.md).
 

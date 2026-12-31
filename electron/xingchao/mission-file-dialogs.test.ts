@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { afterEach, expect, it, vi } from "vitest"
-import { createMissionFileDialogs } from "./mission-file-dialogs.ts"
+import { confirmTeamRun, createMissionFileDialogs } from "./mission-file-dialogs.ts"
 import { emptyMissionRunState } from "./mission-store.ts"
 const dialogs = vi.hoisted(() => ({ showSaveDialog: vi.fn(), showOpenDialog: vi.fn(), showMessageBox: vi.fn() }))
 vi.mock("electron", () => ({ dialog: dialogs }))
@@ -26,6 +26,23 @@ it("exports only to a native-selected file outside application storage", async (
   dialogs.showSaveDialog.mockResolvedValueOnce({ canceled: false, filePath: path.join(root, "backup.json") })
   expect(await files.save(snapshot)).toBe("done")
   expect(await readFile(path.join(root, "backup.json"), "utf8")).toBe(snapshot)
+})
+
+it("presents the selected model, full goal and remaining request budget with cancellation as the default", async () => {
+  const input = {
+    model: "fixture",
+    origin: "https://example.invalid",
+    remaining: 22,
+    resume: true,
+    goal: "演练输入二版",
+  }
+  dialogs.showMessageBox.mockResolvedValueOnce({ response: 0 }).mockResolvedValueOnce({ response: 1 })
+  expect(await confirmTeamRun(input, "zh-CN")).toBe(false)
+  expect(await confirmTeamRun(input, "en")).toBe(true)
+  for (const [options] of dialogs.showMessageBox.mock.calls) {
+    expect(options).toMatchObject({ cancelId: 0, defaultId: 0 })
+    for (const text of [input.model, input.origin, input.goal, "22"]) expect(options.detail).toContain(text)
+  }
 })
 it("cancelled save and cancelled restore have no file effects", async () => {
   const { files } = await fixture()

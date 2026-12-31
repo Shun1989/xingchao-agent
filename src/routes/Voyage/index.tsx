@@ -6,6 +6,7 @@ import type { CrewId, Mission } from "@/domain/xingchao/types.ts"
 import { CheckCircle2, Circle, GitBranch, Play, ShieldAlert, Users, ClipboardList, Ruler, Compass } from "lucide-react"
 import * as React from "react"
 import { ActuatorSizing } from "./ActuatorSizing.tsx"
+import { ActuatorTeam } from "./ActuatorTeam.tsx"
 import { MissionHistory } from "./MissionHistory.tsx"
 import { useRuntimeFleet } from "@/components/runtime-fleet-context.ts"
 import { useXingchaoTheme } from "@/components/xingchao-theme-context.ts"
@@ -153,6 +154,7 @@ export function VoyageRoute({
   const goalRef = React.useRef<HTMLTextAreaElement>(null)
   const launchingRef = React.useRef(false)
   const deskRef = React.useRef<HTMLDivElement>(null)
+  const [teamFocus, setTeamFocus] = React.useState(0)
   const loadDraft = (text: string) => {
     if (goal.trim() || launchingRef.current) return
     setGoal(text)
@@ -424,6 +426,7 @@ export function VoyageRoute({
           )}
           <ActuatorSizing onDraft={loadDraft} hasDraft={!!goal.trim() || launching} />
         </section>
+        {onOpenSession && onRetry && <ActuatorTeam goal={goal} ready={legionReady} focusId={teamFocus} />}
         {mission ? (
           <>
             {!isManagedSeatGoal(mission.goal) && mission.goal !== goal.trim() && (
@@ -593,6 +596,14 @@ export function VoyageRoute({
         {onRetry && onOpenSession ? (
           <div ref={deskRef} className="grid min-w-0 gap-5">
             <MissionHistory
+              onTeamStarted={
+                legionReady
+                  ? () => {
+                      setTeamFocus((id) => id + 1)
+                      document.getElementById("actuator-team")?.scrollIntoView?.({ block: "start" })
+                    }
+                  : undefined
+              }
               onDraft={loadDraft}
               hasDraft={!!goal.trim() || launching}
               onRetry={onRetry}

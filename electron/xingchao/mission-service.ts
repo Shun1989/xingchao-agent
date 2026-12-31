@@ -1,4 +1,5 @@
 import type { ProjectReminder } from "../../src/domain/xingchao/actuator-desk.ts"
+import type { TeamRequest, TeamResult, TeamRun } from "../../src/domain/xingchao/actuator-team.ts"
 import type { RuntimeFleetSnapshot } from "../../src/domain/xingchao/runtime-fleet.ts"
 import type { EvidenceFileResult } from "../../src/domain/xingchao/seat-evidence.ts"
 import type { IConnectionService } from "../ipc/connection.ts"
@@ -22,6 +23,7 @@ import type {
   PersistedMissionRun,
   PersistedMissionRunState,
 } from "./mission-store.ts"
+import type { ActuatorTeamService } from "./team-service.ts"
 
 import { randomUUID } from "node:crypto"
 import { z } from "zod"
@@ -423,14 +425,19 @@ export class MissionRunServiceImpl {
   }
 
   public async list(): Promise<MissionRunSummary[]> {
+    return this.withMissionSnapshot(async (items) => items)
+  }
+  public withMissionSnapshot<T>(read: (items: MissionRunSummary[]) => Promise<T>): Promise<T> {
     return this.#enqueue(async () => {
       const state = await this.#initialize()
-      return [...state.runs]
-        .sort((left, right) => right.createdAt - left.createdAt || right.attempt - left.attempt)
-        .map((run) => ({
-          ...publicRun(run, state.runs),
-          ...(this.#pendingSettlements.has(run.runId) ? { persistencePending: true } : {}),
-        }))
+      return read(
+        [...state.runs]
+          .sort((left, right) => right.createdAt - left.createdAt || right.attempt - left.attempt)
+          .map((run) => ({
+            ...publicRun(run, state.runs),
+            ...(this.#pendingSettlements.has(run.runId) ? { persistencePending: true } : {}),
+          })),
+      )
     })
   }
 
@@ -763,7 +770,7 @@ export interface MissionFileDialogs {
   save(contents: string): Promise<MissionFileResult>
   chooseBackup(): Promise<string | null>
   chooseTestEvidence?(): Promise<PickedEvidence | null>
-  saveTestFile?(contents: string, template: boolean, purpose?: "impact" | "brief"): Promise<MissionFileResult>
+  saveTestFile?(contents: string, template: boolean, purpose?: "impact" | "brief" | "team"): Promise<MissionFileResult>
 }
 
 export class MissionRunQueryService
@@ -774,16 +781,58 @@ export class MissionRunQueryService
   readonly #unsubscribe: () => void
   readonly #files?: MissionFileDialogs
   #fileOperation = false
-  public constructor(manager: MissionRunServiceImpl, files?: MissionFileDialogs) {
+  readonly #teams?: ActuatorTeamService
+  readonly #offTeam?: () => void
+  public constructor(manager: MissionRunServiceImpl, files?: MissionFileDialogs, teams?: ActuatorTeamService) {
     super(MissionRunServiceName)
     this.#manager = manager
     this.#files = files
+    this.#teams = teams
+    this.#offTeam = teams?.changed.on((event) => {
+      void this.send("teamsChanged", event).catch(() => undefined)
+    })
     this.#unsubscribe = manager.changed.on((event) => {
       void this.send("missionRunChanged", event).catch(() => undefined)
+      if (teams) void this.send("teamsChanged", { id: event.runId }).catch(() => undefined)
     })
   }
   public list(): Promise<MissionRunSummary[]> {
     return this.#manager.list()
+  }
+  public async listTeams(): Promise<TeamRun[]> {
+    if (!this.#teams) return []
+    try {
+      return await this.#teams.list()
+    } catch {
+      throw new Error("Team history unavailable")
+    }
+  }
+  async #teamAction(operation: (team: ActuatorTeamService) => Promise<TeamResult>): Promise<TeamResult> {
+    if (!this.#teams) return "unavailable"
+    if (this.#fileOperation) return "busy"
+    this.#fileOperation = true
+    try {
+      return await operation(this.#teams)
+    } catch (error) {
+      return error instanceof Error && error.message === "stale" ? "stale" : "storage"
+    } finally {
+      this.#fileOperation = false
+    }
+  }
+  public startTeam(input: TeamRequest) {
+    return this.#teamAction((team) => team.start(input))
+  }
+  public resumeTeam(id: string) {
+    return this.#teamAction((team) => team.resume(id))
+  }
+  public async stopTeam(id: string): Promise<TeamResult> {
+    return this.#teams ? this.#teams.stop(id) : "unavailable"
+  }
+  public exportTeam(id: string) {
+    return this.#teamAction(async (team) => {
+      if (!this.#files?.saveTestFile) return "unavailable"
+      return this.#files.saveTestFile(await team.markdown(id), false, "team")
+    })
   }
   public retrySettlement(runId: string): Promise<void> {
     return this.#manager.retrySettlement(runId)
@@ -879,6 +928,8 @@ export class MissionRunQueryService
     }
   }
   public override dispose(): void {
+    this.#offTeam?.()
+    this.#teams?.dispose()
     this.#unsubscribe()
     super.dispose()
   }

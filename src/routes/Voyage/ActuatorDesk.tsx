@@ -1,6 +1,7 @@
 import type { EvidenceActions } from "./TestEvidence.tsx"
 import type { ActuatorProject, ProjectReminder } from "@/domain/xingchao/actuator-desk.ts"
 import type { ActuatorImpact } from "@/domain/xingchao/actuator-impact.ts"
+import type { TeamRequest, TeamResult } from "@/domain/xingchao/actuator-team.ts"
 import type { EvidenceFileResult } from "@/domain/xingchao/seat-evidence.ts"
 
 import * as React from "react"
@@ -8,13 +9,16 @@ import { Button } from "@/components/ui/button"
 import { checkProject } from "@/domain/xingchao/actuator-brief.ts"
 import { stages, nextDraft } from "@/domain/xingchao/actuator-desk.ts"
 import { buildActuatorImpacts } from "@/domain/xingchao/actuator-impact.ts"
+import { projectTeamGoal } from "@/domain/xingchao/actuator-team.ts"
 
 type NoteDraft = ProjectReminder & { runId: string }
 interface NoteState {
   local: NoteDraft | null
   update: (value: NoteDraft | null) => void
 }
+export type ProjectTeamStart = (input: TeamRequest) => Promise<TeamResult>
 interface DeskProps {
+  startTeam?: ProjectTeamStart
   projects: ActuatorProject[]
   actions: EvidenceActions
   disabled: boolean
@@ -93,6 +97,7 @@ export function ActuatorDesk(props: DeskProps) {
 }
 
 function CurrentProject({
+  startTeam,
   project,
   local,
   update,
@@ -107,6 +112,32 @@ function CurrentProject({
   const impacts = React.useMemo(() => buildActuatorImpacts(project.runs), [project.runs])
   const checks = checkProject(project, impacts)
   const [feedback, setFeedback] = React.useState("")
+  const startReview = async () => {
+    if (!startTeam || lock.current || disabled) return
+    lock.current = true
+    setBusy(true)
+    try {
+      const result = await startTeam({ goal: projectTeamGoal(project), sourceRunId: project.focus.runId })
+      const messages: Record<TeamResult, string> = {
+        done: "已登记项目协作。",
+        cancelled: "已取消，未发送。",
+        busy: "已有协作任务或文件操作进行中。",
+        storage: "协作记录无法保存，请检查磁盘空间。",
+        limit: "已达协作上限。",
+        invalid: "请核对当前任务输入。",
+        model: "请在模型设置中选用已配置的自定义模型。",
+        stale: "项目或编队已变化，请刷新后核对。",
+        unavailable: "协作服务暂不可用，请检查模型和军团配置。",
+      }
+      setFeedback(messages[result])
+      if (result === "stale") await refresh()
+    } catch {
+      setFeedback("启动未完成，请检查协作记录后再试。")
+    } finally {
+      lock.current = false
+      setBusy(false)
+    }
+  }
   const [busy, setBusy] = React.useState(false)
   const lock = React.useRef(false)
   const run = async (operation: () => Promise<EvidenceFileResult>, message: string) => {
@@ -217,6 +248,14 @@ function CurrentProject({
       <details className="xc-desk-block">
         <summary>六岗核对事项</summary>
         <p>按本机台账整理。各岗位仍需核对原件和未验证项。</p>
+        {startTeam && source.status === "completed" && handoff.delivery && focus.status === "completed" && (
+          <div className="space-y-2">
+            <p>联合评审只发送本次目标中的设计输入、验证条件及汇总数量，不含项目便笺或单据原文。确认前可预览。</p>
+            <Button variant="outline" disabled={limited || focus.persistencePending} onClick={() => void startReview()}>
+              发起本项目六岗评审
+            </Button>
+          </div>
+        )}
         <dl>
           {checks.map((c) => (
             <div key={c.owner}>

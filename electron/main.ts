@@ -116,11 +116,12 @@ import {
 import { createHideOnCloseHandler, revealMainWindow } from "./window/window-close-behavior.ts"
 import { createWindowsTrayLifecycle } from "./window/windows-tray-lifecycle.ts"
 import { loadActuatorLegionKnowledge } from "./xingchao/actuator-knowledge.ts"
-import { createMissionFileDialogs } from "./xingchao/mission-file-dialogs.ts"
+import { confirmTeamRun, createMissionFileDialogs } from "./xingchao/mission-file-dialogs.ts"
 import { MissionRunServiceImpl, MissionRunQueryService } from "./xingchao/mission-service.ts"
 import { MissionRunStore } from "./xingchao/mission-store.ts"
 import { ContentPackServiceImpl } from "./xingchao/node.ts"
 import { ContentPackRuntimeManager } from "./xingchao/runtime-manager.ts"
+import { ActuatorTeamService, teamFiles } from "./xingchao/team-service.ts"
 
 declare const __APP_COMMIT__: string | undefined
 
@@ -252,19 +253,35 @@ const browserService = new BrowserServiceImpl(browserManager)
 const browserControlServer = new BrowserControlServer(browserManager)
 // Connections 请求已整体搬到渲染层（src/lib/connections-client.ts）；主进程只保留 agent 团队作用域同步，
 // 经 ChatService.setAgentTeam → onSetAgentTeam 回调（渲染层切 workspace 时调用）。
+const actuatorKnowledge = () =>
+  loadActuatorLegionKnowledge(
+    app.isPackaged
+      ? path.join(process.resourcesPath, "knowledge/actuator-design-legion/1.0.0")
+      : path.join(appRoot, "docs/actuator-design-legion"),
+  )
+const runtimeFleetSnapshot = async () => projectRuntimeFleetCatalog(await contentPackRuntimeManager.runtimeCatalog())
 const missionRuns = new MissionRunServiceImpl({
-  actuatorKnowledge: () =>
-    loadActuatorLegionKnowledge(
-      app.isPackaged
-        ? path.join(process.resourcesPath, "knowledge/actuator-design-legion/1.0.0")
-        : path.join(appRoot, "docs/actuator-design-legion"),
-    ),
+  actuatorKnowledge,
   store: new MissionRunStore(app.getPath("userData")),
-  runtimeFleet: async () => projectRuntimeFleetCatalog(await contentPackRuntimeManager.runtimeCatalog()),
+  runtimeFleet: runtimeFleetSnapshot,
+})
+const actuatorTeam = new ActuatorTeamService({
+  store: teamFiles(app.getPath("userData")),
+  knowledge: actuatorKnowledge,
+  fleet: runtimeFleetSnapshot,
+  missions: () => missionRuns.list(),
+  withMissions: (read) => missionRuns.withMissionSnapshot(read),
+  confirm: (info) => confirmTeamRun(info, activeLocale()),
+  target: async () => {
+    const models = await modelsStore.runtimeModels()
+    if (models.selected.kind !== "custom" || isQuitting) return
+    return models.customModels.find((m) => m.id === models.selected.id)
+  },
 })
 const missionRunService = new MissionRunQueryService(
   missionRuns,
   createMissionFileDialogs(app.getPath("userData"), () => activeLocale()),
+  actuatorTeam,
 )
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
@@ -690,6 +707,7 @@ function armAppQuit(intent: Exclude<AppQuitIntent, "none">): void {
     logDiagnostic("app-lifecycle", "application quit armed", { intent }, "info")
   }
   isQuitting = true
+  actuatorTeam.dispose()
 }
 
 function logMainError(message: string, error: unknown, fields: Record<string, unknown> = {}): void {

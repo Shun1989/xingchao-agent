@@ -1,5 +1,6 @@
 import type { AppLocale } from "../app-locale.ts"
 import type { MissionFileDialogs } from "./mission-service.ts"
+import type { TeamConfirmation } from "./team-service.ts"
 
 import { dialog } from "electron"
 import { readFile, realpath, stat, writeFile } from "node:fs/promises"
@@ -15,6 +16,36 @@ async function outsideProfile(file: string, userData: string) {
   if (!relative || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative)))
     throw new Error("Export must be outside application storage")
   return path.join(parent, path.basename(file))
+}
+
+export async function confirmTeamRun(info: TeamConfirmation, locale: AppLocale) {
+  const zh = locale === "zh-CN"
+  const result = await dialog.showMessageBox({
+    type: "question",
+    noLink: true,
+    defaultId: 0,
+    cancelId: 0,
+    message: zh
+      ? info.resume
+        ? "继续六岗协作？"
+        : "启动六岗并行协作？"
+      : info.resume
+        ? "Resume team review?"
+        : "Start six specialist reviews?",
+    buttons: zh ? ["取消", info.resume ? "确认继续" : "确认启动"] : ["Cancel", info.resume ? "Resume" : "Start"],
+    detail: [
+      info.model + " · " + info.origin,
+      zh
+        ? "最多再发 " + info.remaining + " 次请求，最多 4 路并行，按模型服务计费。"
+        : "Up to " + info.remaining + " more requests, four at once. Provider charges may apply.",
+      zh
+        ? "以下目标、相关的公开知识摘录及本轮成果和复核意见将发送到上方服务。结果留在本机，模型无法调用工具。"
+        : "The goal below, public guidance and relevant drafts and reviews go to this service. Results are stored locally. No tools are enabled.",
+      "",
+      info.goal,
+    ].join("\n"),
+  })
+  return result.response === 1
 }
 
 export function createMissionFileDialogs(userData: string, locale: () => AppLocale): MissionFileDialogs {
@@ -34,13 +65,15 @@ export function createMissionFileDialogs(userData: string, locale: () => AppLoca
       const zh = locale() === "zh-CN"
       const extension = template ? "json" : "md"
       const prefix =
-        purpose === "impact"
-          ? "DVP-R-impact-"
-          : purpose === "brief"
-            ? "Actuator-review-"
-            : template
-              ? "DVP-R-input-"
-              : "DVP-R-trace-"
+        purpose === "team"
+          ? "Actuator-team-"
+          : purpose === "impact"
+            ? "DVP-R-impact-"
+            : purpose === "brief"
+              ? "Actuator-review-"
+              : template
+                ? "DVP-R-input-"
+                : "DVP-R-trace-"
       const result = await dialog.showSaveDialog({
         title: zh ? "另存工程文件（请使用新文件名）" : "Save engineering record to a new file",
         defaultPath: prefix + Date.now() + "." + extension,

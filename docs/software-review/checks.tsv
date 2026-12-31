@@ -652,3 +652,37 @@ XC650	专业舰队与工程变更	离线随附军团能否独立安装并在系�
 XC651	专业舰队与工程变更	补给仓是否按安装状态显示唯一合适的下一步入口？	src/routes/Supply/index.test.tsx	offers local installation only when necessary and requires a separate selection step
 XC652	专业舰队与工程变更	初算任务确认派工前若发生改稿是否拦截过时图？	src/routes/Voyage/index.test.tsx	passes local screw sizing to the transmission role after explicit confirmation and refuses an edited draft
 XC653	专业舰队与工程变更	跨项目切换能否保留未保存便笺并定位分页外试验报告？	src/routes/Voyage/MissionHistory.test.tsx	keeps unsaved project notes across project switches and locates the matching report beyond page one
+XC654	六岗并行与统一验收	慢岗位未交稿时空闲并发槽能否领取其他工作且全员交付后才互审？	electron/xingchao/team-service.test.ts	persists exclusive claims, fills freed slots before a slow expert finishes and waits for six independent reviews
+XC655	六岗并行与统一验收	两种退回能否只让原岗整改并重做对应互审？	electron/xingchao/team-service.test.ts	sends peer and chief corrections only to original owners, then repeats the corresponding checks
+XC656	六岗并行与统一验收	有未决项时能否拦截模型误批并在稿次用尽后阻止终审？	electron/xingchao/team-service.test.ts	blocks approval of unresolved submissions, bounds revision count and never fakes a final acceptance
+XC657	六岗并行与统一验收	暂停再继续时能否保留已交成果且忽略旧请求的迟到回复？	electron/xingchao/team-service.test.ts	retries only unfinished claims after explicit resume and rejects late replies from cancelled instances
+XC658	六岗并行与统一验收	重启能否仅恢复暂停状态并拦截模型或编队变更？	electron/xingchao/team-service.test.ts	recovers interrupted records as paused without automatic model calls and rejects model or fleet changes
+XC659	六岗并行与统一验收	取消确认、凭证不可用或领取写盘失败时能否避免启动模型？	electron/xingchao/team-service.test.ts	does not make a request when the native prompt is cancelled, credentials fail, or a claim cannot be persisted
+XC660	六岗并行与统一验收	回放能否拒绝自审、伪造验收、调换岗位及缺失依据？	electron/xingchao/team-service.test.ts	prevents self-review, premature or forged acceptance, changed role assignments and missing evidence on replay
+XC661	六岗并行与统一验收	项目评审能否隔离便笺并拦截已升版来源的终审？	electron/xingchao/team-service.test.ts	binds project scope, ignores private notes, and refuses a superseded source before final acceptance
+XC662	六岗并行与统一验收	只改交付文本并重算本稿摘要后原复核能否识别失配？	electron/xingchao/team-service.test.ts	refuses altered deliverables even with a recomputed local result digest under unchanged peer approvals
+XC663	六岗并行与统一验收	领取落盘期间项目升版能否避免发送旧目标？	electron/xingchao/team-service.test.ts	blocks a project changed while claims are being persisted before any outbound call
+XC664	六岗并行与统一验收	首次写盘期间应用关闭能否阻止后续调用？	electron/xingchao/team-service.test.ts	cancels a launch disposed during the very first write without leaving a background model invocation
+XC665	六岗并行与统一验收	终审返回后再变更项目时能否在任务队列里重新核对来源？	electron/xingchao/team-service.test.ts	checks the source again under the mission queue after the final model lookup
+XC666	六岗并行与统一验收	协作服务能否向界面推送进度并只允许受控操作？	electron/xingchao/team-service.test.ts	allows a successful last decision on claim 39 but never schedules claim 40 after a final return
+XC667	六岗并行与统一验收	第 39 次请求能否通过或停止且不发生第 40 次请求？	electron/xingchao/team-service.test.ts	rejects an unselected roster, nonlocal cleartext and a changed endpoint during confirmation
+XC668	六岗并行与统一验收	未选用军团、外部明文地址或确认中改址能否被拒绝？	electron/xingchao/team-service.test.ts	exposes only host-controlled operations and emits progress across the IPC facade
+XC669	六岗并行与统一验收	模型输出是否绑定领取编号、输出类型、指定复核人与依据？	electron/xingchao/team-model.test.ts	checks the exact task, output kind, assigned reviewer and evidence shape before accepting a response
+XC670	六岗并行与统一验收	重复字段、重复转义键、畸形超长回复和额外前缀能否被拒收？	electron/xingchao/team-model.test.ts	rejects duplicate, escaped and nested members as well as malformed, oversized or prefixed JSON
+XC671	六岗并行与统一验收	终审退回时是否明确不重复的岗位且通过时退回列表必须为空？	electron/xingchao/team-model.test.ts	requires explicit and unique rework recipients for a return and no recipients for acceptance
+XC672	六岗并行与统一验收	多个本机请求能否真实重叠且相互隔离草稿和凭证？	electron/xingchao/team-model.test.ts	runs overlapping requests with separate role contexts and never sends credentials in the body, tools or unrelated drafts
+XC673	六岗并行与统一验收	复核人是否只看到对应稿，原岗是否能收到准确意见？	electron/xingchao/team-model.test.ts	sends only the matching submission to a peer and keeps the assigned reviewer's return for the next version
+XC674	六岗并行与统一验收	总助理是否只接收六份已复核的最新稿并精准退回给指定原岗？	electron/xingchao/team-model.test.ts	includes six current approved versions for the chief and targets only the original recipient on corrective work
+XC675	六岗并行与统一验收	模型重定向、异常响应、工具请求和超长响应流能否安全中止？	electron/xingchao/team-model.test.ts	does not follow redirects or expose provider errors, malformed envelopes, tool requests or overlong chunks
+XC676	六岗并行与统一验收	模型复述已编码的凭证时能否阻止记录且允许空工具列表？	electron/xingchao/team-model.test.ts	rejects a reflected credential even when encoded and accepts an empty tool list
+XC677	六岗并行与统一验收	停止命令能否中断未结束的网络读取并与超时区别记录？	electron/xingchao/team-model.test.ts	cancels in-flight HTTP reads and distinguishes deadlines from user cancellation
+XC678	六岗并行与统一验收	导出能否列出六岗最新稿、复核人与统一验收边界？	electron/xingchao/team-export.test.ts	exports all six latest roles, original assignments, review records and the final acceptance boundary
+XC679	六岗并行与统一验收	能否从整改稿追到原稿、未决事项及复核退回记录？	electron/xingchao/team-export.test.ts	keeps rejected work and unresolved items, linking the correction to the old draft and peer decision
+XC680	六岗并行与统一验收	终审退回后是否保持该岗位待整改直到新版本交付？	electron/xingchao/team-export.test.ts	shows a targeted chief return until that original owner submits another version
+XC681	六岗并行与统一验收	能否区分未交稿、失败、暂停、过期与验收通过？	electron/xingchao/team-export.test.ts	keeps incomplete, paused, failed and superseded attempts distinct from accepted work
+XC682	六岗并行与统一验收	导出的不可信内容能否保持纯文本且不增加标题、表格或外链？	electron/xingchao/team-export.test.ts	escapes untrusted metadata, model output, bidi marks and links without adding new headings or table cells
+XC683	六岗并行与统一验收	能否拒绝空白或专用任务并避免双击派单？	src/routes/Voyage/ActuatorTeam.test.tsx	requires a current ordinary goal, explicit launch and an installed team, without exposing a path or accepting double clicks
+XC684	六岗并行与统一验收	进度面板能否同时显示交付、复核和终审并排除旧版通过状态？	src/routes/Voyage/ActuatorTeam.test.tsx	tracks individual claims, peer returns, new versions and an independent final decision without treating old approvals as current
+XC685	六岗并行与统一验收	历史操作能否精确定位当前选中任务并识别过期和暂停记录？	src/routes/Voyage/ActuatorTeam.test.tsx	targets the selected history ID and checks stale, interrupted, blocked and re-focused project runs
+XC686	六岗并行与统一验收	异步刷新乱序或读盘失败时能否保留停止入口？	src/routes/Voyage/ActuatorTeam.test.tsx	ignores delayed reloads and keeps stop available if the latest refresh fails
+XC687	六岗并行与统一验收	发起协作前能否显示服务、目标和剩余预算并默认取消？	electron/xingchao/mission-file-dialogs.test.ts	presents the selected model, full goal and remaining request budget with cancellation as the default

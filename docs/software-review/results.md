@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.9 · 软件行为审查
+# 星潮航局 0.1.0-beta.10 · 软件行为审查
 
-测试开始时间为 2026-12-31T14:27:10.829Z。应有 396 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2026-12-31T15:23:18.821Z。应有 400 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 653 个问题，覆盖 23 个领域、216 个测试文件。通过 653 项，失败 0 项，未执行或未匹配 0 项。共匹配 659 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 687 个问题，覆盖 24 个领域、220 个测试文件。通过 687 项，失败 0 项，未执行或未匹配 0 项。共匹配 693 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3243 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3277 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `23c1a88a2400bb57de956ea8d8ba8b2e73e30451169c6ae9061b2c6f2ae4259d`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `c542df4a30645b72b4ce351e2aaae74a2c16164b48ed2014c348790e99d91002`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -33,6 +33,7 @@
 - 桌面运行与发行准备　18 / 18
 - 试验报告与样件闭环　26 / 26
 - 专业舰队与工程变更　27 / 27
+- 六岗并行与统一验收　34 / 34
 
 ## 座椅需求、设计与验证
 
@@ -97,7 +98,7 @@
 - **XC053 · 通过**　替换失败是否同时保留原件和保留副本？ [测试 L106](../../electron/xingchao/mission-backup.test.ts#L106)　failed replacement retains the original and its preserved copy
 - **XC054 · 通过**　尚未写入的终态能否误导导出快照？ [测试 L121](../../electron/xingchao/mission-backup.test.ts#L121)　pending terminal writes prevent misleading export snapshots
 - **XC055 · 通过**　历史是否只导出到用户在原生对话框选定的外部文件？ [测试 L21](../../electron/xingchao/mission-file-dialogs.test.ts#L21)　exports only to a native-selected file outside application storage
-- **XC056 · 通过**　备份是否先通过校验再要求本人确认？ [测试 L38](../../electron/xingchao/mission-file-dialogs.test.ts#L38)　invalid backups are rejected before confirmation and valid backups require explicit confirmation
+- **XC056 · 通过**　备份是否先通过校验再要求本人确认？ [测试 L55](../../electron/xingchao/mission-file-dialogs.test.ts#L55)　invalid backups are rejected before confirmation and valid backups require explicit confirmation
 - **XC057 · 通过**　正常保存能否原子回读而不残留临时文件？ [测试 L74](../../electron/xingchao/mission-store.test.ts#L74)　round-trips a validated event ledger atomically without temporary files
 - **XC058 · 通过**　恢复入口是否只面向真实损坏？ [测试 L35](../../src/routes/Voyage/MissionStorage.test.tsx#L35)　offers recovery only for corrupt storage and cancel leaves history untouched
 - **XC059 · 通过**　重复点击导出是否只执行一次？ [测试 L46](../../src/routes/Voyage/MissionStorage.test.tsx#L46)　deduplicates export clicks and renders no raw exception
@@ -718,8 +719,8 @@
 - **XC617 · 通过**　追溯文件在关闭异常后能否仍查到两次超差和每轮措施？ [测试 L49](../../electron/xingchao/seat-evidence-export.test.ts#L49)　keeps both out-of-range readings and their individual corrections after the exercise closes
 - **XC618 · 通过**　历史快照能否区分待复核、退回与已关闭？ [测试 L93](../../electron/xingchao/seat-evidence-export.test.ts#L93)　distinguishes a pending recheck and a returned review from closure on an obsolete plan
 - **XC619 · 通过**　外部报告引用能否按纯文本导出且保留 PDF 摘要？ [测试 L111](../../electron/xingchao/seat-evidence-export.test.ts#L111)　keeps original references inert and the PDF digest visible for declared non-demo records
-- **XC620 · 通过**　文件确认框能否列出演练标记、读数并默认取消？ [测试 L53](../../electron/xingchao/mission-file-dialogs.test.ts#L53)　previews the test mode and readings and requires confirmation before returning report bytes
-- **XC621 · 通过**　另存时能否保护原始报告、应用目录和文件格式？ [测试 L68](../../electron/xingchao/mission-file-dialogs.test.ts#L68)　never overwrites a test report, writes into the application profile or substitutes an export extension
+- **XC620 · 通过**　文件确认框能否列出演练标记、读数并默认取消？ [测试 L70](../../electron/xingchao/mission-file-dialogs.test.ts#L70)　previews the test mode and readings and requires confirmation before returning report bytes
+- **XC621 · 通过**　另存时能否保护原始报告、应用目录和文件格式？ [测试 L85](../../electron/xingchao/mission-file-dialogs.test.ts#L85)　never overwrites a test report, writes into the application profile or substitutes an export extension
 - **XC622 · 通过**　界面是否绑定正确计划并防止重复点击触发多次导入？ [测试 L377](../../src/routes/Voyage/MissionHistory.test.tsx#L377)　binds the initial template and import to the plan run, serializes clicks and refreshes only after a write
 - **XC623 · 通过**　旧计划能否查看精确读数、复验失败和复核历史并导出？ [测试 L416](../../src/routes/Voyage/MissionHistory.test.tsx#L416)　keeps a superseded plan exportable, shows the failed retest and preserves review history and raw precision
 - **XC624 · 通过**　正式记录闭环后是否停止提供模板并保留制造批准边界？ [测试 L440](../../src/routes/Voyage/MissionHistory.test.tsx#L440)　shows a closed formal record without offering a new template or implying manufacturing approval
@@ -755,3 +756,40 @@
 - **XC651 · 通过**　补给仓是否按安装状态显示唯一合适的下一步入口？ [测试 L103](../../src/routes/Supply/index.test.tsx#L103)　offers local installation only when necessary and requires a separate selection step
 - **XC652 · 通过**　初算任务确认派工前若发生改稿是否拦截过时图？ [测试 L161](../../src/routes/Voyage/index.test.tsx#L161)　passes local screw sizing to the transmission role after explicit confirmation and refuses an edited draft
 - **XC653 · 通过**　跨项目切换能否保留未保存便笺并定位分页外试验报告？ [测试 L313](../../src/routes/Voyage/MissionHistory.test.tsx#L313)　keeps unsaved project notes across project switches and locates the matching report beyond page one
+
+## 六岗并行与统一验收
+
+- **XC654 · 通过**　慢岗位未交稿时空闲并发槽能否领取其他工作且全员交付后才互审？ [测试 L71](../../electron/xingchao/team-service.test.ts#L71)　persists exclusive claims, fills freed slots before a slow expert finishes and waits for six independent reviews
+- **XC655 · 通过**　两种退回能否只让原岗整改并重做对应互审？ [测试 L105](../../electron/xingchao/team-service.test.ts#L105)　sends peer and chief corrections only to original owners, then repeats the corresponding checks
+- **XC656 · 通过**　有未决项时能否拦截模型误批并在稿次用尽后阻止终审？ [测试 L136](../../electron/xingchao/team-service.test.ts#L136)　blocks approval of unresolved submissions, bounds revision count and never fakes a final acceptance
+- **XC657 · 通过**　暂停再继续时能否保留已交成果且忽略旧请求的迟到回复？ [测试 L155](../../electron/xingchao/team-service.test.ts#L155)　retries only unfinished claims after explicit resume and rejects late replies from cancelled instances
+- **XC658 · 通过**　重启能否仅恢复暂停状态并拦截模型或编队变更？ [测试 L182](../../electron/xingchao/team-service.test.ts#L182)　recovers interrupted records as paused without automatic model calls and rejects model or fleet changes
+- **XC659 · 通过**　取消确认、凭证不可用或领取写盘失败时能否避免启动模型？ [测试 L217](../../electron/xingchao/team-service.test.ts#L217)　does not make a request when the native prompt is cancelled, credentials fail, or a claim cannot be persisted
+- **XC660 · 通过**　回放能否拒绝自审、伪造验收、调换岗位及缺失依据？ [测试 L236](../../electron/xingchao/team-service.test.ts#L236)　prevents self-review, premature or forged acceptance, changed role assignments and missing evidence on replay
+- **XC661 · 通过**　项目评审能否隔离便笺并拦截已升版来源的终审？ [测试 L271](../../electron/xingchao/team-service.test.ts#L271)　binds project scope, ignores private notes, and refuses a superseded source before final acceptance
+- **XC662 · 通过**　只改交付文本并重算本稿摘要后原复核能否识别失配？ [测试 L301](../../electron/xingchao/team-service.test.ts#L301)　refuses altered deliverables even with a recomputed local result digest under unchanged peer approvals
+- **XC663 · 通过**　领取落盘期间项目升版能否避免发送旧目标？ [测试 L312](../../electron/xingchao/team-service.test.ts#L312)　blocks a project changed while claims are being persisted before any outbound call
+- **XC664 · 通过**　首次写盘期间应用关闭能否阻止后续调用？ [测试 L335](../../electron/xingchao/team-service.test.ts#L335)　cancels a launch disposed during the very first write without leaving a background model invocation
+- **XC665 · 通过**　终审返回后再变更项目时能否在任务队列里重新核对来源？ [测试 L347](../../electron/xingchao/team-service.test.ts#L347)　checks the source again under the mission queue after the final model lookup
+- **XC666 · 通过**　协作服务能否向界面推送进度并只允许受控操作？ [测试 L374](../../electron/xingchao/team-service.test.ts#L374)　allows a successful last decision on claim 39 but never schedules claim 40 after a final return
+- **XC667 · 通过**　第 39 次请求能否通过或停止且不发生第 40 次请求？ [测试 L396](../../electron/xingchao/team-service.test.ts#L396)　rejects an unselected roster, nonlocal cleartext and a changed endpoint during confirmation
+- **XC668 · 通过**　未选用军团、外部明文地址或确认中改址能否被拒绝？ [测试 L414](../../electron/xingchao/team-service.test.ts#L414)　exposes only host-controlled operations and emits progress across the IPC facade
+- **XC669 · 通过**　模型输出是否绑定领取编号、输出类型、指定复核人与依据？ [测试 L110](../../electron/xingchao/team-model.test.ts#L110)　checks the exact task, output kind, assigned reviewer and evidence shape before accepting a response
+- **XC670 · 通过**　重复字段、重复转义键、畸形超长回复和额外前缀能否被拒收？ [测试 L129](../../electron/xingchao/team-model.test.ts#L129)　rejects duplicate, escaped and nested members as well as malformed, oversized or prefixed JSON
+- **XC671 · 通过**　终审退回时是否明确不重复的岗位且通过时退回列表必须为空？ [测试 L154](../../electron/xingchao/team-model.test.ts#L154)　requires explicit and unique rework recipients for a return and no recipients for acceptance
+- **XC672 · 通过**　多个本机请求能否真实重叠且相互隔离草稿和凭证？ [测试 L175](../../electron/xingchao/team-model.test.ts#L175)　runs overlapping requests with separate role contexts and never sends credentials in the body, tools or unrelated drafts
+- **XC673 · 通过**　复核人是否只看到对应稿，原岗是否能收到准确意见？ [测试 L211](../../electron/xingchao/team-model.test.ts#L211)　sends only the matching submission to a peer and keeps the assigned reviewer's return for the next version
+- **XC674 · 通过**　总助理是否只接收六份已复核的最新稿并精准退回给指定原岗？ [测试 L235](../../electron/xingchao/team-model.test.ts#L235)　includes six current approved versions for the chief and targets only the original recipient on corrective work
+- **XC675 · 通过**　模型重定向、异常响应、工具请求和超长响应流能否安全中止？ [测试 L278](../../electron/xingchao/team-model.test.ts#L278)　does not follow redirects or expose provider errors, malformed envelopes, tool requests or overlong chunks
+- **XC676 · 通过**　模型复述已编码的凭证时能否阻止记录且允许空工具列表？ [测试 L311](../../electron/xingchao/team-model.test.ts#L311)　rejects a reflected credential even when encoded and accepts an empty tool list
+- **XC677 · 通过**　停止命令能否中断未结束的网络读取并与超时区别记录？ [测试 L332](../../electron/xingchao/team-model.test.ts#L332)　cancels in-flight HTTP reads and distinguishes deadlines from user cancellation
+- **XC678 · 通过**　导出能否列出六岗最新稿、复核人与统一验收边界？ [测试 L71](../../electron/xingchao/team-export.test.ts#L71)　exports all six latest roles, original assignments, review records and the final acceptance boundary
+- **XC679 · 通过**　能否从整改稿追到原稿、未决事项及复核退回记录？ [测试 L115](../../electron/xingchao/team-export.test.ts#L115)　keeps rejected work and unresolved items, linking the correction to the old draft and peer decision
+- **XC680 · 通过**　终审退回后是否保持该岗位待整改直到新版本交付？ [测试 L136](../../electron/xingchao/team-export.test.ts#L136)　shows a targeted chief return until that original owner submits another version
+- **XC681 · 通过**　能否区分未交稿、失败、暂停、过期与验收通过？ [测试 L179](../../electron/xingchao/team-export.test.ts#L179)　keeps incomplete, paused, failed and superseded attempts distinct from accepted work
+- **XC682 · 通过**　导出的不可信内容能否保持纯文本且不增加标题、表格或外链？ [测试 L194](../../electron/xingchao/team-export.test.ts#L194)　escapes untrusted metadata, model output, bidi marks and links without adding new headings or table cells
+- **XC683 · 通过**　能否拒绝空白或专用任务并避免双击派单？ [测试 L128](../../src/routes/Voyage/ActuatorTeam.test.tsx#L128)　requires a current ordinary goal, explicit launch and an installed team, without exposing a path or accepting double clicks
+- **XC684 · 通过**　进度面板能否同时显示交付、复核和终审并排除旧版通过状态？ [测试 L168](../../src/routes/Voyage/ActuatorTeam.test.tsx#L168)　tracks individual claims, peer returns, new versions and an independent final decision without treating old approvals as current
+- **XC685 · 通过**　历史操作能否精确定位当前选中任务并识别过期和暂停记录？ [测试 L211](../../src/routes/Voyage/ActuatorTeam.test.tsx#L211)　targets the selected history ID and checks stale, interrupted, blocked and re-focused project runs
+- **XC686 · 通过**　异步刷新乱序或读盘失败时能否保留停止入口？ [测试 L249](../../src/routes/Voyage/ActuatorTeam.test.tsx#L249)　ignores delayed reloads and keeps stop available if the latest refresh fails
+- **XC687 · 通过**　发起协作前能否显示服务、目标和剩余预算并默认取消？ [测试 L31](../../electron/xingchao/mission-file-dialogs.test.ts#L31)　presents the selected model, full goal and remaining request budget with cancellation as the default

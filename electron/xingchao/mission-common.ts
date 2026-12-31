@@ -1,4 +1,5 @@
 import type { ProjectReminder } from "../../src/domain/xingchao/actuator-desk.ts"
+import type { TeamRequest, TeamResult, TeamRun } from "../../src/domain/xingchao/actuator-team.ts"
 import type { DvpReceipt } from "../../src/domain/xingchao/seat-dvp.ts"
 import type { EvidenceFileResult, TestEvidenceSummary } from "../../src/domain/xingchao/seat-evidence.ts"
 import type { SeatHandoff } from "../../src/domain/xingchao/seat-handoff.ts"
@@ -92,9 +93,15 @@ export type MissionFileResult = "done" | "cancelled"
 export type MissionRunService = typeof MissionRunService
 export const MissionRunService = defineService<{
   ServerEvents: {
+    teamsChanged: { id: string }
     missionRunChanged: MissionRunChangedEvent
   }
   ClientInvokes: {
+    listTeams(): Promise<TeamRun[]>
+    startTeam(input: TeamRequest): Promise<TeamResult>
+    resumeTeam(id: string): Promise<TeamResult>
+    stopTeam(id: string): Promise<TeamResult>
+    exportTeam(id: string): Promise<TeamResult>
     list(): Promise<MissionRunSummary[]>
     retrySettlement(runId: string): Promise<void>
     storageStatus(): Promise<MissionStorageStatus>
@@ -108,6 +115,11 @@ export const MissionRunService = defineService<{
     saveProjectReminder(runId: string, reminder: ProjectReminder): Promise<EvidenceFileResult>
   }
 }>(serviceName("mission-run-service"), {
+  listTeams: true,
+  startTeam: true,
+  resumeTeam: true,
+  stopTeam: true,
+  exportTeam: true,
   list: true,
   retrySettlement: true,
   storageStatus: true,

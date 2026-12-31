@@ -13,6 +13,7 @@ import { useMissionRuns } from "@/hooks/useMissionRuns.ts"
 import { useT } from "@/i18n/i18n"
 
 export interface MissionHistoryProps {
+  onTeamStarted?: () => void
   onDraft?(text: string): void
   hasDraft?: boolean
   activeSessionId?: string | null
@@ -29,6 +30,15 @@ export function MissionHistory(props: MissionHistoryProps) {
       <MissionStorage onRestored={history.refresh} />
       <MissionHistoryView
         {...props}
+        onStartProjectTeam={
+          props.onTeamStarted
+            ? async (input) => {
+                const result = await service.invoke("startTeam", input)
+                if (result === "done") props.onTeamStarted?.()
+                return result
+              }
+            : undefined
+        }
         history={history}
         evidenceActions={{
           importReport: (runId) => service.invoke("importTestEvidence", runId),
@@ -47,6 +57,7 @@ export function MissionHistory(props: MissionHistoryProps) {
 }
 
 export function MissionHistoryView({
+  onStartProjectTeam,
   history,
   onDraft,
   hasDraft,
@@ -55,7 +66,11 @@ export function MissionHistoryView({
   onRetry,
   onOpenSession,
   evidenceActions,
-}: MissionHistoryProps & { history: MissionHistoryState; evidenceActions?: EvidenceActions }) {
+}: MissionHistoryProps & {
+  history: MissionHistoryState
+  evidenceActions?: EvidenceActions
+  onStartProjectTeam?: import("./ActuatorDesk.tsx").ProjectTeamStart
+}) {
   const t = useT()
   const [confirmId, setConfirmId] = React.useState<string | null>(null)
   const [sending, setSending] = React.useState(false)
@@ -149,6 +164,7 @@ export function MissionHistoryView({
       </header>
       {evidenceActions && projects.length > 0 && (
         <ActuatorDesk
+          startTeam={onStartProjectTeam}
           projects={projects}
           actions={evidenceActions}
           onLocate={locate}
