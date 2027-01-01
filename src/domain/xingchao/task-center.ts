@@ -43,6 +43,25 @@ export interface TaskAuditEvent {
   assignmentId?: string
 }
 
+export interface TeamTaskEvidenceRecord {
+  teamRunId: string
+  teamTaskId: string
+  kind: TeamTask["kind"]
+  owner: string
+  role: string
+  version: number
+  inputDigest?: string
+  resultDigest?: string
+  startedAt: number
+  endedAt?: number
+  at?: number
+  status?: "running" | "submitted" | "approved" | "returned" | "accepted" | "failed"
+  output?: TeamTask["output"]
+  evidence?: string[]
+  comment?: string
+  error?: TeamTask["error"]
+}
+
 export interface TaskRecord {
   id: string
   title: string
@@ -57,6 +76,7 @@ export interface TaskRecord {
   teamStage?: "unbound" | "claimed" | "executing" | "reviewing" | "rework" | "accepted" | "blocked" | "paused"
   teamStatus?: "running" | "paused" | "accepted" | "blocked"
   teamChiefComment?: string
+  teamEvidence?: TeamTaskEvidenceRecord[]
   createdAt: number
   updatedAt: number
   events: TaskAuditEvent[]
@@ -89,3 +109,4 @@ export interface TaskReviewInput {
   decision: "approve" | "return"
   comment: string
 }
+import type { TeamTask } from "./actuator-team.ts"

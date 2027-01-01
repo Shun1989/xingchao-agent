@@ -9,6 +9,20 @@ export type TaskLifecycleEvent = TaskAuditEvent
 export type TaskLifecycleRecord = TaskRecord
 export type TaskLifecycleFilter = "all" | TaskLifecycleStatus
 
+export interface TaskEvidenceChainEntry {
+  id: string
+  kind: string
+  owner?: string
+  version?: number
+  status?: string
+  at?: number
+  inputDigest?: string
+  resultDigest?: string
+  output?: string
+  comment?: string
+  evidence: string[]
+}
+
 export const lifecycleStatusLabel: Record<TaskLifecycleStatus | "all", string> = {
   all: "全部",
   draft: "草稿",
@@ -25,6 +39,76 @@ export const memoryLayerLabel: Record<MemoryLayer, string> = {
   episodic: "事件",
   semantic: "语义",
   procedural: "流程",
+}
+
+function objectValue(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null
+}
+
+function stringValue(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value : undefined
+}
+
+function numberValue(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined
+}
+
+function firstString(source: Record<string, unknown>, keys: readonly string[]): string | undefined {
+  for (const key of keys) {
+    const value = stringValue(source[key])
+    if (value) return value
+  }
+  return undefined
+}
+
+/** Reads the versioned TeamRun reconciliation ledger while remaining compatible with older task records. */
+export function taskEvidenceChain(task: TaskLifecycleRecord): TaskEvidenceChainEntry[] {
+  const raw = task as unknown as Record<string, unknown>
+  const container = objectValue(raw.reconciliation ?? raw.teamReconciliation ?? raw.evidenceChain ?? raw.teamEvidence)
+  const values = Array.isArray(container)
+    ? container
+    : Array.isArray(container?.items)
+      ? container.items
+      : Array.isArray(raw.reconciliationItems)
+        ? raw.reconciliationItems
+        : []
+  return values
+    .map((value, index) => {
+      const item = objectValue(value)
+      if (!item) return null
+      const output = objectValue(item.output)
+      const evidenceSource = Array.isArray(item.evidence)
+        ? item.evidence
+        : Array.isArray(output?.evidence)
+          ? output.evidence
+          : []
+      const evidence = evidenceSource.filter(
+        (entry): entry is string => typeof entry === "string" && entry.trim().length > 0,
+      )
+      const comment = firstString(item, ["comment", "reason", "reviewComment"]) ?? stringValue(output?.comment)
+      const decision = firstString(item, ["status", "decision"]) ?? stringValue(output?.decision)
+      const deliverable =
+        firstString(item, ["output", "deliverable"]) ?? stringValue(output?.deliverable) ?? stringValue(output?.kind)
+      return {
+        id: firstString(item, ["id", "teamTaskId", "taskId"]) ?? `evidence-${index + 1}`,
+        kind: firstString(item, ["kind", "type", "phase"]) ?? "record",
+        ...(firstString(item, ["owner", "role", "specialist"])
+          ? { owner: firstString(item, ["owner", "role", "specialist"]) }
+          : {}),
+        ...(numberValue(item.version) !== undefined ? { version: numberValue(item.version) } : {}),
+        ...(decision ? { status: decision } : {}),
+        ...(numberValue(item.at ?? item.endedAt ?? item.startedAt) !== undefined
+          ? { at: numberValue(item.at ?? item.endedAt ?? item.startedAt) }
+          : {}),
+        ...(firstString(item, ["inputDigest"]) ? { inputDigest: firstString(item, ["inputDigest"]) } : {}),
+        ...(firstString(item, ["resultDigest"]) ? { resultDigest: firstString(item, ["resultDigest"]) } : {}),
+        ...(comment ? { comment } : {}),
+        ...(deliverable ? { output: deliverable } : {}),
+        evidence,
+      } satisfies TaskEvidenceChainEntry
+    })
+    .filter((entry): entry is TaskEvidenceChainEntry => entry !== null)
+    .sort((left, right) => (right.at ?? 0) - (left.at ?? 0) || (right.version ?? 0) - (left.version ?? 0))
 }
 
 export function lifecycleProgress(task: Pick<TaskLifecycleRecord, "status" | "assignments">): number {

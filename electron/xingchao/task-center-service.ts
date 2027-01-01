@@ -4,6 +4,7 @@ import type {
   TaskAssignmentInput,
   TaskRecord,
   TaskReviewInput,
+  TeamTaskEvidenceRecord,
 } from "../../src/domain/xingchao/task-center.ts"
 import type { TeamTaskProjection } from "../../src/domain/xingchao/team-task-bridge.ts"
 import type { IConnectionService } from "../ipc/connection.ts"
@@ -256,11 +257,13 @@ export class TaskCenterServiceImpl {
                 ? "executing"
                 : task.status
       const nextComment = projection.chiefComment ?? task.teamChiefComment
+      const nextEvidence = reconcileTeamEvidence(task.teamEvidence ?? [], projection.evidence)
       if (
         task.teamRunId === projection.binding.teamRunId &&
         task.teamStage === projection.stage &&
         task.teamStatus === projection.teamStatus &&
         task.teamChiefComment === nextComment &&
+        JSON.stringify(task.teamEvidence ?? []) === JSON.stringify(nextEvidence) &&
         task.status === nextStatus
       )
         return structuredClone(task)
@@ -268,6 +271,7 @@ export class TaskCenterServiceImpl {
       task.teamStage = projection.stage
       task.teamStatus = projection.teamStatus
       if (projection.chiefComment) task.teamChiefComment = projection.chiefComment
+      task.teamEvidence = nextEvidence
       if (projection.stage === "accepted") {
         task.status = "accepted"
         task.reviewer = actor(who)
@@ -285,6 +289,17 @@ export class TaskCenterServiceImpl {
       return this.#save(task)
     })
   }
+}
+
+function reconcileTeamEvidence(
+  existing: readonly TeamTaskEvidenceRecord[],
+  incoming: readonly TeamTaskEvidenceRecord[],
+): TeamTaskEvidenceRecord[] {
+  const records = new Map(existing.map((record) => [record.teamTaskId, structuredClone(record)]))
+  for (const record of incoming) records.set(record.teamTaskId, structuredClone(record))
+  return [...records.values()].sort(
+    (left, right) => left.startedAt - right.startedAt || left.teamTaskId.localeCompare(right.teamTaskId),
+  )
 }
 
 export class TaskCenterServiceQuery

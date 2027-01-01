@@ -1,4 +1,5 @@
 import type { MemoryRecord } from "../../src/domain/xingchao/memory.ts"
+import type { TeamTaskProjection } from "../../src/domain/xingchao/team-task-bridge.ts"
 
 import { describe, expect, it } from "vitest"
 import { TaskCenterServiceImpl } from "./task-center-service.ts"
@@ -138,5 +139,42 @@ describe("TaskCenterServiceImpl", () => {
     expect(starts.filter((item) => item.status === "fulfilled")).toHaveLength(1)
     expect(starts.filter((item) => item.status === "rejected")).toHaveLength(1)
     await expect(service.accept("task-1", "chief", "x")).rejects.toThrow("approved")
+  })
+
+  it("persists TeamRun evidence idempotently without replacing earlier records", async () => {
+    const { service } = setup()
+    await service.create({ id: "task-1", title: "证据回写", goal: "闭环", memory: refs })
+    const projection: TeamTaskProjection = {
+      binding: { taskId: "task-1", teamRunId: "team-1", taskRevision: 1, goal: "闭环", createdAt: 1, updatedAt: 2 },
+      stage: "executing",
+      teamStatus: "running",
+      claimedCount: 1,
+      activeCount: 0,
+      completedCount: 1,
+      expertProgress: [],
+      reviewCount: 0,
+      returnedCount: 0,
+      evidence: [
+        {
+          teamRunId: "team-1",
+          teamTaskId: "work-1",
+          kind: "work",
+          owner: "transmission",
+          role: "transmission",
+          version: 1,
+          inputDigest: "a".repeat(64),
+          resultDigest: "b".repeat(64),
+          startedAt: 10,
+          endedAt: 20,
+          output: { kind: "work", deliverable: "传动交付", evidence: ["依据"], unresolved: [] },
+        },
+      ],
+      teamRunUpdatedAt: 20,
+    }
+    const first = await service.syncTeamProjection("task-1", projection)
+    const second = await service.syncTeamProjection("task-1", projection)
+    expect(first.teamEvidence).toHaveLength(1)
+    expect(second.teamEvidence).toEqual(first.teamEvidence)
+    expect(second.revision).toBe(first.revision)
   })
 })

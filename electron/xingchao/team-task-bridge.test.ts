@@ -116,6 +116,8 @@ describe("TeamTaskBridge", () => {
       binding: { teamRunId: "team-1" },
     })
     expect(launched.projection?.expertProgress.map((item) => item.specialist)).toEqual([...specialists])
+    expect(launched.projection?.evidence).toHaveLength(6)
+    expect(launched.projection?.evidence.every((record) => record.kind === "work" && record.resultDigest)).toBe(true)
     expect(teams.start).toHaveBeenCalledWith({ goal, sourceRunId: "mission-1" })
     expect(store.write).toHaveBeenCalledTimes(1)
   })
@@ -145,7 +147,12 @@ describe("TeamTaskBridge", () => {
       } as TeamTask,
     ])
     setRun(returned)
-    expect((await bridge.sync("task-1")).stage).toBe("rework")
+    const returnedProjection = await bridge.sync("task-1")
+    expect(returnedProjection.stage).toBe("rework")
+    expect(returnedProjection.evidence).toHaveLength(8)
+    expect(returnedProjection.evidence.find((record) => record.kind === "review")?.output).toMatchObject({
+      decision: "return",
+    })
     const accepted = run("accepted", [
       ...specialists.map((role) => workTask(role)),
       {
@@ -174,10 +181,14 @@ describe("TeamTaskBridge", () => {
       } as TeamTask,
     ])
     setRun(accepted)
-    expect(await bridge.sync("task-1")).toMatchObject({
+    const acceptedProjection = await bridge.sync("task-1")
+    expect(acceptedProjection).toMatchObject({
       stage: "accepted",
       teamStatus: "accepted",
       chiefDecision: "accept",
+    })
+    expect(acceptedProjection.evidence.find((record) => record.kind === "chief")?.output).toMatchObject({
+      comment: "统一验收",
     })
   })
 

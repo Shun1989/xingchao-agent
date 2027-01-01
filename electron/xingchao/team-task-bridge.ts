@@ -12,6 +12,7 @@ import { readFile, stat } from "node:fs/promises"
 import path from "node:path"
 import { z } from "zod"
 import { specialists } from "../../src/domain/xingchao/actuator-team.ts"
+import { reconcileTeamRunEvidence } from "../../src/domain/xingchao/team-task-reconciliation.ts"
 import { atomicWriteText } from "../atomic-file.ts"
 import { ServiceEvent } from "../service-events.ts"
 
@@ -137,6 +138,7 @@ function project(binding: TeamTaskBinding, run: TeamRun): TeamTaskProjection {
     ...(chiefs[0]?.output?.kind === "chief"
       ? { chiefDecision: chiefs[0].output.decision, chiefComment: chiefs[0].output.comment }
       : {}),
+    evidence: reconcileTeamRunEvidence(run),
     teamRunUpdatedAt: run.updatedAt,
   }
 }

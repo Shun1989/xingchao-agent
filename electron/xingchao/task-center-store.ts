@@ -3,6 +3,7 @@ import type { TaskCenterState, TaskRecord } from "../../src/domain/xingchao/task
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { z } from "zod"
+import { specialists } from "../../src/domain/xingchao/actuator-team.ts"
 import { atomicWriteText } from "../atomic-file.ts"
 import { isMissingFileError, logStoreReadFailure } from "../store-diagnostics.ts"
 
@@ -32,10 +33,58 @@ const assignment = z.strictObject({
 const audit = z.strictObject({
   sequence: z.number().int().positive(),
   at: z.number().int().nonnegative(),
-  action: z.enum(["created", "assigned", "started", "submitted", "reviewed", "returned", "accepted"]),
-  actor: id,
+  action: z.enum([
+    "created",
+    "assigned",
+    "started",
+    "submitted",
+    "reviewed",
+    "returned",
+    "accepted",
+    "team-bound",
+    "team-synced",
+  ]),
+  actor: text(160),
   details: z.string().max(2_000).optional(),
   assignmentId: id.optional(),
+})
+const teamEvidence = z.strictObject({
+  teamRunId: id,
+  teamTaskId: id,
+  kind: z.enum(["work", "review", "chief"]),
+  owner: z.enum(["input", "transmission", "modeling", "assembly", "drawing", "acceptance", "chief"]),
+  role: z.enum(["input", "transmission", "modeling", "assembly", "drawing", "acceptance", "chief"]),
+  version: z.number().int().positive(),
+  inputDigest: z.string().length(64).optional(),
+  resultDigest: z.string().length(64).optional(),
+  startedAt: z.number().int().nonnegative(),
+  endedAt: z.number().int().nonnegative().optional(),
+  at: z.number().int().nonnegative().optional(),
+  status: z.enum(["running", "submitted", "approved", "returned", "accepted", "failed"]).optional(),
+  output: z
+    .discriminatedUnion("kind", [
+      z.strictObject({
+        kind: z.literal("work"),
+        deliverable: z.string().min(1).max(3_000),
+        evidence: z.array(z.string().min(1).max(300)).max(8),
+        unresolved: z.array(z.string().min(1).max(300)).max(8),
+      }),
+      z.strictObject({
+        kind: z.literal("review"),
+        decision: z.enum(["approve", "return"]),
+        comment: z.string().min(1).max(1_200),
+      }),
+      z.strictObject({
+        kind: z.literal("chief"),
+        decision: z.enum(["accept", "return"]),
+        comment: z.string().min(1).max(3_000),
+        returns: z.array(z.strictObject({ role: z.enum(specialists), reason: z.string().min(1).max(600) })).max(6),
+      }),
+    ])
+    .optional(),
+  evidence: z.array(text(500)).max(16).optional(),
+  comment: z.string().max(3_000).optional(),
+  error: z.enum(["interrupted", "cancelled", "model", "invalid", "timeout", "stale"]).optional(),
 })
 const task = z.strictObject({
   id,
@@ -53,6 +102,7 @@ const task = z.strictObject({
     .optional(),
   teamStatus: z.enum(["running", "paused", "accepted", "blocked"]).optional(),
   teamChiefComment: z.string().max(3_000).optional(),
+  teamEvidence: z.array(teamEvidence).max(512).optional(),
   createdAt: z.number().int().nonnegative(),
   updatedAt: z.number().int().nonnegative(),
   events: z.array(audit).min(1).max(512),

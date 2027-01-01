@@ -25,6 +25,7 @@ import {
   memoryLayerLabel,
   nextLifecycleActions,
   filterLifecycleTasks,
+  taskEvidenceChain,
 } from "./task-lifecycle-model.ts"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
@@ -94,6 +95,8 @@ function eventLabel(event: TaskLifecycleEvent): string {
     reviewed: "完成复核",
     returned: "退回整改",
     accepted: "统一验收通过",
+    "team-bound": "绑定真实 TeamRun",
+    "team-synced": "同步 TeamRun 结果",
   }
   return labels[event.action] ?? event.action
 }
@@ -182,6 +185,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
 
   const actionButtons = selected ? nextLifecycleActions(selected) : []
   const expertProjection = selected ? expertProjections[selected.id] : undefined
+  const evidenceChain = selected ? taskEvidenceChain(selected) : []
   const canLaunchExperts = Boolean(
     selected &&
     selected.assignments.length === 6 &&
@@ -485,6 +489,51 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                       </>
                     )}
                   </div>
+                )}
+                {evidenceChain.length > 0 && (
+                  <section className="mt-4 rounded-lg border border-border/70 bg-background/50 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-sm font-semibold">逐项回写与证据链</h4>
+                      <span className="text-[11px] text-muted-foreground">{evidenceChain.length} 条版本记录</span>
+                    </div>
+                    <div className="mt-2 space-y-2">
+                      {evidenceChain.map((entry) => (
+                        <details
+                          key={`${entry.id}:${entry.version ?? 0}:${entry.kind}`}
+                          className="rounded-md border border-border/60 bg-background/60 p-2"
+                        >
+                          <summary className="cursor-pointer text-xs">
+                            <span className="font-semibold">{entry.owner ?? "系统"}</span>
+                            <span className="mx-1 text-muted-foreground">·</span>
+                            <span>{entry.kind}</span>
+                            {entry.version !== undefined && (
+                              <span className="ml-1 text-muted-foreground">v{entry.version}</span>
+                            )}
+                            {entry.status && (
+                              <span className="ml-2 rounded-full bg-muted px-1.5 py-0.5">{entry.status}</span>
+                            )}
+                          </summary>
+                          <div className="mt-2 space-y-1 text-[11px] text-muted-foreground">
+                            <p>TeamTask ID · {entry.id}</p>
+                            {entry.at !== undefined && <p>时间 · {dateTime(entry.at)}</p>}
+                            {entry.inputDigest && <p className="break-all">inputDigest · {entry.inputDigest}</p>}
+                            {entry.resultDigest && <p className="break-all">resultDigest · {entry.resultDigest}</p>}
+                            {entry.output && (
+                              <p className="whitespace-pre-wrap text-foreground">交付 · {entry.output}</p>
+                            )}
+                            {entry.comment && <p className="whitespace-pre-wrap">意见 · {entry.comment}</p>}
+                            {entry.evidence.length > 0 && (
+                              <ul className="list-disc space-y-0.5 pl-4">
+                                {entry.evidence.map((item, index) => (
+                                  <li key={`${entry.id}:evidence:${index}`}>{item}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        </details>
+                      ))}
+                    </div>
+                  </section>
                 )}
                 <div className="mt-4">
                   <h4 className="text-sm font-semibold">执行分派与成果</h4>

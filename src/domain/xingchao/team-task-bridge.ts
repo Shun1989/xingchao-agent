@@ -1,4 +1,5 @@
 import type { Specialist, TeamResult, TeamRun } from "./actuator-team.ts"
+import type { TeamTaskEvidenceRecord } from "./task-center.ts"
 
 export const teamTaskStages = [
   "unbound",
@@ -43,6 +44,7 @@ export interface TeamTaskProjection {
   returnedCount: number
   chiefDecision?: "accept" | "return"
   chiefComment?: string
+  evidence: TeamTaskEvidenceRecord[]
   teamRunUpdatedAt: number
 }
 
