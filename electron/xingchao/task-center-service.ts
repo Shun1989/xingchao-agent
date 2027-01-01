@@ -252,7 +252,14 @@ export class TaskCenterServiceImpl {
         throw new Error("Task TeamRun binding changed")
       if (projection.stage === "accepted" && this.#acceptanceGate) {
         const gate = await this.#acceptanceGate.check(id, projection.binding.teamRunId)
-        if (!gate.ok) throw new Error("DVP acceptance gate: " + gate.reason)
+        if (!gate.ok) {
+          task.teamRunId = projection.binding.teamRunId
+          task.teamStage = "blocked"
+          task.teamStatus = projection.teamStatus
+          task.acceptanceBlockReason = gate.reason
+          this.#event(task, "team-synced", who, "最终验收阻断 · " + gate.reason)
+          return this.#save(task)
+        }
       }
       const previousStage = task.teamStage
       const nextStatus: TaskRecord["status"] =
@@ -279,6 +286,7 @@ export class TaskCenterServiceImpl {
       task.teamRunId = projection.binding.teamRunId
       task.teamStage = projection.stage
       task.teamStatus = projection.teamStatus
+      delete task.acceptanceBlockReason
       if (projection.chiefComment) task.teamChiefComment = projection.chiefComment
       task.teamEvidence = nextEvidence
       if (projection.stage === "accepted") {

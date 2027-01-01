@@ -311,13 +311,16 @@ const taskCenterManager = new TaskCenterServiceImpl(
     check: async (_taskId, teamRunId) => {
       const snapshot = await teamEvidenceDvpManager.latestForTeamRun(teamRunId)
       if (!snapshot) return { ok: false, reason: "缺少 DVP&R 证据快照" }
-      if (!snapshot.retests.length) return { ok: false, reason: "缺少复验结果" }
-      if (snapshot.retests.some((item) => item.result !== "pass")) return { ok: false, reason: "复验未全部通过" }
       const plans = (await missionRuns.list())
         .filter((run) => run.dvp?.decision === "planned" && run.dvp.plan?.input.DV项 === snapshot.dvpItem)
         .map((run) => run.dvp!.plan!)
         .sort((left, right) => Number(right.input.计划版本) - Number(left.input.计划版本))
       if (plans[0]?.id !== snapshot.planId) return { ok: false, reason: "DVP&R 计划已过期，请重绑最新版本" }
+      const expectedSamples = Number(plans[0]!.input.样件数量)
+      const uniqueSamples = new Set(snapshot.retests.map((item) => item.sampleId))
+      if (!snapshot.retests.length || uniqueSamples.size < expectedSamples)
+        return { ok: false, reason: `复验样件不齐全，需 ${expectedSamples} 件，当前 ${uniqueSamples.size} 件` }
+      if (snapshot.retests.some((item) => item.result !== "pass")) return { ok: false, reason: "复验未全部通过" }
       return { ok: true }
     },
   },

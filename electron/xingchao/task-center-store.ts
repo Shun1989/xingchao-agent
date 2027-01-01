@@ -103,6 +103,8 @@ const task = z.strictObject({
   teamStatus: z.enum(["running", "paused", "accepted", "blocked"]).optional(),
   teamChiefComment: z.string().max(3_000).optional(),
   teamEvidence: z.array(teamEvidence).max(512).optional(),
+  acceptanceBlockReason: z.string().max(2_000).optional(),
+  reworkReason: z.string().max(2_000).optional(),
   createdAt: z.number().int().nonnegative(),
   updatedAt: z.number().int().nonnegative(),
   events: z.array(audit).min(1).max(512),

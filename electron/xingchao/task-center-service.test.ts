@@ -199,8 +199,9 @@ describe("TaskCenterServiceImpl", () => {
       evidence: [],
       teamRunUpdatedAt: 3,
     }
-    await expect(service.syncTeamProjection("task-1", projection)).rejects.toThrow("DVP acceptance gate")
-    expect((await service.get("task-1")).status).toBe("draft")
+    const blocked = await service.syncTeamProjection("task-1", projection)
+    expect(blocked.status).toBe("draft")
+    expect(blocked.acceptanceBlockReason).toBe("复验未通过")
     allow = true
     expect((await service.syncTeamProjection("task-1", projection)).status).toBe("accepted")
   })

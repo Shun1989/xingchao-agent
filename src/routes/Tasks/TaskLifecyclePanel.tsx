@@ -466,6 +466,33 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                   <span>创建 {dateTime(selected.createdAt)}</span>
                   <span>更新 {dateTime(selected.updatedAt)}</span>
                 </div>
+                {selected.acceptanceBlockReason && (
+                  <div className="mt-3 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="mr-auto text-destructive">最终验收已阻断</strong>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={loading || selected.status !== "reviewing"}
+                        onClick={() =>
+                          void run(() =>
+                            actions.returnForRework(
+                              selected.id,
+                              selected.acceptanceBlockReason ?? "DVP&R 证据未满足验收条件",
+                            ),
+                          )
+                        }
+                      >
+                        进入整改
+                      </Button>
+                    </div>
+                    <p className="mt-1 text-xs text-destructive">{selected.acceptanceBlockReason}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      补齐复验或重绑最新 DVP&R 计划后，再重新同步 TeamRun。
+                    </p>
+                  </div>
+                )}
                 {selected.memory.length > 0 && (
                   <div className="mt-4">
                     <h4 className="text-sm font-semibold">五层长期记忆引用</h4>

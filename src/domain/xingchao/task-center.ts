@@ -77,6 +77,8 @@ export interface TaskRecord {
   teamStatus?: "running" | "paused" | "accepted" | "blocked"
   teamChiefComment?: string
   teamEvidence?: TeamTaskEvidenceRecord[]
+  acceptanceBlockReason?: string
+  reworkReason?: string
   createdAt: number
   updatedAt: number
   events: TaskAuditEvent[]
