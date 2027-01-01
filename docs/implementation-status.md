@@ -4,7 +4,7 @@ This document separates implemented behavior from planned release work. A passin
 
 ## Current source/content preview
 
-The `source-preview-v0.1.0-beta.14` tag targets application source 0.1.0-beta.14, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
+The `source-preview-v0.1.0-beta.15` tag targets application source 0.1.0-beta.15, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
 
 Beta.12 extends [native engineering checks](actuator-engineering.md). A separate local action recomputes the drive operating point, connects to an open saved SOLIDWORKS assembly on Windows x64, checks static solid overlap on transformed copies and aggregates parts by source file and configuration. The optional team review uses anonymized quantities, calculations and digests. Responses must echo the packet digest. The host compares source files, the live configuration and regenerated output before final acceptance. No geometry is sent to the model. Multi-configuration snapshots, explicit motion samples, worst-case tolerance arithmetic and per-item evidence hashes are now retained in the local packet. Real project evidence can be imported as a sanitized hash-bound report without copying CAD or private source paths.
 
