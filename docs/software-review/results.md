@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.25 · 软件行为审查
+# 星潮航局 0.1.0-beta.26 · 软件行为审查
 
-测试开始时间为 2027-01-01T09:31:43.111Z。应有 407 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-01T09:57:10.055Z。应有 409 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 719 个问题，覆盖 28 个领域、225 个测试文件。通过 719 项，失败 0 项，未执行或未匹配 0 项。共匹配 725 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 720 个问题，覆盖 29 个领域、226 个测试文件。通过 720 项，失败 0 项，未执行或未匹配 0 项。共匹配 726 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3317 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3319 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `7d9d2595f0c62be906c644c50e7c7c373adfd6165cbf6edf07c955fb4933dc88`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `aa0d72e7c19c164879333f205c1a4f6ca9153ad297a2acff79541fc098181600`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -38,6 +38,7 @@
 - 长期记忆任务生命周期　3 / 3
 - 六岗真实 TeamRun 交接　3 / 3
 - 六岗结果回写与证据链　1 / 1
+- DVP&R 版本回放与复验闭环　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -696,7 +697,7 @@
 - **XC593 · 通过**　Windows应用包是否保留Chromium归属说明？ [测试 L20](../../scripts/electron-builder-after-pack.test.ts#L20)　retains Chromium attribution in the Windows application payload
 - **XC594 · 通过**　下载暂时性失败后是否只在限定次数内重试？ [测试 L5](../../scripts/network-download.test.ts#L5)　retries transient HTTP failures with a bounded attempt count
 - **XC595 · 通过**　稳定版本号自动递增时是否忽略测试标签？ [测试 L55](../../scripts/release-version.test.ts#L55)　stable: auto-bump ignores beta tags entirely
-- **XC596 · 通过**　渲染层的传递依赖是否保持主进程隔离？ [测试 L86](../../scripts/renderer-boundary.test.ts#L86)　renderer imports only explicit pure electron modules
+- **XC596 · 通过**　渲染层的传递依赖是否保持主进程隔离？ [测试 L87](../../scripts/renderer-boundary.test.ts#L87)　renderer imports only explicit pure electron modules
 - **XC597 · 通过**　归档清单可解析但内容被改写时能否查出不一致？ [测试 L31](../../scripts/verify-packaged-archive.test.ts#L31)　accepts an intact archive and rejects a modified entry even when the manifest still parses
 - **XC598 · 通过**　测试版暂存区是否包含校验清单和准确的签名说明？ [测试 L71](../../scripts/windows-beta-stage.test.ts#L71)　stages exactly the beta update assets, unsigned status, notices, release notes, and checksums
 - **XC599 · 通过**　未知签名状态能否避免误标为未签名？ [测试 L133](../../scripts/windows-beta-stage.test.ts#L133)　rejects an unknown application signature status instead of mislabeling it unsigned
@@ -841,3 +842,7 @@
 ## 六岗结果回写与证据链
 
 - **XC719 · 通过**　TeamRun 逐项结果能否写回任务中心并在重复同步时保持版本和证据链不变？ [测试 L144](../../electron/xingchao/task-center-service.test.ts#L144)　persists TeamRun evidence idempotently without replacing earlier records
+
+## DVP&R 版本回放与复验闭环
+
+- **XC720 · 通过**　TeamTask 证据能否绑定 DVP&R 版本、生成差异、回放历史并关联复验记录？ [测试 L42](../../electron/xingchao/team-evidence-dvp.test.ts#L42)　binds versioned TeamTask evidence, diffs snapshots, and replays retest links

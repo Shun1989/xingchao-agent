@@ -17,6 +17,7 @@ import { ContentPackService } from "../electron/xingchao/common.ts"
 import { MemoryService } from "../electron/xingchao/memory-common.ts"
 import { MissionRunService } from "../electron/xingchao/mission-common.ts"
 import { TaskCenterService } from "../electron/xingchao/task-center-common.ts"
+import { TeamEvidenceDvpService } from "../electron/xingchao/team-evidence-dvp-common.ts"
 import { App } from "@/App"
 import { AppContext } from "@/components/AppContext"
 import { detectInitialLocale, translate } from "@/i18n/i18n"
@@ -49,6 +50,7 @@ if (!hasElectronConnectionBridge()) {
   const missionRunService = client.use(MissionRunService)
   const memoryService = client.use(MemoryService)
   const taskCenterService = client.use(TaskCenterService)
+  const teamEvidenceDvpService = client.use(TeamEvidenceDvpService)
   const attentionService = client.use(AttentionService)
   const browserService = client.use(BrowserService)
   const gitService = client.use(GitService)
@@ -71,6 +73,7 @@ if (!hasElectronConnectionBridge()) {
         missionRunService,
         memoryService,
         taskCenterService,
+        teamEvidenceDvpService,
         gitService,
         knowledgeService,
         linkRuntimeService,

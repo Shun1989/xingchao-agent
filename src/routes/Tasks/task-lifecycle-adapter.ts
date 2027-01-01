@@ -1,11 +1,13 @@
 import type { ConnectionClientService } from "../../../electron/ipc/connection.ts"
 import type { TaskCenterService } from "../../../electron/xingchao/task-center-common.ts"
+import type { TeamEvidenceDvpService } from "../../../electron/xingchao/team-evidence-dvp-common.ts"
 import type { TaskLifecycleEvent } from "./task-lifecycle-model.ts"
 import type { TaskLifecycleActions } from "./TaskLifecyclePanel.tsx"
 
 /** Adapts the real TaskCenterService IPC contract to the lifecycle panel. */
 export function createTaskLifecycleActions(
   service: ConnectionClientService<TaskCenterService>,
+  dvpService: ConnectionClientService<TeamEvidenceDvpService>,
   actor = "澜汐",
 ): TaskLifecycleActions {
   return {
@@ -47,6 +49,12 @@ export function createTaskLifecycleActions(
     listExpertBindings: () => service.invoke("listExpertBindings"),
     stopExperts: (id) => service.invoke("stopExperts", id),
     resumeExperts: (id) => service.invoke("resumeExperts", id),
+    listDvpPlans: () => dvpService.invoke("listPlans"),
+    listDvpSnapshots: (planId) => dvpService.invoke("list", planId),
+    bindDvp: (taskId, planId) => dvpService.invoke("bindTask", taskId, planId),
+    diffDvp: (fromId, toId) => dvpService.invoke("diff", fromId, toId),
+    attachDvpRetest: (snapshotId, input) => dvpService.invoke("attachRetest", snapshotId, input),
+    exportDvp: (snapshotId) => dvpService.invoke("exportMarkdown", snapshotId),
     onChanged: (listener) => service.serverEvents.on("taskChanged", () => listener({} as TaskLifecycleEvent)),
   }
 }

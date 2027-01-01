@@ -1,4 +1,5 @@
 import type { TaskAuditEvent, TaskMemoryReference, TaskRecord, TaskStatus } from "@/domain/xingchao/task-center.ts"
+import type { DvpEvidenceDiff, DvpTeamEvidenceSnapshot } from "@/domain/xingchao/team-evidence-dvp.ts"
 
 export type TaskLifecycleStatus = TaskStatus
 export type MemoryLayer = TaskMemoryReference["layer"]
@@ -8,6 +9,37 @@ export type TaskLifecycleEvent = TaskAuditEvent
 
 export type TaskLifecycleRecord = TaskRecord
 export type TaskLifecycleFilter = "all" | TaskLifecycleStatus
+
+export interface TaskDvpHistoryView {
+  snapshots: DvpTeamEvidenceSnapshot[]
+  diffs: DvpEvidenceDiff[]
+}
+
+function recordObject(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null
+}
+
+/** Reads optional DVP&R history fields without breaking tasks created before the bridge existed. */
+export function taskDvpHistory(task: TaskLifecycleRecord): TaskDvpHistoryView {
+  const raw = task as unknown as Record<string, unknown>
+  const snapshotsRaw = raw.dvpEvidenceSnapshots ?? raw.dvpSnapshots ?? raw.dvpEvidenceHistory
+  const snapshots = Array.isArray(snapshotsRaw)
+    ? snapshotsRaw.filter((item): item is DvpTeamEvidenceSnapshot => {
+        const value = recordObject(item)
+        return Boolean(value?.id && value.planId && value.teamRunId && Array.isArray(value.links))
+      })
+    : []
+  const diffsRaw = raw.dvpEvidenceDiffs ?? raw.dvpDiffs
+  const diffs = Array.isArray(diffsRaw)
+    ? diffsRaw.filter((item): item is DvpEvidenceDiff => {
+        const value = recordObject(item)
+        return Boolean(
+          value?.toId && Array.isArray(value.added) && Array.isArray(value.changed) && Array.isArray(value.removed),
+        )
+      })
+    : []
+  return { snapshots, diffs }
+}
 
 export interface TaskEvidenceChainEntry {
   id: string

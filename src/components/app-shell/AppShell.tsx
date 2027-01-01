@@ -102,6 +102,7 @@ import {
   useChatService,
   useMissionRunService,
   useTaskCenterService,
+  useTeamEvidenceDvpService,
 } from "@/components/AppContext"
 import { useSkillInventoryResource } from "@/components/AppDataHooks"
 import { AppUpdateTitlebarEntry } from "@/components/AppUpdateTitlebarEntry"
@@ -224,7 +225,11 @@ export function AppShell({ auth }: { auth: UseAuth }) {
   const chatService = useChatService()
   const missionRunService = useMissionRunService()
   const taskCenterService = useTaskCenterService()
-  const taskLifecycleActions = React.useMemo(() => createTaskLifecycleActions(taskCenterService), [taskCenterService])
+  const teamEvidenceDvpService = useTeamEvidenceDvpService()
+  const taskLifecycleActions = React.useMemo(
+    () => createTaskLifecycleActions(taskCenterService, teamEvidenceDvpService),
+    [taskCenterService, teamEvidenceDvpService],
+  )
   const readMissionHistory = React.useCallback(() => missionRunService.invoke("list"), [missionRunService])
   const captainLifecycleSource = React.useMemo(
     () => createCaptainLifecycleSource(chatService.serverEvents),

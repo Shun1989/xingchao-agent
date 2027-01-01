@@ -127,6 +127,7 @@ import { ContentPackRuntimeManager } from "./xingchao/runtime-manager.ts"
 import { inspectSolidWorks } from "./xingchao/solidworks-bridge.ts"
 import { TaskCenterServiceImpl, TaskCenterServiceQuery } from "./xingchao/task-center-service.ts"
 import { TaskCenterStore } from "./xingchao/task-center-store.ts"
+import { TeamEvidenceDvpManager, TeamEvidenceDvpQuery, teamEvidenceDvpFiles } from "./xingchao/team-evidence-dvp.ts"
 import { ActuatorTeamService, teamFiles } from "./xingchao/team-service.ts"
 import { TeamTaskBridge, teamTaskBridgeFiles } from "./xingchao/team-task-bridge.ts"
 
@@ -325,6 +326,13 @@ actuatorTeam.changed.on(() => {
     .catch(() => undefined)
 })
 const taskCenterService = new TaskCenterServiceQuery(taskCenterManager, teamTaskBridge)
+const teamEvidenceDvpService = new TeamEvidenceDvpQuery(
+  new TeamEvidenceDvpManager(teamEvidenceDvpFiles(app.getPath("userData"))),
+  {
+    tasks: taskCenterManager,
+    missions: () => missionRuns.list(),
+  },
+)
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
   resolvePlanningSkill: (id) => skillService.resolvePlanningSkill(id),
@@ -560,6 +568,7 @@ server.registerService(contentPackService)
 server.registerService(missionRunService)
 server.registerService(memoryService)
 server.registerService(taskCenterService)
+server.registerService(teamEvidenceDvpService)
 void missionRuns.list().catch((error: unknown) => logMainError("Mission recovery failed; execution unavailable", error))
 settingsService.applyStartupTheme()
 registerAttachmentDialogHandlers(trustedAttachmentPaths, {

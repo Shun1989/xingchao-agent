@@ -1,3 +1,4 @@
+import type { DvpPlanOption } from "../../../electron/xingchao/team-evidence-dvp-common.ts"
 import type {
   TaskLifecycleEvent,
   TaskLifecycleFilter,
@@ -6,6 +7,7 @@ import type {
   MemoryLayer,
 } from "./task-lifecycle-model.ts"
 import type { TeamResult } from "@/domain/xingchao/actuator-team.ts"
+import type { DvpEvidenceDiff, DvpRetestLink, DvpTeamEvidenceSnapshot } from "@/domain/xingchao/team-evidence-dvp.ts"
 import type { TeamTaskLaunchResult, TeamTaskProjection } from "@/domain/xingchao/team-task-bridge.ts"
 
 import {
@@ -25,6 +27,7 @@ import {
   memoryLayerLabel,
   nextLifecycleActions,
   filterLifecycleTasks,
+  taskDvpHistory,
   taskEvidenceChain,
 } from "./task-lifecycle-model.ts"
 import { Button } from "@/components/ui/button"
@@ -59,6 +62,15 @@ export interface TaskLifecycleActions {
   listExpertBindings(): Promise<TeamTaskProjection[]>
   stopExperts(id: string): Promise<TeamResult>
   resumeExperts(id: string): Promise<TeamResult>
+  listDvpPlans(): Promise<DvpPlanOption[]>
+  listDvpSnapshots(planId?: string): Promise<DvpTeamEvidenceSnapshot[]>
+  bindDvp(taskId: string, planId: string): Promise<DvpTeamEvidenceSnapshot>
+  diffDvp(fromId: string | undefined, toId: string): Promise<DvpEvidenceDiff>
+  attachDvpRetest(
+    snapshotId: string,
+    input: Omit<DvpRetestLink, "id" | "planId" | "planVersion" | "dvpItem">,
+  ): Promise<DvpTeamEvidenceSnapshot>
+  exportDvp(snapshotId: string): Promise<string>
   onChanged?(listener: (event: TaskLifecycleEvent) => void): () => void
 }
 
@@ -118,13 +130,27 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
     {},
   )
   const [expertProjections, setExpertProjections] = React.useState<Record<string, TeamTaskProjection>>({})
+  const [dvpPlans, setDvpPlans] = React.useState<DvpPlanOption[]>([])
+  const [dvpSnapshots, setDvpSnapshots] = React.useState<DvpTeamEvidenceSnapshot[]>([])
+  const [selectedPlanId, setSelectedPlanId] = React.useState("")
+  const [retestSampleId, setRetestSampleId] = React.useState("")
+  const [retestReportId, setRetestReportId] = React.useState("")
+  const [retestResult, setRetestResult] = React.useState<"pass" | "fail" | "pending">("pass")
+  const [retestNote, setRetestNote] = React.useState("")
 
   const refresh = React.useCallback(async () => {
     setLoading(true)
     try {
-      const [nextTasks, projections] = await Promise.all([actions.list(), actions.listExpertBindings()])
+      const [nextTasks, projections, plans, snapshots] = await Promise.all([
+        actions.list(),
+        actions.listExpertBindings(),
+        actions.listDvpPlans(),
+        actions.listDvpSnapshots(),
+      ])
       setTasks(nextTasks)
       setExpertProjections(Object.fromEntries(projections.map((projection) => [projection.binding.taskId, projection])))
+      setDvpPlans(plans)
+      setDvpSnapshots(snapshots)
       setError(null)
     } catch {
       setError("读取任务失败，请重试")
@@ -186,6 +212,54 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
   const actionButtons = selected ? nextLifecycleActions(selected) : []
   const expertProjection = selected ? expertProjections[selected.id] : undefined
   const evidenceChain = selected ? taskEvidenceChain(selected) : []
+  const dvpHistory = selected ? taskDvpHistory(selected) : { snapshots: [], diffs: [] }
+  const linkedDvpSnapshots = selected?.teamRunId
+    ? dvpSnapshots.filter((snapshot) => snapshot.teamRunId === selected.teamRunId)
+    : dvpSnapshots.filter((snapshot) => snapshot.planId === selectedPlanId)
+  const bindDvp = async (): Promise<void> => {
+    if (!selected || !selectedPlanId) return
+    setLoading(true)
+    try {
+      const snapshot = await actions.bindDvp(selected.id, selectedPlanId)
+      setDvpSnapshots((current) => [...current, snapshot])
+      setError(null)
+    } catch {
+      setError("DVP&R 绑定失败，请先完成 TeamRun 证据回写")
+    } finally {
+      setLoading(false)
+    }
+  }
+  const exportDvp = async (snapshotId: string): Promise<void> => {
+    try {
+      const markdown = await actions.exportDvp(snapshotId)
+      const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" })
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement("a")
+      anchor.href = url
+      anchor.download = `DVP-R-TeamRun-${snapshotId.replaceAll(/[^A-Za-z0-9._-]/gu, "_")}.md`
+      anchor.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      setError("DVP&R 评审包导出失败")
+    }
+  }
+  const attachRetest = async (snapshotId: string): Promise<void> => {
+    if (!retestSampleId.trim() || !retestReportId.trim() || !retestNote.trim()) return
+    try {
+      const snapshot = await actions.attachDvpRetest(snapshotId, {
+        sampleId: retestSampleId.trim(),
+        reportId: retestReportId.trim(),
+        result: retestResult,
+        note: retestNote.trim(),
+        at: Date.now(),
+      })
+      setDvpSnapshots((current) => current.map((item) => (item.id === snapshot.id ? snapshot : item)))
+      setRetestNote("")
+      setError(null)
+    } catch {
+      setError("复验结果关联失败")
+    }
+  }
   const canLaunchExperts = Boolean(
     selected &&
     selected.assignments.length === 6 &&
@@ -532,6 +606,168 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                           </div>
                         </details>
                       ))}
+                    </div>
+                  </section>
+                )}
+                <section className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="mr-auto text-sm font-semibold">DVP&R 版本回放与复验闭环</h4>
+                    <select
+                      className="rounded-md border border-input bg-background px-2 py-1 text-xs"
+                      value={selectedPlanId}
+                      onChange={(event) => setSelectedPlanId(event.target.value)}
+                      aria-label="选择 DVP&R 计划"
+                    >
+                      <option value="">选择计划绑定 TeamRun 证据</option>
+                      {dvpPlans.map((plan) => (
+                        <option key={plan.id} value={plan.id}>
+                          {plan.id} · P{plan.planVersion}
+                        </option>
+                      ))}
+                    </select>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={loading || !selected || !selectedPlanId}
+                      onClick={() => void bindDvp()}
+                    >
+                      绑定当前证据
+                    </Button>
+                  </div>
+                  {linkedDvpSnapshots.length > 0 && (
+                    <div className="mt-2 space-y-2">
+                      <div className="grid gap-2 rounded-md border border-border/60 bg-background/60 p-2 md:grid-cols-[1fr_1fr_auto_2fr_auto]">
+                        <Input
+                          value={retestSampleId}
+                          onChange={(event) => setRetestSampleId(event.target.value)}
+                          placeholder="样件编号"
+                          aria-label="复验样件编号"
+                        />
+                        <Input
+                          value={retestReportId}
+                          onChange={(event) => setRetestReportId(event.target.value)}
+                          placeholder="复验报告编号"
+                          aria-label="复验报告编号"
+                        />
+                        <select
+                          className="rounded-md border border-input bg-background px-2 text-xs"
+                          value={retestResult}
+                          onChange={(event) => setRetestResult(event.target.value as typeof retestResult)}
+                          aria-label="复验结果"
+                        >
+                          <option value="pass">通过</option>
+                          <option value="fail">失败</option>
+                          <option value="pending">待复核</option>
+                        </select>
+                        <Input
+                          value={retestNote}
+                          onChange={(event) => setRetestNote(event.target.value)}
+                          placeholder="复验说明"
+                          aria-label="复验说明"
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={!retestSampleId.trim() || !retestReportId.trim() || !retestNote.trim()}
+                          onClick={() => void attachRetest(linkedDvpSnapshots[0]!.id)}
+                        >
+                          关联复验
+                        </Button>
+                      </div>
+                      {[...linkedDvpSnapshots]
+                        .sort((left, right) => right.capturedAt - left.capturedAt)
+                        .map((snapshot, index, all) => {
+                          const previous = all[index + 1]
+                          return (
+                            <details
+                              key={snapshot.id}
+                              className="rounded-md border border-border/60 bg-background/60 p-2"
+                            >
+                              <summary className="cursor-pointer text-xs">
+                                <span className="font-semibold">{snapshot.dvpItem}</span> · P{snapshot.planVersion} ·{" "}
+                                {snapshot.links.length} 条 TeamTask · {snapshot.retests.length} 条复验
+                              </summary>
+                              <div className="mt-2 space-y-1 text-[11px] text-muted-foreground">
+                                <p>快照 ID · {snapshot.id}</p>
+                                <p>
+                                  TeamRun · {snapshot.teamRunId} · 捕获 {dateTime(snapshot.capturedAt)}
+                                </p>
+                                {previous && (
+                                  <p>
+                                    差异 · 新增{" "}
+                                    {
+                                      snapshot.links.filter((item) => !previous.links.some((old) => old.id === item.id))
+                                        .length
+                                    }{" "}
+                                    · 版本可回放
+                                  </p>
+                                )}
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => void exportDvp(snapshot.id)}
+                                >
+                                  导出评审包 Markdown
+                                </Button>
+                              </div>
+                            </details>
+                          )
+                        })}
+                    </div>
+                  )}
+                </section>
+                {dvpHistory.snapshots.length > 0 && (
+                  <section className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-sm font-semibold">DVP&R 版本回放与复验闭环</h4>
+                      <span className="text-[11px] text-muted-foreground">
+                        {dvpHistory.snapshots.length} 个计划快照
+                      </span>
+                    </div>
+                    <div className="mt-2 space-y-2">
+                      {[...dvpHistory.snapshots]
+                        .sort((left, right) => right.capturedAt - left.capturedAt)
+                        .map((snapshot) => {
+                          const diff = dvpHistory.diffs.find((item) => item.toId === snapshot.id)
+                          return (
+                            <details
+                              key={snapshot.id}
+                              className="rounded-md border border-border/60 bg-background/60 p-2"
+                            >
+                              <summary className="cursor-pointer text-xs">
+                                <span className="font-semibold">DVP&R {snapshot.dvpItem}</span>
+                                <span className="mx-1 text-muted-foreground">·</span>
+                                <span>计划 v{snapshot.planVersion}</span>
+                                <span className="ml-2 text-muted-foreground">{snapshot.links.length} 条 TeamTask</span>
+                              </summary>
+                              <div className="mt-2 space-y-1 text-[11px] text-muted-foreground">
+                                <p>快照 ID · {snapshot.id}</p>
+                                <p>
+                                  计划 ID · {snapshot.planId} · TeamRun · {snapshot.teamRunId}
+                                </p>
+                                <p>
+                                  捕获时间 · {dateTime(snapshot.capturedAt)} · 复验 {snapshot.retests.length} 条
+                                </p>
+                                {diff && (
+                                  <p>
+                                    版本差异 · 新增 {diff.added.length} · 变更 {diff.changed.length} · 移除{" "}
+                                    {diff.removed.length} · 新复验 {diff.retestsAdded.length}
+                                  </p>
+                                )}
+                                {snapshot.retests.length > 0 && (
+                                  <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                                    {snapshot.retests.map((retest) => (
+                                      <li key={retest.id}>
+                                        {retest.sampleId} · {retest.reportId} · {retest.result} · {retest.note}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
+                            </details>
+                          )
+                        })}
                     </div>
                   </section>
                 )}
