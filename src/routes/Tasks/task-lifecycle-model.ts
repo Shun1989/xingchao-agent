@@ -65,6 +65,50 @@ export interface TaskIdleRelease {
   reason?: string
 }
 
+export interface TaskMemoryExplanation {
+  id: string
+  layer: string
+  revision?: number
+  label: string
+  why: string
+  impact?: string
+  scope?: string
+}
+
+export interface TaskRhythmItem {
+  id: string
+  label: string
+  status?: string
+  dueAt?: number
+  owner?: string
+}
+
+export interface TaskProjectRhythm {
+  status: string
+  nextAt?: number
+  summary?: string
+  items: TaskRhythmItem[]
+}
+
+export interface TaskProactiveReminder {
+  id: string
+  title: string
+  status: string
+  kind?: string
+  dueAt?: number
+  reason?: string
+  action?: string
+}
+
+export interface TaskRelationshipReview {
+  period: string
+  summary: string
+  completed: string[]
+  open: string[]
+  changes: string[]
+  sourceCount?: number
+}
+
 export interface TaskObservationSnapshot {
   status?: string
   controlState?: string
@@ -76,6 +120,10 @@ export interface TaskObservationSnapshot {
   scopes: TaskOperationScope[]
   approvals: TaskApprovalStep[]
   idleRelease?: TaskIdleRelease
+  memoryExplanations: TaskMemoryExplanation[]
+  rhythm?: TaskProjectRhythm
+  reminders: TaskProactiveReminder[]
+  relationshipReview?: TaskRelationshipReview
 }
 
 function observationText(value: unknown): string | undefined {
@@ -193,6 +241,85 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
     ]
   })
   const rawIdle = recordObject(source.idleRelease ?? source.idle ?? source.idlePolicy)
+  const continuity = recordObject(source.continuity ?? source.projectContinuity ?? source.relationship)
+  const rawMemoryExplanations: unknown[] = Array.isArray(source.memoryExplanations ?? continuity?.memoryExplanations)
+    ? ((source.memoryExplanations ?? continuity?.memoryExplanations) as unknown[])
+    : []
+  const rawReminders: unknown[] = Array.isArray(source.reminders ?? continuity?.reminders)
+    ? ((source.reminders ?? continuity?.reminders) as unknown[])
+    : []
+  const memoryExplanations = rawMemoryExplanations.flatMap((value, index) => {
+    const item = recordObject(value)
+    if (!item) return []
+    const layer = observationText(item.layer) ?? "project"
+    const id = observationText(item.id) ?? `memory-${index + 1}`
+    const why = observationText(item.why ?? item.reason ?? item.explanation)
+    if (!why) return []
+    return [
+      {
+        id,
+        layer,
+        ...(typeof item.revision === "number" ? { revision: item.revision } : {}),
+        label: observationText(item.label ?? item.name) ?? id,
+        why,
+        ...(observationText(item.impact) ? { impact: observationText(item.impact) } : {}),
+        ...(observationText(item.scope) ? { scope: observationText(item.scope) } : {}),
+      } satisfies TaskMemoryExplanation,
+    ]
+  })
+  const rhythmRaw = recordObject(source.rhythm ?? continuity?.rhythm ?? source.projectRhythm)
+  const rhythm = rhythmRaw
+    ? {
+        status: observationText(rhythmRaw.status) ?? "on-track",
+        ...(observationNumber(rhythmRaw.nextAt) !== undefined ? { nextAt: observationNumber(rhythmRaw.nextAt) } : {}),
+        ...(observationText(rhythmRaw.summary) ? { summary: observationText(rhythmRaw.summary) } : {}),
+        items: (Array.isArray(rhythmRaw.items) ? rhythmRaw.items : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `rhythm-${index + 1}`,
+              label: observationText(item.label ?? item.title) ?? "项目节点",
+              ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
+              ...(observationNumber(item.dueAt) !== undefined ? { dueAt: observationNumber(item.dueAt) } : {}),
+              ...(observationText(item.owner) ? { owner: observationText(item.owner) } : {}),
+            } satisfies TaskRhythmItem,
+          ]
+        }),
+      }
+    : undefined
+  const reminders = rawReminders.flatMap((value, index) => {
+    const item = recordObject(value)
+    if (!item) return []
+    return [
+      {
+        id: observationText(item.id) ?? `reminder-${index + 1}`,
+        title: observationText(item.title ?? item.label) ?? "待办提醒",
+        status: observationText(item.status) ?? "open",
+        ...(observationText(item.kind) ? { kind: observationText(item.kind) } : {}),
+        ...(observationNumber(item.dueAt) !== undefined ? { dueAt: observationNumber(item.dueAt) } : {}),
+        ...(observationText(item.reason) ? { reason: observationText(item.reason) } : {}),
+        ...(observationText(item.action) ? { action: observationText(item.action) } : {}),
+      } satisfies TaskProactiveReminder,
+    ]
+  })
+  const reviewRaw = recordObject(source.relationshipReview ?? continuity?.relationshipReview ?? source.review)
+  const relationshipReview = reviewRaw
+    ? {
+        period: observationText(reviewRaw.period) ?? "当前阶段",
+        summary: observationText(reviewRaw.summary) ?? "暂无阶段摘要",
+        completed: Array.isArray(reviewRaw.completed)
+          ? reviewRaw.completed.filter((item): item is string => typeof item === "string")
+          : [],
+        open: Array.isArray(reviewRaw.open)
+          ? reviewRaw.open.filter((item): item is string => typeof item === "string")
+          : [],
+        changes: Array.isArray(reviewRaw.changes)
+          ? reviewRaw.changes.filter((item): item is string => typeof item === "string")
+          : [],
+        ...(typeof reviewRaw.sourceCount === "number" ? { sourceCount: reviewRaw.sourceCount } : {}),
+      }
+    : undefined
   const idleRelease = rawIdle
     ? {
         enabled: observationBoolean(rawIdle.enabled) ?? true,
@@ -224,6 +351,10 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
     scopes,
     approvals,
     ...(idleRelease ? { idleRelease } : {}),
+    memoryExplanations,
+    ...(rhythm ? { rhythm } : {}),
+    reminders,
+    ...(relationshipReview ? { relationshipReview } : {}),
   }
 }
 

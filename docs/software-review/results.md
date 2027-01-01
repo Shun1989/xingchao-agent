@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.31 · 软件行为审查
+# 星潮航局 0.1.0-beta.32 · 软件行为审查
 
-测试开始时间为 2027-01-01T13:16:03.396Z。应有 412 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-01T13:45:31.526Z。应有 413 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 730 个问题，覆盖 39 个领域、229 个测试文件。通过 730 项，失败 0 项，未执行或未匹配 0 项。共匹配 736 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 734 个问题，覆盖 43 个领域、231 个测试文件。通过 734 项，失败 0 项，未执行或未匹配 0 项。共匹配 740 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3330 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3334 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `3c16cb7eed5300b38eab587825b606764795843e09d2ae609920d3282568b380`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `a95f8d0b0ca1982676e810b6f75b2573c2eb1969893c5053677667d3cc6abda1`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -49,6 +49,10 @@
 - P1 逐步审批　1 / 1
 - P1 人工接管与闲置释放　1 / 1
 - P1 执行边界脱敏　1 / 1
+- P2 记忆引用解释　1 / 1
+- P2 项目节奏与主动提醒　1 / 1
+- P2 浏览器任务绑定　1 / 1
+- P2 连续性回顾界面　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -707,7 +711,7 @@
 - **XC593 · 通过**　Windows应用包是否保留Chromium归属说明？ [测试 L20](../../scripts/electron-builder-after-pack.test.ts#L20)　retains Chromium attribution in the Windows application payload
 - **XC594 · 通过**　下载暂时性失败后是否只在限定次数内重试？ [测试 L5](../../scripts/network-download.test.ts#L5)　retries transient HTTP failures with a bounded attempt count
 - **XC595 · 通过**　稳定版本号自动递增时是否忽略测试标签？ [测试 L55](../../scripts/release-version.test.ts#L55)　stable: auto-bump ignores beta tags entirely
-- **XC596 · 通过**　渲染层的传递依赖是否保持主进程隔离？ [测试 L89](../../scripts/renderer-boundary.test.ts#L89)　renderer imports only explicit pure electron modules
+- **XC596 · 通过**　渲染层的传递依赖是否保持主进程隔离？ [测试 L90](../../scripts/renderer-boundary.test.ts#L90)　renderer imports only explicit pure electron modules
 - **XC597 · 通过**　归档清单可解析但内容被改写时能否查出不一致？ [测试 L31](../../scripts/verify-packaged-archive.test.ts#L31)　accepts an intact archive and rejects a modified entry even when the manifest still parses
 - **XC598 · 通过**　测试版暂存区是否包含校验清单和准确的签名说明？ [测试 L71](../../scripts/windows-beta-stage.test.ts#L71)　stages exactly the beta update assets, unsigned status, notices, release notes, and checksums
 - **XC599 · 通过**　未知签名状态能否避免误标为未签名？ [测试 L133](../../scripts/windows-beta-stage.test.ts#L133)　rejects an unknown application signature status instead of mislabeling it unsigned
@@ -896,3 +900,19 @@
 ## P1 执行边界脱敏
 
 - **XC730 · 通过**　执行范围和事件能否拒绝路径、凭证类内容并校验范围编号？ [测试 L73](../../electron/xingchao/task-execution.test.ts#L73)　rejects sensitive scope and event content
+
+## P2 记忆引用解释
+
+- **XC731 · 通过**　任务能否解释五层记忆引用的原因、影响和允许范围且不泄露来源内容？ [测试 L48](../../electron/xingchao/task-continuity.test.ts#L48)　explains task memory references without exposing private source data
+
+## P2 项目节奏与主动提醒
+
+- **XC732 · 通过**　项目节奏能否生成可执行待办提醒并保留未决项？ [测试 L54](../../electron/xingchao/task-continuity.test.ts#L54)　creates actionable project reminders and a relationship review
+
+## P2 浏览器任务绑定
+
+- **XC733 · 通过**　浏览器会话能否绑定到任务执行空间并保留绑定证据？ [测试 L62](../../electron/xingchao/task-continuity.test.ts#L62)　binds a browser session to a task execution space
+
+## P2 连续性回顾界面
+
+- **XC734 · 通过**　任务中心能否展示记忆解释、项目节奏、主动提醒和关系回顾？ [测试 L59](../../src/routes/Tasks/task-lifecycle-model.test.ts#L59)　taskObservation exposes P2 memory explanations, project rhythm, reminders and relationship review

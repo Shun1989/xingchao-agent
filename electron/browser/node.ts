@@ -51,7 +51,7 @@ export interface BrowserServiceOptions {
 }
 
 interface BrowserManagerEvents {
-  browserRequested: (sessionId: string, action?: string) => void
+  browserRequested: (sessionId: string, action?: string) => void | Promise<void>
   downloadFinished: (result: BrowserDownloadResult) => void
   pageRemoved: (sessionId: string) => void
   stateChanged: (state: BrowserPageState) => void
@@ -169,6 +169,7 @@ export class BrowserManager {
 
   public async navigate(request: BrowserNavigateRequest): Promise<BrowserPageState> {
     const page = await this.ensurePage(request.sessionId)
+    await this.authorizeAction(request.sessionId, "navigate")
     this.touch(request.sessionId)
     const state = await page.navigate(request.url)
     this.emitState(state)
@@ -177,6 +178,7 @@ export class BrowserManager {
 
   public async goBack(sessionId: string): Promise<BrowserPageState> {
     const page = await this.ensurePage(sessionId)
+    await this.authorizeAction(sessionId, "navigate")
     const state = await page.goBack()
     this.emitState(state)
     return state
@@ -184,6 +186,7 @@ export class BrowserManager {
 
   public async goForward(sessionId: string): Promise<BrowserPageState> {
     const page = await this.ensurePage(sessionId)
+    await this.authorizeAction(sessionId, "navigate")
     const state = await page.goForward()
     this.emitState(state)
     return state
@@ -191,6 +194,7 @@ export class BrowserManager {
 
   public async reload(sessionId: string): Promise<BrowserPageState> {
     const page = await this.ensurePage(sessionId)
+    await this.authorizeAction(sessionId, "navigate")
     const state = await page.reload()
     this.emitState(state)
     return state
@@ -223,7 +227,7 @@ export class BrowserManager {
 
   public async execute(request: BrowserControlRequest, signal?: AbortSignal): Promise<BrowserControlResult> {
     const page = await this.ensurePage(request.sessionId)
-    this.events?.browserRequested(request.sessionId, request.action)
+    await this.authorizeAction(request.sessionId, request.action)
     this.touch(request.sessionId)
     switch (request.action) {
       case "navigate":
@@ -392,6 +396,10 @@ export class BrowserManager {
     this.events?.stateChanged(state)
   }
 
+  private async authorizeAction(sessionId: string, action: string): Promise<void> {
+    await this.events?.browserRequested(sessionId, action)
+  }
+
   private requireWindow(): BrowserWindow {
     if (!this.mainWindow || this.mainWindow.isDestroyed()) {
       throw new Error("The browser window is unavailable.")
@@ -421,14 +429,14 @@ export class BrowserServiceImpl
   implements IConnectionService<BrowserService>
 {
   private readonly browser: BrowserManager
-  private actionObserver: ((sessionId: string, action: string) => void) | undefined
+  private actionObserver: ((sessionId: string, action: string) => void | Promise<void>) | undefined
 
   public constructor(browser: BrowserManager) {
     super(BrowserServiceName)
     this.browser = browser
     browser.setEvents({
-      browserRequested: (sessionId, action = "browser") => {
-        this.actionObserver?.(sessionId, action)
+      browserRequested: async (sessionId, action = "browser") => {
+        await this.actionObserver?.(sessionId, action)
         void this.send("browserRequested", { sessionId }).catch(() => undefined)
       },
       downloadFinished: (result) => {
@@ -443,7 +451,7 @@ export class BrowserServiceImpl
     })
   }
 
-  public setActionObserver(observer: (sessionId: string, action: string) => void): void {
+  public setActionObserver(observer: (sessionId: string, action: string) => void | Promise<void>): void {
     this.actionObserver = observer
   }
 

@@ -1,5 +1,6 @@
 import type { ConnectionClientService } from "../../../electron/ipc/connection.ts"
 import type { TaskCenterService } from "../../../electron/xingchao/task-center-common.ts"
+import type { TaskContinuityService } from "../../../electron/xingchao/task-continuity-common.ts"
 import type { TaskExecutionService } from "../../../electron/xingchao/task-execution-common.ts"
 import type { TaskObservabilityService } from "../../../electron/xingchao/task-observability-common.ts"
 import type { TeamEvidenceDvpService } from "../../../electron/xingchao/team-evidence-dvp-common.ts"
@@ -13,6 +14,7 @@ export function createTaskLifecycleActions(
   dvpService: ConnectionClientService<TeamEvidenceDvpService>,
   observabilityService: ConnectionClientService<TaskObservabilityService>,
   executionService: ConnectionClientService<TaskExecutionService>,
+  continuityService: ConnectionClientService<TaskContinuityService>,
   actor = "澜汐",
 ): TaskLifecycleActions {
   return {
@@ -99,11 +101,13 @@ export function createTaskLifecycleActions(
       const space = await ensureExecutionSpace(executionService, taskId)
       await executionService.invoke("release", space.id, "用户释放执行权")
     },
+    bindBrowserTask: (taskId, sessionId) => continuityService.invoke("bindBrowser", taskId, sessionId),
     observe: async (id) => ({
       events: await observabilityService.invoke("list", id),
       resources: await observabilityService.invoke("resources", id),
       control: await observabilityService.invoke("control", id),
       ...(await executionObservation(executionService, id)),
+      ...(await continuityObservation(continuityService, service, id)),
     }),
     onChanged: (listener) => {
       const offTask = service.serverEvents.on("taskChanged", () => listener({} as TaskLifecycleEvent))
@@ -113,10 +117,14 @@ export function createTaskLifecycleActions(
       const offExecution = executionService.serverEvents.on("taskExecutionChanged", () =>
         listener({} as TaskLifecycleEvent),
       )
+      const offContinuity = continuityService.serverEvents.on("taskContinuityChanged", () =>
+        listener({} as TaskLifecycleEvent),
+      )
       return () => {
         offTask()
         offObservation()
         offExecution()
+        offContinuity()
       }
     },
   }
@@ -179,6 +187,60 @@ async function executionObservation(service: ConnectionClientService<TaskExecuti
       state: space.state === "released" ? "released" : "monitoring",
       timeoutSeconds: Math.round(space.idleTimeoutMs / 1000),
       lastActivityAt: space.lastActivityAt,
+    },
+  }
+}
+
+async function continuityObservation(
+  continuity: ConnectionClientService<TaskContinuityService>,
+  tasks: ConnectionClientService<TaskCenterService>,
+  taskId: string,
+) {
+  const [explanations, existingReminders, review, task] = await Promise.all([
+    continuity.invoke("explain", taskId),
+    continuity.invoke("listReminders", taskId),
+    continuity.invoke("review", taskId),
+    tasks.invoke("get", taskId),
+  ])
+  const reminders = existingReminders.length ? existingReminders : await continuity.invoke("refreshReminders", taskId)
+  return {
+    continuity: {
+      memoryExplanations: explanations.map((item) => ({
+        id: item.id,
+        layer: item.layer,
+        revision: item.revision,
+        label: item.title,
+        why: item.reason,
+        impact: item.impact,
+        scope: item.allowedScopes.join("、"),
+      })),
+      rhythm: {
+        status: task.status,
+        summary: review.summary,
+        items: reminders.map((item) => ({
+          id: item.id,
+          label: item.title,
+          status: item.status,
+          ...(item.dueAt !== undefined ? { dueAt: item.dueAt } : {}),
+        })),
+      },
+      reminders: reminders.map((item) => ({
+        id: item.id,
+        title: item.title,
+        status: item.status,
+        kind: item.source,
+        dueAt: item.dueAt,
+        reason: item.detail,
+        action: item.severity === "blocked" ? "进入整改" : "查看时间线",
+      })),
+      relationshipReview: {
+        period: new Date(review.generatedAt).toLocaleDateString("zh-CN"),
+        summary: review.summary,
+        completed: review.completed,
+        open: review.openItems,
+        changes: review.nextSteps,
+        sourceCount: review.memoryCount + review.evidenceCount,
+      },
     },
   }
 }

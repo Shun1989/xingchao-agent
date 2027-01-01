@@ -55,3 +55,46 @@ test("taskObservation exposes the P1 execution workspace without leaking raw pat
   expect(observation.idleRelease).toMatchObject({ enabled: true, timeoutSeconds: 300 })
   expect(JSON.stringify(observation)).not.toMatch(/[A-Z]:\\|bearer|api[_-]?key/iu)
 })
+
+test("taskObservation exposes P2 memory explanations, project rhythm, reminders and relationship review", () => {
+  const observation = taskObservation(
+    task({
+      observability: {
+        continuity: {
+          memoryExplanations: [
+            {
+              id: "memory-1",
+              layer: "project",
+              revision: 3,
+              label: "执行器约定",
+              why: "约束当前工程任务",
+              impact: "任务计划",
+              scope: "只影响本任务",
+            },
+          ],
+          rhythm: {
+            status: "at-risk",
+            nextAt: 20,
+            summary: "等待复验",
+            items: [{ id: "node-1", label: "复验报告", status: "open", owner: "验证岗" }],
+          },
+          reminders: [
+            { id: "reminder-1", title: "补齐复验", status: "open", reason: "样件证据不足", action: "进入整改" },
+          ],
+          relationshipReview: {
+            period: "本周",
+            summary: "完成初审",
+            completed: ["需求冻结"],
+            open: ["复验"],
+            changes: ["计划升版"],
+            sourceCount: 4,
+          },
+        },
+      },
+    }),
+  )
+  expect(observation.memoryExplanations[0]).toMatchObject({ layer: "project", revision: 3, impact: "任务计划" })
+  expect(observation.rhythm).toMatchObject({ status: "at-risk", items: [{ label: "复验报告" }] })
+  expect(observation.reminders[0]).toMatchObject({ title: "补齐复验", action: "进入整改" })
+  expect(observation.relationshipReview).toMatchObject({ period: "本周", sourceCount: 4 })
+})

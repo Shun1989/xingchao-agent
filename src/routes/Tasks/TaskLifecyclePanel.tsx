@@ -70,6 +70,7 @@ export interface TaskLifecycleActions {
   approveExecutionStep?(taskId: string, stepId: string): Promise<void>
   rejectExecutionStep?(taskId: string, stepId: string, reason?: string): Promise<void>
   releaseIdleExecution?(taskId: string): Promise<void>
+  bindBrowserTask?(taskId: string, sessionId: string): Promise<unknown>
   observe?(id: string): Promise<unknown>
   listDvpPlans(): Promise<DvpPlanOption[]>
   listDvpSnapshots(planId?: string): Promise<DvpTeamEvidenceSnapshot[]>
@@ -133,6 +134,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
   const [goal, setGoal] = React.useState("")
   const [assignees, setAssignees] = React.useState("")
   const [memoryRefs, setMemoryRefs] = React.useState("")
+  const [browserSessionId, setBrowserSessionId] = React.useState("")
   const [reworkReason, setReworkReason] = React.useState("")
   const [acceptNote, setAcceptNote] = React.useState("")
   const [submissionDrafts, setSubmissionDrafts] = React.useState<Record<string, { output: string; evidence: string }>>(
@@ -227,7 +229,16 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
   const expertProjection = selected ? expertProjections[selected.id] : undefined
   const evidenceChain = selected ? taskEvidenceChain(selected) : []
   const dvpHistory = selected ? taskDvpHistory(selected) : { snapshots: [], diffs: [] }
-  const observation = selected ? taskObservation(selected) : { events: [], resources: [], scopes: [], approvals: [] }
+  const observation: ReturnType<typeof taskObservation> = selected
+    ? taskObservation(selected)
+    : {
+        events: [],
+        resources: [],
+        scopes: [],
+        approvals: [],
+        memoryExplanations: [],
+        reminders: [],
+      }
   const runObservationAction = async (operation: (() => Promise<TaskLifecycleRecord | void>) | undefined) => {
     if (!selected || !operation) return
     setLoading(true)
@@ -238,6 +249,20 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
       setError(null)
     } catch {
       setError("任务控制操作失败，请刷新后重试")
+    } finally {
+      setLoading(false)
+    }
+  }
+  const bindBrowserSession = async (): Promise<void> => {
+    if (!selected || !actions.bindBrowserTask || !browserSessionId.trim()) return
+    setLoading(true)
+    try {
+      await actions.bindBrowserTask(selected.id, browserSessionId.trim())
+      setBrowserSessionId("")
+      await refresh()
+      setError(null)
+    } catch {
+      setError("浏览器会话绑定失败，请检查会话编号")
     } finally {
       setLoading(false)
     }
@@ -606,6 +631,26 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                             最近活动 · {dateTime(observation.workspace.lastActivityAt)}
                           </p>
                         )}
+                        {actions.bindBrowserTask && (
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <Input
+                              className="h-8 min-w-48 flex-1 text-xs"
+                              value={browserSessionId}
+                              onChange={(event) => setBrowserSessionId(event.target.value)}
+                              placeholder="浏览器会话 ID"
+                              aria-label="浏览器会话 ID"
+                            />
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={loading || !browserSessionId.trim()}
+                              onClick={() => void bindBrowserSession()}
+                            >
+                              绑定当前会话
+                            </Button>
+                          </div>
+                        )}
                       </div>
                     )}
                     {observation.scopes.length > 0 && (
@@ -774,6 +819,120 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                       ))}
                     </div>
                   </div>
+                )}
+                {(observation.memoryExplanations.length > 0 ||
+                  observation.rhythm ||
+                  observation.reminders.length > 0 ||
+                  observation.relationshipReview) && (
+                  <section className="mt-4 grid gap-3 lg:grid-cols-2">
+                    {observation.memoryExplanations.length > 0 && (
+                      <div className="rounded-lg border border-border/70 bg-muted/10 p-3">
+                        <h4 className="text-sm font-semibold">记忆引用解释</h4>
+                        <div className="mt-2 space-y-2">
+                          {observation.memoryExplanations.map((item) => (
+                            <div
+                              key={item.id}
+                              className="rounded-md border border-border/60 bg-background/60 p-2 text-xs"
+                            >
+                              <div className="flex flex-wrap items-center gap-2">
+                                <strong className="mr-auto">{item.label}</strong>
+                                <span className="text-muted-foreground">
+                                  {item.layer}
+                                  {item.revision ? ` · v${item.revision}` : ""}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-muted-foreground">为什么引用 · {item.why}</p>
+                              {item.impact && <p className="mt-1 text-muted-foreground">影响范围 · {item.impact}</p>}
+                              {item.scope && <p className="mt-1 text-muted-foreground">允许影响 · {item.scope}</p>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {observation.rhythm && (
+                      <div className="rounded-lg border border-border/70 bg-muted/10 p-3">
+                        <div className="flex items-center gap-2">
+                          <h4 className="mr-auto text-sm font-semibold">项目节奏</h4>
+                          <span className="rounded-full border border-border/70 px-2 py-0.5 text-xs">
+                            {observation.rhythm.status}
+                          </span>
+                        </div>
+                        {observation.rhythm.summary && (
+                          <p className="mt-2 text-xs text-muted-foreground">{observation.rhythm.summary}</p>
+                        )}
+                        {observation.rhythm.nextAt && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            下一节点 · {dateTime(observation.rhythm.nextAt)}
+                          </p>
+                        )}
+                        {observation.rhythm.items.length > 0 && (
+                          <ul className="mt-2 space-y-1 text-xs">
+                            {observation.rhythm.items.slice(0, 5).map((item) => (
+                              <li key={item.id} className="flex flex-wrap gap-2">
+                                <strong>{item.label}</strong>
+                                <span className="text-muted-foreground">
+                                  {item.status ?? "待处理"}
+                                  {item.owner ? ` · ${item.owner}` : ""}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                    {observation.reminders.length > 0 && (
+                      <div className="rounded-lg border border-border/70 bg-muted/10 p-3">
+                        <h4 className="text-sm font-semibold">主动提醒 · 待办</h4>
+                        <div className="mt-2 space-y-2">
+                          {observation.reminders.slice(0, 5).map((item) => (
+                            <div
+                              key={item.id}
+                              className="rounded-md border border-border/60 bg-background/60 p-2 text-xs"
+                            >
+                              <div className="flex flex-wrap items-center gap-2">
+                                <strong className="mr-auto">{item.title}</strong>
+                                <span>{item.status}</span>
+                              </div>
+                              {item.reason && <p className="mt-1 text-muted-foreground">原因 · {item.reason}</p>}
+                              {item.action && <p className="mt-1 text-primary">下一步 · {item.action}</p>}
+                              {item.dueAt && (
+                                <p className="mt-1 text-muted-foreground">截止 · {dateTime(item.dueAt)}</p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {observation.relationshipReview && (
+                      <div className="rounded-lg border border-border/70 bg-muted/10 p-3">
+                        <div className="flex items-center gap-2">
+                          <h4 className="mr-auto text-sm font-semibold">关系回顾</h4>
+                          <span className="text-xs text-muted-foreground">{observation.relationshipReview.period}</span>
+                        </div>
+                        <p className="mt-2 text-xs text-muted-foreground">{observation.relationshipReview.summary}</p>
+                        {observation.relationshipReview.completed.length > 0 && (
+                          <p className="mt-2 text-xs">
+                            已完成 · {observation.relationshipReview.completed.slice(0, 3).join("、")}
+                          </p>
+                        )}
+                        {observation.relationshipReview.open.length > 0 && (
+                          <p className="mt-1 text-xs text-destructive">
+                            未决 · {observation.relationshipReview.open.slice(0, 3).join("、")}
+                          </p>
+                        )}
+                        {observation.relationshipReview.changes.length > 0 && (
+                          <p className="mt-1 text-xs text-primary">
+                            变化 · {observation.relationshipReview.changes.slice(0, 3).join("、")}
+                          </p>
+                        )}
+                        {observation.relationshipReview.sourceCount !== undefined && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            来源 {observation.relationshipReview.sourceCount} 条，可回到时间线核对
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </section>
                 )}
                 {(canLaunchExperts || expertProjection) && (
                   <div className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-3">

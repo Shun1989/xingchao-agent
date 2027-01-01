@@ -127,6 +127,7 @@ import { ContentPackRuntimeManager } from "./xingchao/runtime-manager.ts"
 import { inspectSolidWorks } from "./xingchao/solidworks-bridge.ts"
 import { TaskCenterServiceImpl, TaskCenterServiceQuery } from "./xingchao/task-center-service.ts"
 import { TaskCenterStore } from "./xingchao/task-center-store.ts"
+import { TaskContinuityManager, TaskContinuityQuery, taskContinuityFiles } from "./xingchao/task-continuity.ts"
 import { TaskExecutionManager, TaskExecutionQuery, taskExecutionFiles } from "./xingchao/task-execution.ts"
 import {
   TaskObservabilityManager,
@@ -335,16 +336,34 @@ const taskObservability = new TaskObservabilityManager(taskObservabilityFiles(ap
 const taskExecution = new TaskExecutionManager(taskExecutionFiles(app.getPath("userData")), {
   observability: taskObservability,
 })
-browserService.setActionObserver((sessionId, action) => {
-  void taskExecution
-    .record({
-      taskId: sessionId,
-      kind: "browser",
-      status: "requested",
-      summary: `浏览器动作：${action}`,
-      resource: { id: sessionId, kind: "browser", label: "浏览器会话", status: action },
-    })
-    .catch(() => undefined)
+const taskContinuity = new TaskContinuityManager(taskContinuityFiles(app.getPath("userData")), {
+  tasks: taskCenterManager,
+  memories: memoryManager,
+  execution: taskExecution,
+})
+browserService.setActionObserver(async (sessionId, action) => {
+  const binding = await taskContinuity.browserBinding(sessionId)
+  if (binding && ["click", "type", "dialog", "navigate"].includes(action)) {
+    const space = await taskExecution.get(binding.spaceId)
+    const approval = [...space.approvals].reverse().find((item) => item.operation === action)
+    if (!approval || ["rejected", "expired"].includes(approval.status)) {
+      await taskExecution.requestApproval(binding.spaceId, {
+        scopeId: "browser-main",
+        operation: action,
+        label: `浏览器高风险动作：${action}`,
+        risk: action === "navigate" ? "medium" : "high",
+      })
+      throw new Error("Browser action requires task approval")
+    }
+    if (approval.status !== "approved") throw new Error("Browser action is awaiting task approval")
+  }
+  await taskExecution.record({
+    taskId: binding?.taskId ?? sessionId,
+    kind: "browser",
+    status: "requested",
+    summary: `浏览器动作：${action}`,
+    resource: { id: sessionId, kind: "browser", label: "浏览器会话", status: action },
+  })
 })
 teamEvidenceDvpManager.changed.on((snapshot) => {
   void taskCenterManager
@@ -455,6 +474,7 @@ const teamEvidenceDvpService = new TeamEvidenceDvpQuery(teamEvidenceDvpManager, 
 })
 const taskObservabilityService = new TaskObservabilityQuery(taskObservability)
 const taskExecutionService = new TaskExecutionQuery(taskExecution)
+const taskContinuityService = new TaskContinuityQuery(taskContinuity)
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
   resolvePlanningSkill: (id) => skillService.resolvePlanningSkill(id),
@@ -693,6 +713,7 @@ server.registerService(taskCenterService)
 server.registerService(teamEvidenceDvpService)
 server.registerService(taskObservabilityService)
 server.registerService(taskExecutionService)
+server.registerService(taskContinuityService)
 void missionRuns.list().catch((error: unknown) => logMainError("Mission recovery failed; execution unavailable", error))
 settingsService.applyStartupTheme()
 registerAttachmentDialogHandlers(trustedAttachmentPaths, {
