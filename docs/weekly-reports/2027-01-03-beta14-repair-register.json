@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "source": "isolated-local-real-project-copy",
+  "projects": ["GZ0000091", "GZ0000312", "GZ0000473"],
+  "status": "blocked-pending-controlled-design-input",
+  "originalProjectModified": false,
+  "items": [
+    {"id":"D19","pair":["GZ0000078","GZ0000079"],"observation":"壳体外廓与壳盖推定外廓存在约34.571 mm³实体重叠","repairAction":"待提供壳盖外廓、安装基准和允许间隙后，在隔离副本重建外廓并复测三套装配","applied":false,"blocker":"缺少原始3D外廓和基准，不能任意削薄","acceptance":["受控外廓与安装基准","静态干涉为0","全行程干涉为0","间隙达到受控下限"]},
+    {"id":"D07","pair":["GZ0000081","GZ0000089"],"observation":"参数化近似齿面在三套项目中仍存在约4.198–11.731 mm³重叠","repairAction":"待提供真实共轭齿面、齿厚、量针或检验依据后重建蜗轮/蜗杆齿面","applied":false,"blocker":"当前几何不是可制造共轭齿面","acceptance":["真实齿形依据","齿厚与量针检查","相位采样无实体干涉","复验记录绑定版本"]},
+    {"id":"D17","pair":["GZ0000078","GZ0000086"],"observation":"自由态胶块进入腔端，源图32.5与轴长33存在0.5 mm名义冲突，推定压缩约36.7%","repairAction":"待确认轴长、片位置、腔深和目标压缩率后重建尺寸链","applied":false,"blocker":"尺寸链输入互相冲突，不能凭几何指定预紧力","acceptance":["尺寸链输入一致","目标压缩率和公差","最坏情况间隙/压缩复核","实测或批准依据"]},
+    {"id":"D03","pair":["GZ0000086"],"observation":"限位片孔径5.5与详图5.6冲突，铆合轮廓和保持力未定义","repairAction":"待确认受控孔径、铆合轮廓、材料和保持力要求后重建限位片","applied":false,"blocker":"孔径和铆合定义不一致","acceptance":["受控孔径","铆合截面/工艺","保持力要求","检验方法与复验结果"]}
+  ],
+  "actualLiveRecheck":{"allProjectsSavedAndRebuilt":true,"travelSamples":{"GZ0000091":7,"GZ0000312":7,"GZ0000473":7},"staticClashes":{"GZ0000091":10,"GZ0000312":10,"GZ0000473":10},"minimumClearanceMm":{"GZ0000091":0,"GZ0000312":0,"GZ0000473":0}}
+}
+
