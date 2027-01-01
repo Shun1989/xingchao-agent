@@ -29,6 +29,42 @@ export interface TaskObservationResource {
   summary?: string
 }
 
+export interface TaskExecutionWorkspace {
+  id: string
+  kind: string
+  label: string
+  status?: string
+  session?: string
+  lastActivityAt?: number
+}
+
+export interface TaskOperationScope {
+  id: string
+  action: string
+  target?: string
+  access?: string
+  status?: string
+  summary?: string
+}
+
+export interface TaskApprovalStep {
+  id: string
+  label: string
+  status: string
+  required?: boolean
+  reason?: string
+  at?: number
+}
+
+export interface TaskIdleRelease {
+  enabled: boolean
+  state?: string
+  timeoutSeconds?: number
+  lastActivityAt?: number
+  releasedAt?: number
+  reason?: string
+}
+
 export interface TaskObservationSnapshot {
   status?: string
   controlState?: string
@@ -36,6 +72,10 @@ export interface TaskObservationSnapshot {
   recoverAction?: string
   events: TaskObservationEvent[]
   resources: TaskObservationResource[]
+  workspace?: TaskExecutionWorkspace
+  scopes: TaskOperationScope[]
+  approvals: TaskApprovalStep[]
+  idleRelease?: TaskIdleRelease
 }
 
 function observationText(value: unknown): string | undefined {
@@ -46,12 +86,27 @@ function observationNumber(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined
 }
 
+function observationBoolean(value: unknown): boolean | undefined {
+  return typeof value === "boolean" ? value : undefined
+}
+
 export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnapshot {
   const raw = task as unknown as Record<string, unknown>
   const source = recordObject(raw.observability ?? raw.observation ?? raw.taskObservation) ?? raw
   const control = recordObject(source.control ?? raw.control)
   const rawEvents = Array.isArray(source.events) ? source.events : []
   const rawResources = Array.isArray(source.resources) ? source.resources : []
+  const rawWorkspace = recordObject(source.workspace ?? source.browserWorkspace ?? source.executionWorkspace)
+  const rawScopes: unknown[] = Array.isArray(source.scopes)
+    ? source.scopes
+    : Array.isArray(source.operationScope)
+      ? source.operationScope
+      : []
+  const rawApprovals: unknown[] = Array.isArray(source.approvals)
+    ? source.approvals
+    : Array.isArray(source.approvalSteps)
+      ? source.approvalSteps
+      : []
   const events = rawEvents
     .flatMap((value, index) => {
       const item = recordObject(value)
@@ -91,6 +146,69 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
       } satisfies TaskObservationResource,
     ]
   })
+  const workspace = rawWorkspace
+    ? {
+        id: observationText(rawWorkspace.id) ?? "workspace",
+        kind: observationText(rawWorkspace.kind ?? rawWorkspace.type) ?? "execution",
+        label: observationText(rawWorkspace.label ?? rawWorkspace.name) ?? "执行任务空间",
+        ...(observationText(rawWorkspace.status) ? { status: observationText(rawWorkspace.status) } : {}),
+        ...(observationText(rawWorkspace.session ?? rawWorkspace.sessionId)
+          ? { session: observationText(rawWorkspace.session ?? rawWorkspace.sessionId) }
+          : {}),
+        ...(observationNumber(rawWorkspace.lastActivityAt) !== undefined
+          ? { lastActivityAt: observationNumber(rawWorkspace.lastActivityAt) }
+          : {}),
+      }
+    : undefined
+  const scopes = rawScopes.flatMap((value, index) => {
+    const item = recordObject(value)
+    if (!item) return []
+    return [
+      {
+        id: observationText(item.id) ?? `scope-${index + 1}`,
+        action: observationText(item.action ?? item.operation) ?? "操作",
+        ...(observationText(item.target) ? { target: observationText(item.target) } : {}),
+        ...(observationText(item.access ?? item.mode) ? { access: observationText(item.access ?? item.mode) } : {}),
+        ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
+        ...(observationText(item.summary ?? item.detail)
+          ? { summary: observationText(item.summary ?? item.detail) }
+          : {}),
+      } satisfies TaskOperationScope,
+    ]
+  })
+  const approvals = rawApprovals.flatMap((value, index) => {
+    const item = recordObject(value)
+    if (!item) return []
+    return [
+      {
+        id: observationText(item.id) ?? `approval-${index + 1}`,
+        label: observationText(item.label ?? item.name) ?? "执行步骤",
+        status: observationText(item.status) ?? "pending",
+        ...(observationBoolean(item.required) !== undefined ? { required: observationBoolean(item.required) } : {}),
+        ...(observationText(item.reason) ? { reason: observationText(item.reason) } : {}),
+        ...(observationNumber(item.at ?? item.createdAt) !== undefined
+          ? { at: observationNumber(item.at ?? item.createdAt) }
+          : {}),
+      } satisfies TaskApprovalStep,
+    ]
+  })
+  const rawIdle = recordObject(source.idleRelease ?? source.idle ?? source.idlePolicy)
+  const idleRelease = rawIdle
+    ? {
+        enabled: observationBoolean(rawIdle.enabled) ?? true,
+        ...(observationText(rawIdle.state) ? { state: observationText(rawIdle.state) } : {}),
+        ...(typeof rawIdle.timeoutSeconds === "number" && Number.isFinite(rawIdle.timeoutSeconds)
+          ? { timeoutSeconds: rawIdle.timeoutSeconds }
+          : {}),
+        ...(observationNumber(rawIdle.lastActivityAt) !== undefined
+          ? { lastActivityAt: observationNumber(rawIdle.lastActivityAt) }
+          : {}),
+        ...(observationNumber(rawIdle.releasedAt) !== undefined
+          ? { releasedAt: observationNumber(rawIdle.releasedAt) }
+          : {}),
+        ...(observationText(rawIdle.reason) ? { reason: observationText(rawIdle.reason) } : {}),
+      }
+    : undefined
   return {
     ...(observationText(source.status) ? { status: observationText(source.status) } : {}),
     ...(observationText(control?.state) ? { controlState: observationText(control?.state) } : {}),
@@ -102,6 +220,10 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
       : {}),
     events,
     resources,
+    ...(workspace ? { workspace } : {}),
+    scopes,
+    approvals,
+    ...(idleRelease ? { idleRelease } : {}),
   }
 }
 

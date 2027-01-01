@@ -1,7 +1,9 @@
 import type { ConnectionClientService } from "../../../electron/ipc/connection.ts"
 import type { TaskCenterService } from "../../../electron/xingchao/task-center-common.ts"
+import type { TaskExecutionService } from "../../../electron/xingchao/task-execution-common.ts"
 import type { TaskObservabilityService } from "../../../electron/xingchao/task-observability-common.ts"
 import type { TeamEvidenceDvpService } from "../../../electron/xingchao/team-evidence-dvp-common.ts"
+import type { TaskExecutionScope } from "../../../src/domain/xingchao/task-execution.ts"
 import type { TaskLifecycleEvent } from "./task-lifecycle-model.ts"
 import type { TaskLifecycleActions } from "./TaskLifecyclePanel.tsx"
 
@@ -10,17 +12,21 @@ export function createTaskLifecycleActions(
   service: ConnectionClientService<TaskCenterService>,
   dvpService: ConnectionClientService<TeamEvidenceDvpService>,
   observabilityService: ConnectionClientService<TaskObservabilityService>,
+  executionService: ConnectionClientService<TaskExecutionService>,
   actor = "澜汐",
 ): TaskLifecycleActions {
   return {
     list: () => service.invoke("list"),
-    create: (input) =>
-      service.invoke("create", {
+    create: async (input) => {
+      const task = await service.invoke("create", {
         title: input.title,
         goal: input.goal,
         memory: input.memoryRefs,
         assignments: input.assigneeIds.map((workerId) => ({ workerId, title: "执行任务" })),
-      }),
+      })
+      await ensureExecutionSpace(executionService, task.id, input.title)
+      return task
+    },
     dispatch: (id, assigneeIds) =>
       service.invoke(
         "assign",
@@ -58,35 +64,121 @@ export function createTaskLifecycleActions(
     attachDvpRetest: (snapshotId, input) => dvpService.invoke("attachRetest", snapshotId, input),
     exportDvp: (snapshotId) => dvpService.invoke("exportMarkdown", snapshotId),
     pauseTask: async (id) => {
+      const space = await ensureExecutionSpace(executionService, id)
       await stopLinkedTeamRun(service, id)
+      await executionService.invoke("pause", space.id, "用户暂停，已停止关联 TeamRun")
       await observabilityService.invoke("pause", id, "用户暂停，已停止关联 TeamRun")
     },
     takeoverTask: async (id) => {
+      const space = await ensureExecutionSpace(executionService, id)
       await stopLinkedTeamRun(service, id)
+      await executionService.invoke("takeover", space.id, actor)
       await observabilityService.invoke("takeover", id, "等待用户接管，已停止关联 TeamRun")
     },
     resumeTask: async (id) => {
+      const space = await ensureExecutionSpace(executionService, id)
       await resumeLinkedTeamRun(service, id)
+      await executionService.invoke("resume", space.id, actor)
       await observabilityService.invoke("resume", id)
     },
     stopTask: async (id) => {
+      const space = await ensureExecutionSpace(executionService, id)
       await stopLinkedTeamRun(service, id)
+      await executionService.invoke("stop", space.id, "用户停止，已停止关联 TeamRun")
       await observabilityService.invoke("stop", id, "用户停止，已停止关联 TeamRun")
+    },
+    approveExecutionStep: async (taskId, stepId) => {
+      const space = await ensureExecutionSpace(executionService, taskId)
+      await executionService.invoke("decideApproval", space.id, stepId, "approved", actor)
+    },
+    rejectExecutionStep: async (taskId, stepId, reason) => {
+      const space = await ensureExecutionSpace(executionService, taskId)
+      await executionService.invoke("decideApproval", space.id, stepId, "rejected", actor, reason)
+    },
+    releaseIdleExecution: async (taskId) => {
+      const space = await ensureExecutionSpace(executionService, taskId)
+      await executionService.invoke("release", space.id, "用户释放执行权")
     },
     observe: async (id) => ({
       events: await observabilityService.invoke("list", id),
       resources: await observabilityService.invoke("resources", id),
       control: await observabilityService.invoke("control", id),
+      ...(await executionObservation(executionService, id)),
     }),
     onChanged: (listener) => {
       const offTask = service.serverEvents.on("taskChanged", () => listener({} as TaskLifecycleEvent))
       const offObservation = observabilityService.serverEvents.on("taskObservabilityChanged", () =>
         listener({} as TaskLifecycleEvent),
       )
+      const offExecution = executionService.serverEvents.on("taskExecutionChanged", () =>
+        listener({} as TaskLifecycleEvent),
+      )
       return () => {
         offTask()
         offObservation()
+        offExecution()
       }
+    },
+  }
+}
+
+const defaultScopes: TaskExecutionScope[] = [
+  {
+    id: "browser-main",
+    kind: "browser" as const,
+    label: "浏览器任务空间",
+    permissions: ["read", "interact"],
+    summary: "当前任务可见页面和浏览器交互",
+  },
+  {
+    id: "desktop-main",
+    kind: "desktop" as const,
+    label: "桌面执行范围",
+    permissions: ["read", "interact"],
+    summary: "受控桌面操作范围",
+  },
+  {
+    id: "file-review",
+    kind: "file" as const,
+    label: "工程评审文件",
+    permissions: ["read", "write"],
+    summary: "仅任务评审包和导出文件",
+  },
+]
+
+async function ensureExecutionSpace(
+  service: ConnectionClientService<TaskExecutionService>,
+  taskId: string,
+  title = "执行器研发任务",
+) {
+  const spaces = await service.invoke("list", taskId)
+  return spaces[0] ?? service.invoke("create", { taskId, title, scopes: defaultScopes })
+}
+
+async function executionObservation(service: ConnectionClientService<TaskExecutionService>, taskId: string) {
+  const space = await ensureExecutionSpace(service, taskId)
+  return {
+    workspace: {
+      id: space.id,
+      kind: "browser-desktop",
+      label: space.title,
+      status: space.state,
+      lastActivityAt: space.lastActivityAt,
+    },
+    scopes: space.scopes.map((scope) => ({
+      id: scope.id,
+      action: scope.label,
+      target: scope.kind,
+      access: scope.permissions.join("+"),
+      status: space.activeScopeId === scope.id ? space.state : "standby",
+      summary: scope.summary,
+    })),
+    approvals: space.approvals,
+    idleRelease: {
+      enabled: true,
+      state: space.state === "released" ? "released" : "monitoring",
+      timeoutSeconds: Math.round(space.idleTimeoutMs / 1000),
+      lastActivityAt: space.lastActivityAt,
     },
   }
 }

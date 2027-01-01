@@ -725,3 +725,7 @@ XC723	桌面项目端到端工程实跑	能否从任务创建、六岗协作、D
 XC724	P0 统一任务事件时间线与资源	任务事件能否按全局序列回放并保留 TeamRun 资源摘要和版本摘要？	electron/xingchao/task-observability.test.ts	persists an ordered replayable event timeline and resource snapshots
 XC725	P0 暂停接管恢复	任务能否记录暂停、人工接管、恢复和停止，并给出可恢复动作？	electron/xingchao/task-observability.test.ts	exposes pause, takeover, resume and stop with recovery metadata
 XC726	P0 脱敏边界	任务资源和事件账本能否拒绝本机路径及凭证类内容？	electron/xingchao/task-observability.test.ts	rejects paths and credential-like strings
+XC727	P1 浏览器和桌面任务空间	能否为汽车执行器任务建立脱敏的浏览器、桌面和文件执行范围？	electron/xingchao/task-execution.test.ts	creates a redacted task space and records browser observation
+XC728	P1 逐步审批	高风险步骤能否进入待审批状态，并在用户决定前阻止继续执行？	electron/xingchao/task-execution.test.ts	requires step approval and blocks resume until a decision
+XC729	P1 人工接管与闲置释放	任务能否支持人工接管、恢复和闲置自动释放？	electron/xingchao/task-execution.test.ts	supports takeover and releases an idle space
+XC730	P1 执行边界脱敏	执行范围和事件能否拒绝路径、凭证类内容并校验范围编号？	electron/xingchao/task-execution.test.ts	rejects sensitive scope and event content

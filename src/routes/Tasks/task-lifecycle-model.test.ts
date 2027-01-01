@@ -1,7 +1,7 @@
 import type { TaskRecord } from "@/domain/xingchao/task-center.ts"
 
 import { expect, test } from "vitest"
-import { taskDvpHistory } from "./task-lifecycle-model.ts"
+import { taskDvpHistory, taskObservation } from "./task-lifecycle-model.ts"
 
 const task = (extra: Record<string, unknown> = {}): TaskRecord => ({
   id: "task-1",
@@ -36,4 +36,22 @@ test("taskDvpHistory reads snapshots, diffs and tolerates legacy absence", () =>
     diffs: [diff],
   })
   expect(taskDvpHistory(task())).toEqual({ snapshots: [], diffs: [] })
+})
+
+test("taskObservation exposes the P1 execution workspace without leaking raw paths", () => {
+  const observation = taskObservation(
+    task({
+      observability: {
+        workspace: { id: "browser-1", kind: "browser", label: "项目浏览器空间", status: "awaiting-user" },
+        scopes: [{ id: "scope-1", action: "click", target: "审批按钮", access: "write", status: "pending" }],
+        approvals: [{ id: "step-1", label: "提交受控表单", status: "pending", required: true }],
+        idleRelease: { enabled: true, state: "armed", timeoutSeconds: 300 },
+      },
+    }),
+  )
+  expect(observation.workspace?.label).toBe("项目浏览器空间")
+  expect(observation.scopes[0]).toMatchObject({ action: "click", access: "write" })
+  expect(observation.approvals[0]?.status).toBe("pending")
+  expect(observation.idleRelease).toMatchObject({ enabled: true, timeoutSeconds: 300 })
+  expect(JSON.stringify(observation)).not.toMatch(/[A-Z]:\\|bearer|api[_-]?key/iu)
 })

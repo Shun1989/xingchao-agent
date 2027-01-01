@@ -67,6 +67,9 @@ export interface TaskLifecycleActions {
   takeoverTask?(id: string): Promise<TaskLifecycleRecord | void>
   resumeTask?(id: string): Promise<TaskLifecycleRecord | void>
   stopTask?(id: string): Promise<TaskLifecycleRecord | void>
+  approveExecutionStep?(taskId: string, stepId: string): Promise<void>
+  rejectExecutionStep?(taskId: string, stepId: string, reason?: string): Promise<void>
+  releaseIdleExecution?(taskId: string): Promise<void>
   observe?(id: string): Promise<unknown>
   listDvpPlans(): Promise<DvpPlanOption[]>
   listDvpSnapshots(planId?: string): Promise<DvpTeamEvidenceSnapshot[]>
@@ -224,7 +227,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
   const expertProjection = selected ? expertProjections[selected.id] : undefined
   const evidenceChain = selected ? taskEvidenceChain(selected) : []
   const dvpHistory = selected ? taskDvpHistory(selected) : { snapshots: [], diffs: [] }
-  const observation = selected ? taskObservation(selected) : { events: [], resources: [] }
+  const observation = selected ? taskObservation(selected) : { events: [], resources: [], scopes: [], approvals: [] }
   const runObservationAction = async (operation: (() => Promise<TaskLifecycleRecord | void>) | undefined) => {
     if (!selected || !operation) return
     setLoading(true)
@@ -375,7 +378,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
               aria-label="五层记忆引用"
             />
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             {layers.map((layer) => (
               <span key={layer} className="rounded-full border border-border/70 px-2 py-0.5">
                 {memoryLayerLabel[layer]}
@@ -451,7 +454,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
                         <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
                       </div>
-                      <p className="mt-1 text-[11px] text-muted-foreground">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {progress}% ·{" "}
                         {
                           task.assignments.filter(
@@ -519,7 +522,13 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                     </p>
                   </div>
                 )}
-                {(observation.events.length > 0 || observation.resources.length > 0 || observation.blocker) && (
+                {(observation.events.length > 0 ||
+                  observation.resources.length > 0 ||
+                  observation.scopes.length > 0 ||
+                  observation.approvals.length > 0 ||
+                  observation.workspace ||
+                  observation.idleRelease ||
+                  observation.blocker) && (
                   <section className="mt-4 rounded-lg border border-border/70 bg-muted/10 p-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <h4 className="mr-auto text-sm font-semibold">统一任务观测</h4>
@@ -580,6 +589,133 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                     {observation.recoverAction && (
                       <p className="mt-2 text-xs text-primary">恢复动作 · {observation.recoverAction}</p>
                     )}
+                    {observation.workspace && (
+                      <div className="mt-3 rounded-md border border-primary/20 bg-primary/5 p-2 text-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h5 className="mr-auto font-semibold">浏览器 / 桌面任务空间</h5>
+                          <span className="rounded-full border border-border/70 px-2 py-0.5">
+                            {observation.workspace.status ?? "已登记"}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-muted-foreground">
+                          {observation.workspace.label} · {observation.workspace.kind}
+                          {observation.workspace.session ? ` · 会话 ${observation.workspace.session}` : ""}
+                        </p>
+                        {observation.workspace.lastActivityAt && (
+                          <p className="mt-1 text-muted-foreground">
+                            最近活动 · {dateTime(observation.workspace.lastActivityAt)}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    {observation.scopes.length > 0 && (
+                      <div className="mt-3">
+                        <h5 className="text-xs font-semibold">操作范围</h5>
+                        <div className="mt-1 grid gap-2 sm:grid-cols-2">
+                          {observation.scopes.map((scope) => (
+                            <div
+                              key={scope.id}
+                              className="rounded-md border border-border/60 bg-background/60 p-2 text-xs"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <strong>{scope.action}</strong>
+                                <span>{scope.access ?? scope.status ?? "待执行"}</span>
+                              </div>
+                              {scope.target && <p className="mt-1 text-muted-foreground">目标 · {scope.target}</p>}
+                              {scope.summary && <p className="mt-1 text-muted-foreground">{scope.summary}</p>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {observation.approvals.length > 0 && (
+                      <div className="mt-3">
+                        <div className="flex items-center gap-2">
+                          <h5 className="mr-auto text-xs font-semibold">逐步审批</h5>
+                          <span className="text-xs text-muted-foreground">
+                            {observation.approvals.filter((step) => step.status === "approved").length}/
+                            {observation.approvals.length} 已通过
+                          </span>
+                        </div>
+                        <div className="mt-1 space-y-2">
+                          {observation.approvals.map((step) => {
+                            const pending = step.status === "pending" || step.status === "awaiting-user"
+                            return (
+                              <div
+                                key={step.id}
+                                className="rounded-md border border-border/60 bg-background/60 p-2 text-xs"
+                              >
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <strong className="mr-auto">{step.label}</strong>
+                                  <span>
+                                    {step.required === false ? "可选" : "必需"} · {step.status}
+                                  </span>
+                                  {pending && actions.approveExecutionStep && (
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      onClick={() =>
+                                        void runObservationAction(() =>
+                                          actions.approveExecutionStep!(selected.id, step.id),
+                                        )
+                                      }
+                                    >
+                                      允许此步
+                                    </Button>
+                                  )}
+                                  {pending && actions.rejectExecutionStep && (
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() =>
+                                        void runObservationAction(() =>
+                                          actions.rejectExecutionStep!(selected.id, step.id, "用户拒绝此步"),
+                                        )
+                                      }
+                                    >
+                                      拒绝
+                                    </Button>
+                                  )}
+                                </div>
+                                {step.reason && <p className="mt-1 text-muted-foreground">{step.reason}</p>}
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+                    {observation.idleRelease && (
+                      <div className="mt-3 rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <strong className="mr-auto">闲置释放</strong>
+                          <span>
+                            {observation.idleRelease.enabled ? "已启用" : "未启用"} ·{" "}
+                            {observation.idleRelease.state ?? "监测中"}
+                          </span>
+                          {actions.releaseIdleExecution && observation.idleRelease.state !== "released" && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() =>
+                                void runObservationAction(() => actions.releaseIdleExecution!(selected.id))
+                              }
+                            >
+                              释放执行权
+                            </Button>
+                          )}
+                        </div>
+                        {observation.idleRelease.timeoutSeconds !== undefined && (
+                          <p className="mt-1 text-muted-foreground">
+                            超时 · {observation.idleRelease.timeoutSeconds} 秒
+                          </p>
+                        )}
+                        {observation.idleRelease.reason && (
+                          <p className="mt-1 text-muted-foreground">{observation.idleRelease.reason}</p>
+                        )}
+                      </div>
+                    )}
                     {observation.resources.length > 0 && (
                       <div className="mt-3">
                         <h5 className="text-xs font-semibold">任务资源</h5>
@@ -587,7 +723,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                           {observation.resources.map((resource) => (
                             <div
                               key={resource.id}
-                              className="rounded-md border border-border/60 bg-background/60 p-2 text-[11px]"
+                              className="rounded-md border border-border/60 bg-background/60 p-2 text-xs"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <strong>{resource.label}</strong>
@@ -607,7 +743,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                             .slice(-12)
                             .reverse()
                             .map((event) => (
-                              <li key={event.id} className="relative text-[11px]">
+                              <li key={event.id} className="relative text-xs">
                                 <span className="absolute top-1 -left-[1.05rem] size-1.5 rounded-full bg-primary" />
                                 <p className="font-medium">
                                   {event.kind} · {event.status ?? "记录"}
@@ -726,7 +862,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                   <section className="mt-4 rounded-lg border border-border/70 bg-background/50 p-3">
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="text-sm font-semibold">逐项回写与证据链</h4>
-                      <span className="text-[11px] text-muted-foreground">{evidenceChain.length} 条版本记录</span>
+                      <span className="text-xs text-muted-foreground">{evidenceChain.length} 条版本记录</span>
                     </div>
                     <div className="mt-2 space-y-2">
                       {evidenceChain.map((entry) => (
@@ -745,7 +881,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                               <span className="ml-2 rounded-full bg-muted px-1.5 py-0.5">{entry.status}</span>
                             )}
                           </summary>
-                          <div className="mt-2 space-y-1 text-[11px] text-muted-foreground">
+                          <div className="mt-2 space-y-1 text-xs text-muted-foreground">
                             <p>TeamTask ID · {entry.id}</p>
                             {entry.at !== undefined && <p>时间 · {dateTime(entry.at)}</p>}
                             {entry.inputDigest && <p className="break-all">inputDigest · {entry.inputDigest}</p>}
@@ -845,7 +981,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                                 <span className="font-semibold">{snapshot.dvpItem}</span> · P{snapshot.planVersion} ·{" "}
                                 {snapshot.links.length} 条 TeamTask · {snapshot.retests.length} 条复验
                               </summary>
-                              <div className="mt-2 space-y-1 text-[11px] text-muted-foreground">
+                              <div className="mt-2 space-y-1 text-xs text-muted-foreground">
                                 <p>快照 ID · {snapshot.id}</p>
                                 <p>
                                   TeamRun · {snapshot.teamRunId} · 捕获 {dateTime(snapshot.capturedAt)}
@@ -879,9 +1015,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                   <section className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-3">
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="text-sm font-semibold">DVP&R 版本回放与复验闭环</h4>
-                      <span className="text-[11px] text-muted-foreground">
-                        {dvpHistory.snapshots.length} 个计划快照
-                      </span>
+                      <span className="text-xs text-muted-foreground">{dvpHistory.snapshots.length} 个计划快照</span>
                     </div>
                     <div className="mt-2 space-y-2">
                       {[...dvpHistory.snapshots]
@@ -899,7 +1033,7 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                                 <span>计划 v{snapshot.planVersion}</span>
                                 <span className="ml-2 text-muted-foreground">{snapshot.links.length} 条 TeamTask</span>
                               </summary>
-                              <div className="mt-2 space-y-1 text-[11px] text-muted-foreground">
+                              <div className="mt-2 space-y-1 text-xs text-muted-foreground">
                                 <p>快照 ID · {snapshot.id}</p>
                                 <p>
                                   计划 ID · {snapshot.planId} · TeamRun · {snapshot.teamRunId}

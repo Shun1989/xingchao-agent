@@ -51,7 +51,7 @@ export interface BrowserServiceOptions {
 }
 
 interface BrowserManagerEvents {
-  browserRequested: (sessionId: string) => void
+  browserRequested: (sessionId: string, action?: string) => void
   downloadFinished: (result: BrowserDownloadResult) => void
   pageRemoved: (sessionId: string) => void
   stateChanged: (state: BrowserPageState) => void
@@ -223,7 +223,7 @@ export class BrowserManager {
 
   public async execute(request: BrowserControlRequest, signal?: AbortSignal): Promise<BrowserControlResult> {
     const page = await this.ensurePage(request.sessionId)
-    this.events?.browserRequested(request.sessionId)
+    this.events?.browserRequested(request.sessionId, request.action)
     this.touch(request.sessionId)
     switch (request.action) {
       case "navigate":
@@ -421,12 +421,14 @@ export class BrowserServiceImpl
   implements IConnectionService<BrowserService>
 {
   private readonly browser: BrowserManager
+  private actionObserver: ((sessionId: string, action: string) => void) | undefined
 
   public constructor(browser: BrowserManager) {
     super(BrowserServiceName)
     this.browser = browser
     browser.setEvents({
-      browserRequested: (sessionId) => {
+      browserRequested: (sessionId, action = "browser") => {
+        this.actionObserver?.(sessionId, action)
         void this.send("browserRequested", { sessionId }).catch(() => undefined)
       },
       downloadFinished: (result) => {
@@ -439,6 +441,10 @@ export class BrowserServiceImpl
         void this.send("stateChanged", state).catch(() => undefined)
       },
     })
+  }
+
+  public setActionObserver(observer: (sessionId: string, action: string) => void): void {
+    this.actionObserver = observer
   }
 
   public clearData(): Promise<void> {

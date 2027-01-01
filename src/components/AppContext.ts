@@ -15,6 +15,7 @@ import type { ContentPackService } from "../../electron/xingchao/common.ts"
 import type { MemoryService } from "../../electron/xingchao/memory-common.ts"
 import type { MissionRunService } from "../../electron/xingchao/mission-common.ts"
 import type { TaskCenterService } from "../../electron/xingchao/task-center-common.ts"
+import type { TaskExecutionService } from "../../electron/xingchao/task-execution-common.ts"
 import type { TaskObservabilityService } from "../../electron/xingchao/task-observability-common.ts"
 import type { TeamEvidenceDvpService } from "../../electron/xingchao/team-evidence-dvp-common.ts"
 
@@ -29,6 +30,7 @@ export interface AppContextValue {
   taskCenterService?: ConnectionClientService<TaskCenterService>
   teamEvidenceDvpService?: ConnectionClientService<TeamEvidenceDvpService>
   taskObservabilityService?: ConnectionClientService<TaskObservabilityService>
+  taskExecutionService?: ConnectionClientService<TaskExecutionService>
   memoryService?: ConnectionClientService<MemoryService>
   gitService: ConnectionClientService<GitService>
   knowledgeService: ConnectionClientService<KnowledgeService>
@@ -84,6 +86,12 @@ export function useTeamEvidenceDvpService(): ConnectionClientService<TeamEvidenc
 export function useTaskObservabilityService(): ConnectionClientService<TaskObservabilityService> {
   const service = useAppContext().taskObservabilityService
   if (!service) throw new Error("Task observability service is unavailable")
+  return service
+}
+
+export function useTaskExecutionService(): ConnectionClientService<TaskExecutionService> {
+  const service = useAppContext().taskExecutionService
+  if (!service) throw new Error("Task execution service is unavailable")
   return service
 }
 

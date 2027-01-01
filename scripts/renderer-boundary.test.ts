@@ -38,6 +38,7 @@ const rendererElectronAllowlist = new Set([
   "electron/xingchao/task-center-common.ts",
   "electron/xingchao/team-evidence-dvp-common.ts",
   "electron/xingchao/task-observability-common.ts",
+  "electron/xingchao/task-execution-common.ts",
 ])
 
 // 收集渲染端源码文件；测试文件自身不属于运行时代码边界。

@@ -127,6 +127,7 @@ import { ContentPackRuntimeManager } from "./xingchao/runtime-manager.ts"
 import { inspectSolidWorks } from "./xingchao/solidworks-bridge.ts"
 import { TaskCenterServiceImpl, TaskCenterServiceQuery } from "./xingchao/task-center-service.ts"
 import { TaskCenterStore } from "./xingchao/task-center-store.ts"
+import { TaskExecutionManager, TaskExecutionQuery, taskExecutionFiles } from "./xingchao/task-execution.ts"
 import {
   TaskObservabilityManager,
   TaskObservabilityQuery,
@@ -331,6 +332,20 @@ const taskCenterManager = new TaskCenterServiceImpl(
   },
 )
 const taskObservability = new TaskObservabilityManager(taskObservabilityFiles(app.getPath("userData")))
+const taskExecution = new TaskExecutionManager(taskExecutionFiles(app.getPath("userData")), {
+  observability: taskObservability,
+})
+browserService.setActionObserver((sessionId, action) => {
+  void taskExecution
+    .record({
+      taskId: sessionId,
+      kind: "browser",
+      status: "requested",
+      summary: `浏览器动作：${action}`,
+      resource: { id: sessionId, kind: "browser", label: "浏览器会话", status: action },
+    })
+    .catch(() => undefined)
+})
 teamEvidenceDvpManager.changed.on((snapshot) => {
   void taskCenterManager
     .list()
@@ -387,6 +402,15 @@ teamTaskBridge.changed.on((event) => {
       summary: `六岗 TeamRun：${event.stage}`,
     })
     .catch(() => undefined)
+  void taskExecution
+    .record({
+      taskId: event.taskId,
+      kind: "file",
+      status: event.stage,
+      summary: `TeamRun 证据文件：${event.stage}`,
+      resource: { id: event.teamRunId, kind: "file", label: "TeamRun 证据包", status: event.stage },
+    })
+    .catch(() => undefined)
 })
 actuatorTeam.changed.on(() => {
   void teamTaskBridge
@@ -397,6 +421,32 @@ actuatorTeam.changed.on(() => {
       ),
     )
     .catch(() => undefined)
+  void Promise.all([actuatorTeam.list(), taskCenterManager.list()])
+    .then(([runs, tasks]) =>
+      Promise.all(
+        runs.flatMap((run) => {
+          if (!run.engineering) return []
+          const task = tasks.find((item) => item.teamRunId === run.id)
+          if (!task) return []
+          return [
+            taskExecution.record({
+              taskId: task.id,
+              kind: "engineering",
+              status: run.engineering.stale ? "stale" : "ready",
+              summary: "工程验收包已关联 TeamRun",
+              resource: {
+                id: run.engineering.id,
+                kind: "engineering",
+                label: "工程验收包",
+                digest: run.engineering.digest,
+                count: run.engineering.parts.length,
+              },
+            }),
+          ]
+        }),
+      ),
+    )
+    .catch(() => undefined)
 })
 const taskCenterService = new TaskCenterServiceQuery(taskCenterManager, teamTaskBridge)
 const teamEvidenceDvpService = new TeamEvidenceDvpQuery(teamEvidenceDvpManager, {
@@ -404,6 +454,7 @@ const teamEvidenceDvpService = new TeamEvidenceDvpQuery(teamEvidenceDvpManager, 
   missions: () => missionRuns.list(),
 })
 const taskObservabilityService = new TaskObservabilityQuery(taskObservability)
+const taskExecutionService = new TaskExecutionQuery(taskExecution)
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
   resolvePlanningSkill: (id) => skillService.resolvePlanningSkill(id),
@@ -641,6 +692,7 @@ server.registerService(memoryService)
 server.registerService(taskCenterService)
 server.registerService(teamEvidenceDvpService)
 server.registerService(taskObservabilityService)
+server.registerService(taskExecutionService)
 void missionRuns.list().catch((error: unknown) => logMainError("Mission recovery failed; execution unavailable", error))
 settingsService.applyStartupTheme()
 registerAttachmentDialogHandlers(trustedAttachmentPaths, {
