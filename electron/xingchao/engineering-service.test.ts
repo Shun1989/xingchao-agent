@@ -223,7 +223,14 @@ it("keeps multi-configuration, motion-envelope and tolerance evidence in a repla
     configurations: ["private-assembly-config", "private-assembly-alt"],
     motion: { axis: "z" as const, startMm: 0, endMm: 130, samples: 3, movingInstances: ["private-shaft-1"] },
     tolerances: [
-      { id: "shaft-clearance", label: "轴套径向间隙", nominalMm: 0.12, minusMm: 0.02, plusMm: 0.03, requiredClearanceMm: 0.01 },
+      {
+        id: "shaft-clearance",
+        label: "轴套径向间隙",
+        nominalMm: 0.12,
+        minusMm: 0.02,
+        plusMm: 0.03,
+        requiredClearanceMm: 0.01,
+      },
     ],
   }
   expect(await ipc.collectEngineering(advanced)).toBe("done")
@@ -347,6 +354,19 @@ it("binds six authors, peers and the lead to one packet while excluding private 
   expect(() =>
     parseTeamOutput(task, JSON.stringify({ taskId: task.id, ...task.output, packetDigest: "stale" }), receipt.digest),
   ).toThrow("invalid")
+})
+
+it("writes the DVP&R TeamRun review package into the engineering ZIP", async () => {
+  const { eng, file } = await fixture()
+  const receipt = await eng.collect(input, file)
+  const zip = await JSZip.loadAsync(
+    await eng.archive(receipt.id, undefined, "# DVP&R 快照\nTeamTask work-1\n复验通过"),
+    {
+      checkCRC32: true,
+    },
+  )
+  expect(await zip.file("06-dvp-team-evidence.md")!.async("string")).toContain("TeamTask work-1")
+  expect(await zip.file("README.txt")!.async("string")).toContain("06-dvp-team-evidence.md")
 })
 it("does not accept a changed part even if the final model returned an approval", async () => {
   const { eng, ipc, file, part, calls, terminal } = await fixture()

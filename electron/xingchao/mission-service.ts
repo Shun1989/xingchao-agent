@@ -29,6 +29,7 @@ import type {
   PersistedMissionRun,
   PersistedMissionRunState,
 } from "./mission-store.ts"
+import type { TeamEvidenceDvpManager } from "./team-evidence-dvp.ts"
 import type { ActuatorTeamService } from "./team-service.ts"
 
 import { randomUUID } from "node:crypto"
@@ -792,18 +793,21 @@ export class MissionRunQueryService
   #fileOperation = false
   readonly #teams?: ActuatorTeamService
   readonly #engineering?: EngineeringService
+  readonly #dvpEvidence?: TeamEvidenceDvpManager
   readonly #offTeam?: () => void
   public constructor(
     manager: MissionRunServiceImpl,
     files?: MissionFileDialogs,
     teams?: ActuatorTeamService,
     engineering?: EngineeringService,
+    dvpEvidence?: TeamEvidenceDvpManager,
   ) {
     super(MissionRunServiceName)
     this.#manager = manager
     this.#files = files
     this.#teams = teams
     this.#engineering = engineering
+    this.#dvpEvidence = dvpEvidence
     this.#offTeam = teams?.changed.on((event) => {
       void this.send("teamsChanged", event).catch(() => undefined)
     })
@@ -877,7 +881,11 @@ export class MissionRunQueryService
     try {
       const teams = await this.#teams?.list().catch(() => [])
       const review = teams?.find((run) => run.engineering?.id === id)
-      return await this.#files.saveEngineering(await this.#engineering.archive(id, review))
+      const dvp = review
+        ? ((await this.#dvpEvidence?.list()) ?? []).filter((snapshot) => snapshot.teamRunId === review.id).at(-1)
+        : undefined
+      const dvpMarkdown = dvp ? await this.#dvpEvidence!.exportMarkdown(dvp.id) : undefined
+      return await this.#files.saveEngineering(await this.#engineering.archive(id, review, dvpMarkdown))
     } catch {
       return "storage"
     } finally {
@@ -893,7 +901,10 @@ export class MissionRunQueryService
   public exportTeam(id: string) {
     return this.#teamAction(async (team) => {
       if (!this.#files?.saveTestFile) return "unavailable"
-      return this.#files.saveTestFile(await team.markdown(id), false, "team")
+      const markdown = await team.markdown(id)
+      const dvp = ((await this.#dvpEvidence?.list()) ?? []).filter((snapshot) => snapshot.teamRunId === id).at(-1)
+      const dvpMarkdown = dvp ? await this.#dvpEvidence!.exportMarkdown(dvp.id) : ""
+      return this.#files.saveTestFile(dvpMarkdown ? markdown + "\n\n---\n\n" + dvpMarkdown : markdown, false, "team")
     })
   }
   public retrySettlement(runId: string): Promise<void> {

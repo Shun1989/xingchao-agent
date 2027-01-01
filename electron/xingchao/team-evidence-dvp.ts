@@ -125,6 +125,13 @@ export class TeamEvidenceDvpManager {
     if (!found) throw new Error("DVP evidence snapshot not found")
     return structuredClone(found)
   }
+  public async latestForTeamRun(teamRunId: string): Promise<DvpTeamEvidenceSnapshot | undefined> {
+    await this.#ensure()
+    const found = [...(this.#snapshots ?? [])]
+      .filter((item) => item.teamRunId === teamRunId)
+      .sort((left, right) => right.capturedAt - left.capturedAt)[0]
+    return found ? structuredClone(found) : undefined
+  }
   public async bind(
     plan: DvpPlan,
     teamRunId: string,
@@ -158,6 +165,10 @@ export class TeamEvidenceDvpManager {
   }
   public async exportMarkdown(id: string): Promise<string> {
     const data = await this.replay(id)
+    const history = (await this.list(data.planId)).sort((left, right) => left.capturedAt - right.capturedAt)
+    const index = history.findIndex((item) => item.id === data.id)
+    const previous = index > 0 ? history[index - 1] : undefined
+    const diff = diffDvpEvidence(previous, data)
     const cell = (value: string) => value.replace(/[|\r\n]/gu, (char) => "&#" + char.charCodeAt(0) + ";")
     const lines = [
       "# DVP&R · TeamRun 证据链评审包",
@@ -182,6 +193,16 @@ export class TeamEvidenceDvpManager {
     lines.push("", "## 复验关联", "", "| 样件 | 报告 | 结果 | 说明 |", "| --- | --- | --- | --- |")
     for (const item of data.retests)
       lines.push(`| ${cell(item.sampleId)} | ${cell(item.reportId)} | ${item.result} | ${cell(item.note)} |`)
+    lines.push(
+      "",
+      "## 版本差异",
+      previous ? `对比快照　${cell(previous.id)} → ${cell(data.id)}` : "首次快照，无前版可比较。",
+      `新增 ${diff.added.length} · 变更 ${diff.changed.length} · 移除 ${diff.removed.length} · 新增复验 ${diff.retestsAdded.length}`,
+    )
+    for (const item of diff.changed)
+      lines.push(
+        `变更　${cell(item.after.teamTaskId)} · v${item.before.version} → v${item.after.version} · ${cell(item.after.status ?? "未完成")}`,
+      )
     lines.push("", "该包记录 TeamRun 回写和人工复验关联，不代表签核或制造放行。", "")
     return lines.join("\n")
   }

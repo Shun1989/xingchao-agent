@@ -1,12 +1,12 @@
 # 星潮航局 0.1.0-beta.26 · 软件行为审查
 
-测试开始时间为 2027-01-01T09:57:10.055Z。应有 409 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-01T10:19:08.530Z。应有 409 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 720 个问题，覆盖 29 个领域、226 个测试文件。通过 720 项，失败 0 项，未执行或未匹配 0 项。共匹配 726 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 721 个问题，覆盖 30 个领域、226 个测试文件。通过 721 项，失败 0 项，未执行或未匹配 0 项。共匹配 727 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3319 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3320 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `aa0d72e7c19c164879333f205c1a4f6ca9153ad297a2acff79541fc098181600`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `8501690f2b8babbdcb775ce660f7db63e6fa9560c0e3a0b1407f3e1d8394afa9`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -39,6 +39,7 @@
 - 六岗真实 TeamRun 交接　3 / 3
 - 六岗结果回写与证据链　1 / 1
 - DVP&R 版本回放与复验闭环　1 / 1
+- DVP&R 工程评审包导出　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -802,16 +803,16 @@
 ## 原生装配与工程文件验收
 
 - **XC688 · 通过**　能否从原始工作点重算并按实际零件和配置归组，再逐个核对 ZIP 文件？ [测试 L129](../../electron/xingchao/engineering-service.test.ts#L129)　recalculates the drive, groups actual instances by file and configuration, and verifies all ZIP entries
-- **XC689 · 通过**　能否在连接 CAD 前拒绝界面传路径、异常输入与空工作点并响应取消？ [测试 L253](../../electron/xingchao/engineering-service.test.ts#L253)　rejects renderer paths, bad numeric inputs, empty motor data and cancelled selections before CAD
-- **XC690 · 通过**　推力不足或存在实体干涉时能否保留检查回执并在模型调用前拦截验收？ [测试 L266](../../electron/xingchao/engineering-service.test.ts#L266)　keeps low force and overlapping solids as negative evidence and blocks paid review before confirmation
-- **XC691 · 通过**　源文件缺失、实例重复或干涉引用不明时能否避免发布半份结果？ [测试 L282](../../electron/xingchao/engineering-service.test.ts#L282)　fails closed on missing, duplicated, unmatched and unsupported CAD data without a partial published packet
-- **XC692 · 通过**　能否阻止修改工程包、替换交付文件和伪造验收来源？ [测试 L299](../../electron/xingchao/engineering-service.test.ts#L299)　rejects edited engineering packets, swapped raw files and forged ordinary team requests
-- **XC693 · 通过**　确认后、模型调用前能否发现打开的装配已经切换配置？ [测试 L313](../../electron/xingchao/engineering-service.test.ts#L313)　checks the current SOLIDWORKS configuration again after consent and before any request
-- **XC694 · 通过**　六份工作稿、互审与终审能否绑定同一工程包并从目标剔除零件名？ [测试 L323](../../electron/xingchao/engineering-service.test.ts#L323)　binds six authors, peers and the lead to one packet while excluding private names from the goal
-- **XC695 · 通过**　终审模型返回通过但零件文件已修改时能否拒收入账？ [测试 L351](../../electron/xingchao/engineering-service.test.ts#L351)　does not accept a changed part even if the final model returned an approval
-- **XC696 · 通过**　终审回复后解析模型设置期间切换 CAD 配置能否阻止验收？ [测试 L369](../../electron/xingchao/engineering-service.test.ts#L369)　rechecks the running CAD configuration after the lead replies and the model is resolved
-- **XC697 · 通过**　损坏的一份工程快照是否会阻塞其他完好项目和新建检查？ [测试 L384](../../electron/xingchao/engineering-service.test.ts#L384)　isolates corrupted snapshots without preventing further checks or verified exports
-- **XC698 · 通过**　同样数据以不同字段顺序写入后能否得到一致的文件与摘要？ [测试 L396](../../electron/xingchao/engineering-service.test.ts#L396)　normalizes input object key order before hashing both the model snapshot and BOM
+- **XC689 · 通过**　能否在连接 CAD 前拒绝界面传路径、异常输入与空工作点并响应取消？ [测试 L260](../../electron/xingchao/engineering-service.test.ts#L260)　rejects renderer paths, bad numeric inputs, empty motor data and cancelled selections before CAD
+- **XC690 · 通过**　推力不足或存在实体干涉时能否保留检查回执并在模型调用前拦截验收？ [测试 L273](../../electron/xingchao/engineering-service.test.ts#L273)　keeps low force and overlapping solids as negative evidence and blocks paid review before confirmation
+- **XC691 · 通过**　源文件缺失、实例重复或干涉引用不明时能否避免发布半份结果？ [测试 L289](../../electron/xingchao/engineering-service.test.ts#L289)　fails closed on missing, duplicated, unmatched and unsupported CAD data without a partial published packet
+- **XC692 · 通过**　能否阻止修改工程包、替换交付文件和伪造验收来源？ [测试 L306](../../electron/xingchao/engineering-service.test.ts#L306)　rejects edited engineering packets, swapped raw files and forged ordinary team requests
+- **XC693 · 通过**　确认后、模型调用前能否发现打开的装配已经切换配置？ [测试 L320](../../electron/xingchao/engineering-service.test.ts#L320)　checks the current SOLIDWORKS configuration again after consent and before any request
+- **XC694 · 通过**　六份工作稿、互审与终审能否绑定同一工程包并从目标剔除零件名？ [测试 L330](../../electron/xingchao/engineering-service.test.ts#L330)　binds six authors, peers and the lead to one packet while excluding private names from the goal
+- **XC695 · 通过**　终审模型返回通过但零件文件已修改时能否拒收入账？ [测试 L371](../../electron/xingchao/engineering-service.test.ts#L371)　does not accept a changed part even if the final model returned an approval
+- **XC696 · 通过**　终审回复后解析模型设置期间切换 CAD 配置能否阻止验收？ [测试 L389](../../electron/xingchao/engineering-service.test.ts#L389)　rechecks the running CAD configuration after the lead replies and the model is resolved
+- **XC697 · 通过**　损坏的一份工程快照是否会阻塞其他完好项目和新建检查？ [测试 L404](../../electron/xingchao/engineering-service.test.ts#L404)　isolates corrupted snapshots without preventing further checks or verified exports
+- **XC698 · 通过**　同样数据以不同字段顺序写入后能否得到一致的文件与摘要？ [测试 L416](../../electron/xingchao/engineering-service.test.ts#L416)　normalizes input object key order before hashing both the model snapshot and BOM
 - **XC699 · 通过**　能否按选择路径保留重复零件的不同实例以及小体积正干涉？ [测试 L19](../../electron/xingchao/solidworks-bridge.test.ts#L19)　keeps repeated component instances and the full precision of positive overlap volumes from the selected path
 - **XC700 · 通过**　路径不一致、配置不合法或存在歧义时能否拒绝结果并保护文件名？ [测试 L23](../../electron/xingchao/solidworks-bridge.test.ts#L23)　rejects incomplete, out-of-scope or ambiguous selections without leaking the file name
 - **XC701 · 通过**　无法对应实例、零体积或无效干涉项能否避免误报为无干涉？ [测试 L45](../../electron/xingchao/solidworks-bridge.test.ts#L45)　does not treat a malformed, unmatched, or zero-volume clash as a clean inspection
@@ -846,3 +847,7 @@
 ## DVP&R 版本回放与复验闭环
 
 - **XC720 · 通过**　TeamTask 证据能否绑定 DVP&R 版本、生成差异、回放历史并关联复验记录？ [测试 L42](../../electron/xingchao/team-evidence-dvp.test.ts#L42)　binds versioned TeamTask evidence, diffs snapshots, and replays retest links
+
+## DVP&R 工程评审包导出
+
+- **XC721 · 通过**　工程 ZIP 能否包含同一 TeamRun 的 DVP&R 证据快照和复验摘要？ [测试 L359](../../electron/xingchao/engineering-service.test.ts#L359)　writes the DVP&R TeamRun review package into the engineering ZIP

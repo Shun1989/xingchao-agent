@@ -294,11 +294,13 @@ const actuatorTeam = new ActuatorTeamService({
     return models.customModels.find((m) => m.id === models.selected.id)
   },
 })
+const teamEvidenceDvpManager = new TeamEvidenceDvpManager(teamEvidenceDvpFiles(app.getPath("userData")))
 const missionRunService = new MissionRunQueryService(
   missionRuns,
   createMissionFileDialogs(app.getPath("userData"), () => activeLocale()),
   actuatorTeam,
   engineering,
+  teamEvidenceDvpManager,
 )
 const memoryManager = new MemoryServiceImpl(new MemoryStore(app.getPath("userData")))
 const memoryService = new MemoryServiceQuery(memoryManager)
@@ -326,13 +328,10 @@ actuatorTeam.changed.on(() => {
     .catch(() => undefined)
 })
 const taskCenterService = new TaskCenterServiceQuery(taskCenterManager, teamTaskBridge)
-const teamEvidenceDvpService = new TeamEvidenceDvpQuery(
-  new TeamEvidenceDvpManager(teamEvidenceDvpFiles(app.getPath("userData"))),
-  {
-    tasks: taskCenterManager,
-    missions: () => missionRuns.list(),
-  },
-)
+const teamEvidenceDvpService = new TeamEvidenceDvpQuery(teamEvidenceDvpManager, {
+  tasks: taskCenterManager,
+  missions: () => missionRuns.list(),
+})
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
   resolvePlanningSkill: (id) => skillService.resolvePlanningSkill(id),
