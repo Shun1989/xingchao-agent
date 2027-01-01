@@ -36,6 +36,8 @@ D17 的候选输入只能来自已受控的轴向尺寸、自由态零件尺寸�
 
 候选复测应同时保留静态干涉对数和体积、全行程采样的最大干涉、最小间隙、配置覆盖、`GetSaveFlag` 与 `NeedsRebuild` 状态。任何一套装配仍有实体干涉、零间隙或未重建状态，或候选改善无法由受控依据解释，都应保持阻断并退回补齐输入。公开发布只描述流程和阻断规则，不携带真实项目数据。
 
+R02 记录可以作为隔离副本候选输入，不能替代最终受控输入。D17 的腔体调整、名义压缩率和力值估算必须绑定橡胶压缩曲线与试验记录。D19 的让位槽和壳盖修切必须绑定接口允许间隙、外廓基准和装配变形限值。R02 验证记录与独立探针的实例范围不一致时，应保留两套证据并标记待对账，不能合并成通过结论。
+
 - 本版只接收本机保存、完全解析、无待重建状态的平级原生装配。真实项目修复应先复制完整工程，再在副本中重建、保存、重新打开并核对引用。多配置会逐一读取并恢复原配置。运动采样使用临时实体副本和显式平移参数，间隙为包围盒下界估计。公差案例是输入值的最坏情况算术。至少两个实例，最多 500 个。子装配、虚拟件、压缩件、轻化件、封套、排除出 BOM 的组件及不可靠的实体返回均不作为有效输入。单个源文件最大 1 GiB，合计最大 2 GiB。大装配可能超过探针运行时间，请缩小装配范围。
 - 干涉计算在装配坐标下比较不同实例的临时实体副本。检查只涵盖当前静态位置，不涵盖全行程、配合间隙、运动包络、公差链、疲劳、装配工艺或同一零件内部的多实体干涉。无实体重叠不能证明满足最小间隙。运动和间隙结果不能替代运动仿真、尺寸链、形位公差或实测。参见 SOLIDWORKS 的 [GetBodies3](https://help.solidworks.com/2026/English/api/sldworksapi/SolidWorks.Interop.sldworks~SolidWorks.Interop.sldworks.IComponent2~GetBodies3.html)、[CheckInterference3](https://help.solidworks.com/2025/English/api/sldworksapi/SolidWorks.Interop.sldworks~SolidWorks.Interop.sldworks.IModeler~CheckInterference3.html) 与 [GetMassProperties](https://help.solidworks.com/2026/English/api/sldworksapi/SOLIDWORKS.Interop.sldworks~SOLIDWORKS.Interop.sldworks.IBody2~GetMassProperties.html)。
 - 推力或速度低于目标、速比无交集、功率核对异常、实际干涉、文件变更或缺失都会阻止工程资料通过。系统会保留可读的旧记录。历史列表使用文件状态初查，正式验收时再读取工程文件、检查摘要和当前 CAD 配置。
