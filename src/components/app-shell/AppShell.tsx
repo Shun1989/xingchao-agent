@@ -96,7 +96,13 @@ import { useUpdateReadyToast } from "./use-update-ready-toast.ts"
 import { useWorkspaceActivation } from "./use-workspace-activation.ts"
 import { createCaptainLifecycleSource } from "./useCaptainAppEvents.ts"
 import { ProjectContextBar } from "@/components/app-shell/ProjectContextBar"
-import { useAttentionService, useBrowserService, useChatService, useMissionRunService } from "@/components/AppContext"
+import {
+  useAttentionService,
+  useBrowserService,
+  useChatService,
+  useMissionRunService,
+  useTaskCenterService,
+} from "@/components/AppContext"
 import { useSkillInventoryResource } from "@/components/AppDataHooks"
 import { AppUpdateTitlebarEntry } from "@/components/AppUpdateTitlebarEntry"
 import { useRuntimeFleet } from "@/components/runtime-fleet-context.ts"
@@ -133,6 +139,7 @@ import { hasComposerDraftContent, toCachedComposerState } from "@/routes/Chat/co
 import { summarizeEmptyStateConnections } from "@/routes/Chat/empty-state-connections"
 import { normalizeConnectionCatalogFilter } from "@/routes/Connections/connection-route-model.ts"
 import { knowledgeBreadcrumbs, normalizeKnowledgePath } from "@/routes/Knowledge/knowledge-route-model.ts"
+import { createTaskLifecycleActions } from "@/routes/Tasks/task-lifecycle-adapter"
 
 const ArchivedRoute = React.lazy(() =>
   import("@/routes/Archived").then((module) => ({ default: module.ArchivedRoute })),
@@ -142,6 +149,9 @@ const ChatArea = React.lazy(() => import("@/routes/Chat").then((module) => ({ de
 const TasksDialog = React.lazy(() => import("@/routes/Tasks").then((module) => ({ default: module.TasksDialog })))
 const TeamCenterPanel = React.lazy(() =>
   import("@/routes/Tasks/TeamCenterPanel").then((module) => ({ default: module.TeamCenterPanel })),
+)
+const TaskLifecyclePanel = React.lazy(() =>
+  import("@/routes/Tasks/TaskLifecyclePanel").then((module) => ({ default: module.TaskLifecyclePanel })),
 )
 const MemoryRoute = React.lazy(() => import("@/routes/Memory").then((module) => ({ default: module.MemoryRoute })))
 const ConnectionsPanel = React.lazy(() =>
@@ -213,6 +223,8 @@ export function AppShell({ auth }: { auth: UseAuth }) {
   const browserService = useBrowserService()
   const chatService = useChatService()
   const missionRunService = useMissionRunService()
+  const taskCenterService = useTaskCenterService()
+  const taskLifecycleActions = React.useMemo(() => createTaskLifecycleActions(taskCenterService), [taskCenterService])
   const readMissionHistory = React.useCallback(() => missionRunService.invoke("list"), [missionRunService])
   const captainLifecycleSource = React.useMemo(
     () => createCaptainLifecycleSource(chatService.serverEvents),
@@ -239,6 +251,7 @@ export function AppShell({ auth }: { auth: UseAuth }) {
   const [billingInitialTarget, setBillingInitialTarget] = React.useState<BillingDetailsTarget | null>(null)
   const [tasksDialogOpen, setTasksDialogOpen] = React.useState(false)
   const [teamCenterOpen, setTeamCenterOpen] = React.useState(false)
+  const [taskLifecycleOpen, setTaskLifecycleOpen] = React.useState(false)
   const [agentStatus, setAgentStatus] = React.useState<AgentRuntimeStatus>({ status: "starting" })
   const accountId = oomolEnabled ? auth.state?.account?.id : undefined
   const teamWorkspace = useTeamWorkspace(accountId)
@@ -2613,6 +2626,15 @@ export function AppShell({ auth }: { auth: UseAuth }) {
               service={missionRunService}
               open={teamCenterOpen}
               onClose={() => setTeamCenterOpen(false)}
+              onOpenLifecycle={() => {
+                setTeamCenterOpen(false)
+                setTaskLifecycleOpen(true)
+              }}
+            />
+            <TaskLifecyclePanel
+              actions={taskLifecycleActions}
+              open={taskLifecycleOpen}
+              onClose={() => setTaskLifecycleOpen(false)}
             />
           </React.Suspense>
         </div>

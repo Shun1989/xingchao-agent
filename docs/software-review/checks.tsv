@@ -711,3 +711,6 @@ XC709	原生装配与工程文件验收	协作界面能否显示工程检查编�
 XC710	原生装配与工程文件验收	工程 ZIP 另存是否避开程序数据目录且保护已有文件？	electron/xingchao/mission-file-dialogs.test.ts	exports a fresh engineering ZIP only outside application storage and preserves prior bytes
 XC711	原生装配与工程文件验收	读取装配前是否需要原生文件选择与默认取消的本地确认？	electron/xingchao/mission-file-dialogs.test.ts	requires a native selection and a separate default-cancel confirmation before inspecting SOLIDWORKS
 XC712	原生装配与工程文件验收	十进制速度恰好等于目标时能否避免误判并继续识别微小真实偏差？	src/domain/xingchao/actuator-sizing.test.ts	keeps a decimal speed exactly on target at direct drive and through a reduction without masking real shortfalls
+XC713	长期记忆任务生命周期	任务创建时能否绑定五层记忆并拒绝过期版本或错误层级？	electron/xingchao/task-center-service.test.ts	binds all five memory layers and rejects stale references
+XC714	长期记忆任务生命周期	任务能否支持并行执行、逐项复核、退回整改和统一验收并保留审计事件？	electron/xingchao/task-center-service.test.ts	supports parallel execution, review return, rework, and unified acceptance
+XC715	长期记忆任务生命周期	并发操作能否串行化并阻止跳过必要状态？	electron/xingchao/task-center-service.test.ts	serializes concurrent mutations and prevents skipped transitions

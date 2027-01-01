@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.22 · 软件行为审查
+# 星潮航局 0.1.0-beta.23 · 软件行为审查
 
-测试开始时间为 2027-01-01T07:56:59.819Z。应有 405 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-01T08:41:10.366Z。应有 406 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 712 个问题，覆盖 25 个领域、223 个测试文件。通过 712 项，失败 0 项，未执行或未匹配 0 项。共匹配 718 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 715 个问题，覆盖 26 个领域、224 个测试文件。通过 715 项，失败 0 项，未执行或未匹配 0 项。共匹配 721 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3310 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3313 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `57618392ff69464808ba77ea15c5495268d756b2df94e124d1d4f19f0e4f5122`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `ff41b8ee7571f5755067b94a51f83cd8b36ec9d9d63f8b270ef02b190389c8b6`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -35,6 +35,7 @@
 - 专业舰队与工程变更　27 / 27
 - 六岗并行与统一验收　34 / 34
 - 原生装配与工程文件验收　25 / 25
+- 长期记忆任务生命周期　3 / 3
 
 ## 座椅需求、设计与验证
 
@@ -693,7 +694,7 @@
 - **XC593 · 通过**　Windows应用包是否保留Chromium归属说明？ [测试 L20](../../scripts/electron-builder-after-pack.test.ts#L20)　retains Chromium attribution in the Windows application payload
 - **XC594 · 通过**　下载暂时性失败后是否只在限定次数内重试？ [测试 L5](../../scripts/network-download.test.ts#L5)　retries transient HTTP failures with a bounded attempt count
 - **XC595 · 通过**　稳定版本号自动递增时是否忽略测试标签？ [测试 L55](../../scripts/release-version.test.ts#L55)　stable: auto-bump ignores beta tags entirely
-- **XC596 · 通过**　渲染层的传递依赖是否保持主进程隔离？ [测试 L85](../../scripts/renderer-boundary.test.ts#L85)　renderer imports only explicit pure electron modules
+- **XC596 · 通过**　渲染层的传递依赖是否保持主进程隔离？ [测试 L86](../../scripts/renderer-boundary.test.ts#L86)　renderer imports only explicit pure electron modules
 - **XC597 · 通过**　归档清单可解析但内容被改写时能否查出不一致？ [测试 L31](../../scripts/verify-packaged-archive.test.ts#L31)　accepts an intact archive and rejects a modified entry even when the manifest still parses
 - **XC598 · 通过**　测试版暂存区是否包含校验清单和准确的签名说明？ [测试 L71](../../scripts/windows-beta-stage.test.ts#L71)　stages exactly the beta update assets, unsigned status, notices, release notes, and checksums
 - **XC599 · 通过**　未知签名状态能否避免误标为未签名？ [测试 L133](../../scripts/windows-beta-stage.test.ts#L133)　rejects an unknown application signature status instead of mislabeling it unsigned
@@ -822,3 +823,9 @@
 - **XC710 · 通过**　工程 ZIP 另存是否避开程序数据目录且保护已有文件？ [测试 L48](../../electron/xingchao/mission-file-dialogs.test.ts#L48)　exports a fresh engineering ZIP only outside application storage and preserves prior bytes
 - **XC711 · 通过**　读取装配前是否需要原生文件选择与默认取消的本地确认？ [测试 L64](../../electron/xingchao/mission-file-dialogs.test.ts#L64)　requires a native selection and a separate default-cancel confirmation before inspecting SOLIDWORKS
 - **XC712 · 通过**　十进制速度恰好等于目标时能否避免误判并继续识别微小真实偏差？ [测试 L51](../../src/domain/xingchao/actuator-sizing.test.ts#L51)　keeps a decimal speed exactly on target at direct drive and through a reduction without masking real shortfalls
+
+## 长期记忆任务生命周期
+
+- **XC713 · 通过**　任务创建时能否绑定五层记忆并拒绝过期版本或错误层级？ [测试 L78](../../electron/xingchao/task-center-service.test.ts#L78)　binds all five memory layers and rejects stale references
+- **XC714 · 通过**　任务能否支持并行执行、逐项复核、退回整改和统一验收并保留审计事件？ [测试 L88](../../electron/xingchao/task-center-service.test.ts#L88)　supports parallel execution, review return, rework, and unified acceptance
+- **XC715 · 通过**　并发操作能否串行化并阻止跳过必要状态？ [测试 L132](../../electron/xingchao/task-center-service.test.ts#L132)　serializes concurrent mutations and prevents skipped transitions

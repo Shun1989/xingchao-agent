@@ -14,6 +14,7 @@ import type { UpdateService } from "../../electron/update/common.ts"
 import type { ContentPackService } from "../../electron/xingchao/common.ts"
 import type { MemoryService } from "../../electron/xingchao/memory-common.ts"
 import type { MissionRunService } from "../../electron/xingchao/mission-common.ts"
+import type { TaskCenterService } from "../../electron/xingchao/task-center-common.ts"
 
 import * as React from "react"
 
@@ -23,6 +24,7 @@ export interface AppContextValue {
   chatService: ConnectionClientService<ChatService>
   contentPackService: ConnectionClientService<ContentPackService>
   missionRunService: ConnectionClientService<MissionRunService>
+  taskCenterService?: ConnectionClientService<TaskCenterService>
   memoryService?: ConnectionClientService<MemoryService>
   gitService: ConnectionClientService<GitService>
   knowledgeService: ConnectionClientService<KnowledgeService>
@@ -60,6 +62,12 @@ export function useMissionRunService(): ConnectionClientService<MissionRunServic
 export function useMemoryService(): ConnectionClientService<MemoryService> {
   const service = useAppContext().memoryService
   if (!service) throw new Error("Memory service is unavailable")
+  return service
+}
+
+export function useTaskCenterService(): ConnectionClientService<TaskCenterService> {
+  const service = useAppContext().taskCenterService
+  if (!service) throw new Error("Task center service is unavailable")
   return service
 }
 

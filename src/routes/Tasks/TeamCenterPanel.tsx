@@ -14,6 +14,7 @@ interface TeamCenterPanelProps {
   service: ConnectionClientService<MissionRunService>
   open: boolean
   onClose: () => void
+  onOpenLifecycle?: () => void
 }
 
 const statusLabel: Record<string, string> = {
@@ -25,7 +26,7 @@ const statusLabel: Record<string, string> = {
 
 const dateTime = (value: number) => new Date(value).toLocaleString("zh-CN", { hour12: false })
 
-export function TeamCenterPanel({ service, open, onClose }: TeamCenterPanelProps) {
+export function TeamCenterPanel({ service, open, onClose, onOpenLifecycle }: TeamCenterPanelProps) {
   const [missions, setMissions] = React.useState<MissionRunSummary[]>([])
   const [teams, setTeams] = React.useState<TeamRun[]>([])
   const [filter, setFilter] = React.useState<TeamCenterFilter>("all")
@@ -105,6 +106,11 @@ export function TeamCenterPanel({ service, open, onClose }: TeamCenterPanelProps
             <RefreshCwIcon className="size-4" />
             刷新
           </Button>
+          {onOpenLifecycle && (
+            <Button type="button" size="sm" onClick={onOpenLifecycle}>
+              打开生命周期任务
+            </Button>
+          )}
         </div>
         <div className="flex items-center gap-3 rounded-lg border border-border/70 bg-muted/20 px-3 py-2 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">

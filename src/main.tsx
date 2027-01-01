@@ -16,6 +16,7 @@ import { UpdateService } from "../electron/update/common.ts"
 import { ContentPackService } from "../electron/xingchao/common.ts"
 import { MemoryService } from "../electron/xingchao/memory-common.ts"
 import { MissionRunService } from "../electron/xingchao/mission-common.ts"
+import { TaskCenterService } from "../electron/xingchao/task-center-common.ts"
 import { App } from "@/App"
 import { AppContext } from "@/components/AppContext"
 import { detectInitialLocale, translate } from "@/i18n/i18n"
@@ -47,6 +48,7 @@ if (!hasElectronConnectionBridge()) {
   const contentPackService = client.use(ContentPackService)
   const missionRunService = client.use(MissionRunService)
   const memoryService = client.use(MemoryService)
+  const taskCenterService = client.use(TaskCenterService)
   const attentionService = client.use(AttentionService)
   const browserService = client.use(BrowserService)
   const gitService = client.use(GitService)
@@ -68,6 +70,7 @@ if (!hasElectronConnectionBridge()) {
         contentPackService,
         missionRunService,
         memoryService,
+        taskCenterService,
         gitService,
         knowledgeService,
         linkRuntimeService,

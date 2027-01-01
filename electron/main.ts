@@ -117,15 +117,17 @@ import { createHideOnCloseHandler, revealMainWindow } from "./window/window-clos
 import { createWindowsTrayLifecycle } from "./window/windows-tray-lifecycle.ts"
 import { loadActuatorLegionKnowledge } from "./xingchao/actuator-knowledge.ts"
 import { EngineeringService } from "./xingchao/engineering-service.ts"
+import { MemoryServiceImpl, MemoryServiceQuery } from "./xingchao/memory-service.ts"
+import { MemoryStore } from "./xingchao/memory-store.ts"
 import { confirmTeamRun, createMissionFileDialogs } from "./xingchao/mission-file-dialogs.ts"
 import { MissionRunServiceImpl, MissionRunQueryService } from "./xingchao/mission-service.ts"
 import { MissionRunStore } from "./xingchao/mission-store.ts"
 import { ContentPackServiceImpl } from "./xingchao/node.ts"
 import { ContentPackRuntimeManager } from "./xingchao/runtime-manager.ts"
 import { inspectSolidWorks } from "./xingchao/solidworks-bridge.ts"
+import { TaskCenterServiceImpl, TaskCenterServiceQuery } from "./xingchao/task-center-service.ts"
+import { TaskCenterStore } from "./xingchao/task-center-store.ts"
 import { ActuatorTeamService, teamFiles } from "./xingchao/team-service.ts"
-import { MemoryServiceImpl, MemoryServiceQuery } from "./xingchao/memory-service.ts"
-import { MemoryStore } from "./xingchao/memory-store.ts"
 
 declare const __APP_COMMIT__: string | undefined
 
@@ -296,7 +298,13 @@ const missionRunService = new MissionRunQueryService(
   actuatorTeam,
   engineering,
 )
-const memoryService = new MemoryServiceQuery(new MemoryServiceImpl(new MemoryStore(app.getPath("userData"))))
+const memoryManager = new MemoryServiceImpl(new MemoryStore(app.getPath("userData")))
+const memoryService = new MemoryServiceQuery(memoryManager)
+const taskCenterService = new TaskCenterServiceQuery(
+  new TaskCenterServiceImpl(new TaskCenterStore(app.getPath("userData")), {
+    get: async (id) => (await memoryManager.list()).find((record) => record.id === id),
+  }),
+)
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
   resolvePlanningSkill: (id) => skillService.resolvePlanningSkill(id),
@@ -531,6 +539,7 @@ server.registerService(browserService)
 server.registerService(contentPackService)
 server.registerService(missionRunService)
 server.registerService(memoryService)
+server.registerService(taskCenterService)
 void missionRuns.list().catch((error: unknown) => logMainError("Mission recovery failed; execution unavailable", error))
 settingsService.applyStartupTheme()
 registerAttachmentDialogHandlers(trustedAttachmentPaths, {
