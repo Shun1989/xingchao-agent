@@ -140,6 +140,10 @@ const ArchivedRoute = React.lazy(() =>
 const BillingRoute = React.lazy(() => import("@/routes/Billing").then((module) => ({ default: module.BillingRoute })))
 const ChatArea = React.lazy(() => import("@/routes/Chat").then((module) => ({ default: module.ChatArea })))
 const TasksDialog = React.lazy(() => import("@/routes/Tasks").then((module) => ({ default: module.TasksDialog })))
+const TeamCenterPanel = React.lazy(() =>
+  import("@/routes/Tasks/TeamCenterPanel").then((module) => ({ default: module.TeamCenterPanel })),
+)
+const MemoryRoute = React.lazy(() => import("@/routes/Memory").then((module) => ({ default: module.MemoryRoute })))
 const ConnectionsPanel = React.lazy(() =>
   import("@/routes/Connections").then((module) => ({ default: module.ConnectionsPanel })),
 )
@@ -234,6 +238,7 @@ export function AppShell({ auth }: { auth: UseAuth }) {
   const [knowledgeTitlebarNavigationVersion, setKnowledgeTitlebarNavigationVersion] = React.useState(0)
   const [billingInitialTarget, setBillingInitialTarget] = React.useState<BillingDetailsTarget | null>(null)
   const [tasksDialogOpen, setTasksDialogOpen] = React.useState(false)
+  const [teamCenterOpen, setTeamCenterOpen] = React.useState(false)
   const [agentStatus, setAgentStatus] = React.useState<AgentRuntimeStatus>({ status: "starting" })
   const accountId = oomolEnabled ? auth.state?.account?.id : undefined
   const teamWorkspace = useTeamWorkspace(accountId)
@@ -2295,6 +2300,7 @@ export function AppShell({ auth }: { auth: UseAuth }) {
             onLogout={auth.logout}
             onLogin={() => void auth.login()}
             onManageTasks={() => setTasksDialogOpen(true)}
+            onOpenTeamCenter={() => setTeamCenterOpen(true)}
             onNavigate={setRoute}
             onNewSession={handleNewSessionWithKnowledgeReset}
             onOpenConnections={handleOpenConnectionsCommand}
@@ -2411,6 +2417,8 @@ export function AppShell({ auth }: { auth: UseAuth }) {
                       providerSkillRecommendationsState={providerSkillRecommendations}
                       workspace={teamWorkspace}
                     />
+                  ) : route === "memory" ? (
+                    <MemoryRoute />
                   ) : (
                     <div className="flex h-full min-h-0 overflow-hidden">
                       <div className="min-w-0 flex-1 overflow-hidden">
@@ -2600,6 +2608,11 @@ export function AppShell({ auth }: { auth: UseAuth }) {
               sortMode={taskSortMode}
               onClose={() => setTasksDialogOpen(false)}
               onSortModeChange={setTaskSortMode}
+            />
+            <TeamCenterPanel
+              service={missionRunService}
+              open={teamCenterOpen}
+              onClose={() => setTeamCenterOpen(false)}
             />
           </React.Suspense>
         </div>

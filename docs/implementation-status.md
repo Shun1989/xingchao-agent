@@ -4,9 +4,11 @@ This document separates implemented behavior from planned release work. A passin
 
 ## Current source/content preview
 
-The `source-preview-v0.1.0-beta.21` tag targets application source 0.1.0-beta.21, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
+The `source-preview-v0.1.0-beta.22` tag targets application source 0.1.0-beta.22, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
 
-Beta.21 records the exact R02 motion-scope and nominal-endpoint gate for real project copies. D17 and D19 candidates are applied only to isolated working copies, then rebuilt, saved, reopened and sampled in SolidWorks across the declared configurations and motion positions. A candidate remains a review input when its final preload target, material force-displacement basis, interface clearance datum or tolerance ownership is missing. A measured improvement does not close the finding by itself. The public source contains the procedure and evidence contract only. Project identifiers, native CAD, source paths, hashes and raw interference data remain local.
+Beta.22 records the exact R02 motion-scope and nominal-endpoint gate for real project copies. D17 and D19 candidates are applied only to isolated working copies, then rebuilt, saved, reopened and sampled in SolidWorks across the declared configurations and motion positions. A candidate remains a review input when its final preload target, material force-displacement basis, interface clearance datum or tolerance ownership is missing. A measured improvement does not close the finding by itself. The public source contains the procedure and evidence contract only. Project identifiers, native CAD, source paths, hashes and raw interference data remain local.
+
+The current source adds a local five-layer long-term memory ledger with atomic persistence, version history, tombstone deletion, conflict branches and a user-facing memory desk. It also adds a live Mission and six-role Team task center with status filters, progress, active roles and event timelines. These features remain local and do not claim cloud synchronization, automatic background execution or physical engineering approval.
 
 Beta.12 extends [native engineering checks](actuator-engineering.md). A separate local action recomputes the drive operating point, connects to an open saved SOLIDWORKS assembly on Windows x64, checks static solid overlap on transformed copies and aggregates parts by source file and configuration. The optional team review uses anonymized quantities, calculations and digests. Responses must echo the packet digest. The host compares source files, the live configuration and regenerated output before final acceptance. No geometry is sent to the model. Multi-configuration snapshots, explicit motion samples, worst-case tolerance arithmetic and per-item evidence hashes are now retained in the local packet. Real project evidence can be imported as a sanitized hash-bound report without copying CAD or private source paths.
 
@@ -70,7 +72,7 @@ The beta.2 source preview contains the compatibility correction but does not con
 
 - A production Live2D Cubism model, motion/expression assets, ten rendered costume overlays, and a Live2D publication-license decision.
 - Cloud or local STT/TTS provider adapters beyond the inherited recorder/transcription path and system-TTS preview.
-- SQLite/FTS migration and a complete user-facing five-layer memory CRUD/export screen. The contracts exist; the Wanta persistence layer remains the runtime baseline.
+- SQLite/FTS migration and full-text indexing remain incomplete. The current memory desk uses the local atomic JSON ledger with version history and conflict branches.
 - Runtime activation of content-pack paths, arbitrary assets, portraits, voices, Skills, full personas, tool declarations,
   or system-prompt roster injection. Imported palette values are active, but package files and executable capabilities are not.
 - Provider-native Anthropic and Google protocol adapters. Current custom models run through OpenAI-compatible endpoints; presets do not change the wire protocol.

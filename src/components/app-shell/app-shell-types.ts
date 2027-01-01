@@ -12,6 +12,7 @@ export type AppShellRoute =
   | "connections"
   | "fleet"
   | "knowledge"
+  | "memory"
   | "teams"
   | "skills"
   | "supply"

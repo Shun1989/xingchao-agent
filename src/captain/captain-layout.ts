@@ -23,7 +23,7 @@ export interface CaptainLayoutDecision {
 }
 
 const stageRoutes = new Set<AppShellRoute>(["fleet", "voyage"])
-const deckRoutes = new Set<AppShellRoute>(["connections", "skills"])
+const deckRoutes = new Set<AppShellRoute>(["connections", "skills", "memory"])
 
 export const compactCaptainLayout = Object.freeze({
   workspaceMode: "compact",

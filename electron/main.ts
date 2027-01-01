@@ -124,6 +124,8 @@ import { ContentPackServiceImpl } from "./xingchao/node.ts"
 import { ContentPackRuntimeManager } from "./xingchao/runtime-manager.ts"
 import { inspectSolidWorks } from "./xingchao/solidworks-bridge.ts"
 import { ActuatorTeamService, teamFiles } from "./xingchao/team-service.ts"
+import { MemoryServiceImpl, MemoryServiceQuery } from "./xingchao/memory-service.ts"
+import { MemoryStore } from "./xingchao/memory-store.ts"
 
 declare const __APP_COMMIT__: string | undefined
 
@@ -294,6 +296,7 @@ const missionRunService = new MissionRunQueryService(
   actuatorTeam,
   engineering,
 )
+const memoryService = new MemoryServiceQuery(new MemoryServiceImpl(new MemoryStore(app.getPath("userData"))))
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
   resolvePlanningSkill: (id) => skillService.resolvePlanningSkill(id),
@@ -527,6 +530,7 @@ server.registerService(linkRuntimeService)
 server.registerService(browserService)
 server.registerService(contentPackService)
 server.registerService(missionRunService)
+server.registerService(memoryService)
 void missionRuns.list().catch((error: unknown) => logMainError("Mission recovery failed; execution unavailable", error))
 settingsService.applyStartupTheme()
 registerAttachmentDialogHandlers(trustedAttachmentPaths, {

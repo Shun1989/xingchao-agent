@@ -288,6 +288,7 @@ export function initialRoute(): Route {
     route === "supply" ||
     route === "skills" ||
     route === "knowledge" ||
+    route === "memory" ||
     route === "teams" ||
     route === "billing" ||
     route === "archived" ||

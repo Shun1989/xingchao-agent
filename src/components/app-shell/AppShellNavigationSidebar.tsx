@@ -9,6 +9,7 @@ import type { UserFacingError } from "@/lib/user-facing-error"
 
 import {
   Archive,
+  Brain,
   Building2,
   Check,
   Ellipsis,
@@ -70,6 +71,7 @@ export const AppShellNavigationSidebar = React.memo(function AppShellNavigationS
   onLogout,
   onLogin,
   onManageTasks,
+  onOpenTeamCenter,
   onNavigate,
   onNewSession,
   onOpenConnections,
@@ -125,6 +127,7 @@ export const AppShellNavigationSidebar = React.memo(function AppShellNavigationS
   onLogout: () => void
   onLogin: () => void
   onManageTasks: () => void
+  onOpenTeamCenter: () => void
   onNavigate: (route: Route) => void
   onNewSession: () => void
   onOpenConnections: () => void
@@ -326,6 +329,26 @@ export const AppShellNavigationSidebar = React.memo(function AppShellNavigationS
           >
             <Map className="size-4 shrink-0" />
             <span className="oo-sidebar-nav-label truncate">航海图</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenTeamCenter}
+            className="oo-sidebar-nav-item oo-text-body flex h-[var(--sidebar-item-height)] items-center gap-2 rounded-md px-2"
+          >
+            <ListChecks className="size-4 shrink-0" />
+            <span className="oo-sidebar-nav-label truncate">任务中心</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate("memory")}
+            aria-current={activeRoute === "memory" ? "page" : undefined}
+            className={cn(
+              "oo-sidebar-nav-item oo-text-body flex h-[var(--sidebar-item-height)] items-center gap-2 rounded-md px-2",
+              activeRoute === "memory" && "bg-sidebar-accent text-sidebar-accent-foreground",
+            )}
+          >
+            <Brain className="size-4 shrink-0" />
+            <span className="oo-sidebar-nav-label truncate">长期记忆</span>
           </button>
           <button
             type="button"

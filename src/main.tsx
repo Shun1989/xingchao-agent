@@ -14,6 +14,7 @@ import { SettingsService } from "../electron/settings/common.ts"
 import { SkillService } from "../electron/skills/common.ts"
 import { UpdateService } from "../electron/update/common.ts"
 import { ContentPackService } from "../electron/xingchao/common.ts"
+import { MemoryService } from "../electron/xingchao/memory-common.ts"
 import { MissionRunService } from "../electron/xingchao/mission-common.ts"
 import { App } from "@/App"
 import { AppContext } from "@/components/AppContext"
@@ -45,6 +46,7 @@ if (!hasElectronConnectionBridge()) {
   const chatService = client.use(ChatService)
   const contentPackService = client.use(ContentPackService)
   const missionRunService = client.use(MissionRunService)
+  const memoryService = client.use(MemoryService)
   const attentionService = client.use(AttentionService)
   const browserService = client.use(BrowserService)
   const gitService = client.use(GitService)
@@ -65,6 +67,7 @@ if (!hasElectronConnectionBridge()) {
         chatService,
         contentPackService,
         missionRunService,
+        memoryService,
         gitService,
         knowledgeService,
         linkRuntimeService,
