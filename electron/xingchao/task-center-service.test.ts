@@ -63,7 +63,11 @@ const memories: MemoryRecord[] = [
   },
 ]
 const refs = memories.map(({ id, layer, revision }) => ({ id, layer, revision }))
-function setup() {
+function setup(
+  gate: { check(taskId: string, teamRunId: string): Promise<{ ok: true } | { ok: false; reason: string }> } = {
+    check: async () => ({ ok: true }),
+  },
+) {
   let state = emptyTaskCenterState()
   const store = new TaskCenterStore("unused", {
     readText: async () => JSON.stringify(state),
@@ -71,7 +75,7 @@ function setup() {
       state = JSON.parse(content)
     },
   })
-  const service = new TaskCenterServiceImpl(store, { get: async (id) => memories.find((item) => item.id === id) })
+  const service = new TaskCenterServiceImpl(store, { get: async (id) => memories.find((item) => item.id === id) }, gate)
   return { service, read: () => state }
 }
 
@@ -176,5 +180,28 @@ describe("TaskCenterServiceImpl", () => {
     expect(first.teamEvidence).toHaveLength(1)
     expect(second.teamEvidence).toEqual(first.teamEvidence)
     expect(second.revision).toBe(first.revision)
+  })
+
+  it("blocks TeamRun acceptance until DVP&R retest evidence passes", async () => {
+    let allow = false
+    const { service } = setup({ check: async () => (allow ? { ok: true } : { ok: false, reason: "复验未通过" }) })
+    await service.create({ id: "task-1", title: "验收门禁", goal: "闭环", memory: refs })
+    const projection: TeamTaskProjection = {
+      binding: { taskId: "task-1", teamRunId: "team-1", taskRevision: 1, goal: "闭环", createdAt: 1, updatedAt: 2 },
+      stage: "accepted",
+      teamStatus: "accepted",
+      claimedCount: 1,
+      activeCount: 0,
+      completedCount: 1,
+      expertProgress: [],
+      reviewCount: 1,
+      returnedCount: 0,
+      evidence: [],
+      teamRunUpdatedAt: 3,
+    }
+    await expect(service.syncTeamProjection("task-1", projection)).rejects.toThrow("DVP acceptance gate")
+    expect((await service.get("task-1")).status).toBe("draft")
+    allow = true
+    expect((await service.syncTeamProjection("task-1", projection)).status).toBe("accepted")
   })
 })

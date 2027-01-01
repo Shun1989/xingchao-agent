@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.27 · 软件行为审查
+# 星潮航局 0.1.0-beta.28 · 软件行为审查
 
-测试开始时间为 2027-01-01T10:19:08.530Z。应有 409 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-01T10:38:10.466Z。应有 409 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 721 个问题，覆盖 30 个领域、226 个测试文件。通过 721 项，失败 0 项，未执行或未匹配 0 项。共匹配 727 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 722 个问题，覆盖 31 个领域、226 个测试文件。通过 722 项，失败 0 项，未执行或未匹配 0 项。共匹配 728 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3320 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3321 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `8501690f2b8babbdcb775ce660f7db63e6fa9560c0e3a0b1407f3e1d8394afa9`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `914a0260056eaa4231d142c22ebdf0ace3dc6f1bc93d6d09cf91341a1f5dd8db`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -40,6 +40,7 @@
 - 六岗结果回写与证据链　1 / 1
 - DVP&R 版本回放与复验闭环　1 / 1
 - DVP&R 工程评审包导出　1 / 1
+- DVP&R 最终验收门禁　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -830,9 +831,9 @@
 
 ## 长期记忆任务生命周期
 
-- **XC713 · 通过**　任务创建时能否绑定五层记忆并拒绝过期版本或错误层级？ [测试 L79](../../electron/xingchao/task-center-service.test.ts#L79)　binds all five memory layers and rejects stale references
-- **XC714 · 通过**　任务能否支持并行执行、逐项复核、退回整改和统一验收并保留审计事件？ [测试 L89](../../electron/xingchao/task-center-service.test.ts#L89)　supports parallel execution, review return, rework, and unified acceptance
-- **XC715 · 通过**　并发操作能否串行化并阻止跳过必要状态？ [测试 L133](../../electron/xingchao/task-center-service.test.ts#L133)　serializes concurrent mutations and prevents skipped transitions
+- **XC713 · 通过**　任务创建时能否绑定五层记忆并拒绝过期版本或错误层级？ [测试 L83](../../electron/xingchao/task-center-service.test.ts#L83)　binds all five memory layers and rejects stale references
+- **XC714 · 通过**　任务能否支持并行执行、逐项复核、退回整改和统一验收并保留审计事件？ [测试 L93](../../electron/xingchao/task-center-service.test.ts#L93)　supports parallel execution, review return, rework, and unified acceptance
+- **XC715 · 通过**　并发操作能否串行化并阻止跳过必要状态？ [测试 L137](../../electron/xingchao/task-center-service.test.ts#L137)　serializes concurrent mutations and prevents skipped transitions
 
 ## 六岗真实 TeamRun 交接
 
@@ -842,7 +843,7 @@
 
 ## 六岗结果回写与证据链
 
-- **XC719 · 通过**　TeamRun 逐项结果能否写回任务中心并在重复同步时保持版本和证据链不变？ [测试 L144](../../electron/xingchao/task-center-service.test.ts#L144)　persists TeamRun evidence idempotently without replacing earlier records
+- **XC719 · 通过**　TeamRun 逐项结果能否写回任务中心并在重复同步时保持版本和证据链不变？ [测试 L148](../../electron/xingchao/task-center-service.test.ts#L148)　persists TeamRun evidence idempotently without replacing earlier records
 
 ## DVP&R 版本回放与复验闭环
 
@@ -851,3 +852,7 @@
 ## DVP&R 工程评审包导出
 
 - **XC721 · 通过**　工程 ZIP 能否包含同一 TeamRun 的 DVP&R 证据快照和复验摘要？ [测试 L359](../../electron/xingchao/engineering-service.test.ts#L359)　writes the DVP&R TeamRun review package into the engineering ZIP
+
+## DVP&R 最终验收门禁
+
+- **XC722 · 通过**　复验失败、缺项或计划过期时能否阻断 TeamRun 最终验收？ [测试 L185](../../electron/xingchao/task-center-service.test.ts#L185)　blocks TeamRun acceptance until DVP&R retest evidence passes

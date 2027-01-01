@@ -19,6 +19,9 @@ import { TaskCenterStore } from "./task-center-store.ts"
 export interface TaskMemoryResolver {
   get(id: string): Promise<Pick<MemoryRecord, "id" | "layer" | "revision" | "status"> | undefined>
 }
+export interface TaskAcceptanceGate {
+  check(taskId: string, teamRunId: string): Promise<{ ok: true } | { ok: false; reason: string }>
+}
 const now = () => Date.now()
 const clean = (value: string, max: number) => {
   const result = value.trim()
@@ -46,12 +49,14 @@ export class TaskCenterServiceImpl {
   }>()
   readonly #store: TaskCenterStore
   readonly #memory: TaskMemoryResolver
+  readonly #acceptanceGate?: TaskAcceptanceGate
   #state: Awaited<ReturnType<TaskCenterStore["read"]>> | null = null
   #initialization: Promise<void> | null = null
   #queue: Promise<unknown> = Promise.resolve()
-  public constructor(store: TaskCenterStore, memory: TaskMemoryResolver) {
+  public constructor(store: TaskCenterStore, memory: TaskMemoryResolver, acceptanceGate?: TaskAcceptanceGate) {
     this.#store = store
     this.#memory = memory
+    this.#acceptanceGate = acceptanceGate
   }
   async #ensure() {
     if (!this.#initialization) this.#initialization = this.#store.read().then((state) => void (this.#state = state))
@@ -245,6 +250,10 @@ export class TaskCenterServiceImpl {
       const task = this.#task(id)
       if (task.teamRunId && task.teamRunId !== projection.binding.teamRunId)
         throw new Error("Task TeamRun binding changed")
+      if (projection.stage === "accepted" && this.#acceptanceGate) {
+        const gate = await this.#acceptanceGate.check(id, projection.binding.teamRunId)
+        if (!gate.ok) throw new Error("DVP acceptance gate: " + gate.reason)
+      }
       const previousStage = task.teamStage
       const nextStatus: TaskRecord["status"] =
         projection.stage === "accepted"

@@ -106,7 +106,7 @@ const task = z.strictObject({
   createdAt: z.number().int().nonnegative(),
   updatedAt: z.number().int().nonnegative(),
   events: z.array(audit).min(1).max(512),
-  reviewer: id.optional(),
+  reviewer: text(160).optional(),
   acceptanceComment: z.string().max(3_000).optional(),
 })
 const state = z.strictObject({

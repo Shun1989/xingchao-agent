@@ -720,3 +720,4 @@ XC718	六岗真实 TeamRun 交接	能否强制完整六岗并把停止和继续�
 XC719	六岗结果回写与证据链	TeamRun 逐项结果能否写回任务中心并在重复同步时保持版本和证据链不变？	electron/xingchao/task-center-service.test.ts	persists TeamRun evidence idempotently without replacing earlier records
 XC720	DVP&R 版本回放与复验闭环	TeamTask 证据能否绑定 DVP&R 版本、生成差异、回放历史并关联复验记录？	electron/xingchao/team-evidence-dvp.test.ts	binds versioned TeamTask evidence, diffs snapshots, and replays retest links
 XC721	DVP&R 工程评审包导出	工程 ZIP 能否包含同一 TeamRun 的 DVP&R 证据快照和复验摘要？	electron/xingchao/engineering-service.test.ts	writes the DVP&R TeamRun review package into the engineering ZIP
+XC722	DVP&R 最终验收门禁	复验失败、缺项或计划过期时能否阻断 TeamRun 最终验收？	electron/xingchao/task-center-service.test.ts	blocks TeamRun acceptance until DVP&R retest evidence passes
