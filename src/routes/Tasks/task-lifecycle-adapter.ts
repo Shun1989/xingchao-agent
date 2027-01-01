@@ -42,6 +42,11 @@ export function createTaskLifecycleActions(
       })
     },
     accept: (id, note) => service.invoke("accept", id, actor, note || "统一验收通过"),
+    launchExperts: (id, sourceRunId) => service.invoke("launchExperts", id, sourceRunId),
+    syncExperts: (id) => service.invoke("syncExperts", id),
+    listExpertBindings: () => service.invoke("listExpertBindings"),
+    stopExperts: (id) => service.invoke("stopExperts", id),
+    resumeExperts: (id) => service.invoke("resumeExperts", id),
     onChanged: (listener) => service.serverEvents.on("taskChanged", () => listener({} as TaskLifecycleEvent)),
   }
 }

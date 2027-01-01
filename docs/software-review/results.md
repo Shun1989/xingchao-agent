@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.23 · 软件行为审查
+# 星潮航局 0.1.0-beta.24 · 软件行为审查
 
-测试开始时间为 2027-01-01T08:41:10.366Z。应有 406 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-01T09:14:48.923Z。应有 407 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 715 个问题，覆盖 26 个领域、224 个测试文件。通过 715 项，失败 0 项，未执行或未匹配 0 项。共匹配 721 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 718 个问题，覆盖 27 个领域、225 个测试文件。通过 718 项，失败 0 项，未执行或未匹配 0 项。共匹配 724 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3313 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3316 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `ff41b8ee7571f5755067b94a51f83cd8b36ec9d9d63f8b270ef02b190389c8b6`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `bdeb4679da56dfd3c8c28164b3cc6d0293ae03e69dbd048a92757836d5d6af5c`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -36,6 +36,7 @@
 - 六岗并行与统一验收　34 / 34
 - 原生装配与工程文件验收　25 / 25
 - 长期记忆任务生命周期　3 / 3
+- 六岗真实 TeamRun 交接　3 / 3
 
 ## 座椅需求、设计与验证
 
@@ -829,3 +830,9 @@
 - **XC713 · 通过**　任务创建时能否绑定五层记忆并拒绝过期版本或错误层级？ [测试 L78](../../electron/xingchao/task-center-service.test.ts#L78)　binds all five memory layers and rejects stale references
 - **XC714 · 通过**　任务能否支持并行执行、逐项复核、退回整改和统一验收并保留审计事件？ [测试 L88](../../electron/xingchao/task-center-service.test.ts#L88)　supports parallel execution, review return, rework, and unified acceptance
 - **XC715 · 通过**　并发操作能否串行化并阻止跳过必要状态？ [测试 L132](../../electron/xingchao/task-center-service.test.ts#L132)　serializes concurrent mutations and prevents skipped transitions
+
+## 六岗真实 TeamRun 交接
+
+- **XC716 · 通过**　任务中心能否绑定真实 TeamRun 并投影六名专家的领取和执行进度？ [测试 L108](../../electron/xingchao/team-task-bridge.test.ts#L108)　binds a task to the real TeamRun and projects six specialist progress
+- **XC717 · 通过**　能否如实映射互审退回、整改版本和澜汐统一验收结论？ [测试 L123](../../electron/xingchao/team-task-bridge.test.ts#L123)　maps peer review returns and chief acceptance without inventing a task state
+- **XC718 · 通过**　能否强制完整六岗并把停止和继续委托给已绑定的真实 TeamRun？ [测试 L184](../../electron/xingchao/team-task-bridge.test.ts#L184)　requires exactly the six specialists and delegates stop/resume to the bound TeamRun

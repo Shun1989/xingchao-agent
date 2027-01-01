@@ -128,6 +128,7 @@ import { inspectSolidWorks } from "./xingchao/solidworks-bridge.ts"
 import { TaskCenterServiceImpl, TaskCenterServiceQuery } from "./xingchao/task-center-service.ts"
 import { TaskCenterStore } from "./xingchao/task-center-store.ts"
 import { ActuatorTeamService, teamFiles } from "./xingchao/team-service.ts"
+import { TeamTaskBridge, teamTaskBridgeFiles } from "./xingchao/team-task-bridge.ts"
 
 declare const __APP_COMMIT__: string | undefined
 
@@ -300,11 +301,30 @@ const missionRunService = new MissionRunQueryService(
 )
 const memoryManager = new MemoryServiceImpl(new MemoryStore(app.getPath("userData")))
 const memoryService = new MemoryServiceQuery(memoryManager)
-const taskCenterService = new TaskCenterServiceQuery(
-  new TaskCenterServiceImpl(new TaskCenterStore(app.getPath("userData")), {
-    get: async (id) => (await memoryManager.list()).find((record) => record.id === id),
-  }),
-)
+const taskCenterManager = new TaskCenterServiceImpl(new TaskCenterStore(app.getPath("userData")), {
+  get: async (id) => (await memoryManager.list()).find((record) => record.id === id),
+})
+const teamTaskBridge = new TeamTaskBridge({
+  tasks: taskCenterManager,
+  teams: {
+    list: () => actuatorTeam.list(),
+    start: (input) => actuatorTeam.start(input),
+    stop: (id) => actuatorTeam.stop(id),
+    resume: (id) => actuatorTeam.resume(id),
+  },
+  store: teamTaskBridgeFiles(app.getPath("userData")),
+})
+actuatorTeam.changed.on(() => {
+  void teamTaskBridge
+    .list()
+    .then((projections) =>
+      Promise.all(
+        projections.map((projection) => taskCenterManager.syncTeamProjection(projection.binding.taskId, projection)),
+      ),
+    )
+    .catch(() => undefined)
+})
+const taskCenterService = new TaskCenterServiceQuery(taskCenterManager, teamTaskBridge)
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
   resolvePlanningSkill: (id) => skillService.resolvePlanningSkill(id),

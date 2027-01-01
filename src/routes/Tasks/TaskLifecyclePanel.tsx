@@ -5,11 +5,14 @@ import type {
   TaskMemoryReference,
   MemoryLayer,
 } from "./task-lifecycle-model.ts"
+import type { TeamResult } from "@/domain/xingchao/actuator-team.ts"
+import type { TeamTaskLaunchResult, TeamTaskProjection } from "@/domain/xingchao/team-task-bridge.ts"
 
 import {
   CheckCircle2Icon,
   CircleDotIcon,
   ClipboardCheckIcon,
+  PauseIcon,
   PlayIcon,
   RotateCcwIcon,
   SendIcon,
@@ -50,6 +53,11 @@ export interface TaskLifecycleActions {
   submitReview(id: string): Promise<TaskLifecycleRecord>
   returnForRework(id: string, reason: string): Promise<TaskLifecycleRecord>
   accept(id: string, note: string): Promise<TaskLifecycleRecord>
+  launchExperts(id: string, sourceRunId?: string): Promise<TeamTaskLaunchResult>
+  syncExperts(id: string): Promise<TeamTaskProjection>
+  listExpertBindings(): Promise<TeamTaskProjection[]>
+  stopExperts(id: string): Promise<TeamResult>
+  resumeExperts(id: string): Promise<TeamResult>
   onChanged?(listener: (event: TaskLifecycleEvent) => void): () => void
 }
 
@@ -106,11 +114,14 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
   const [submissionDrafts, setSubmissionDrafts] = React.useState<Record<string, { output: string; evidence: string }>>(
     {},
   )
+  const [expertProjections, setExpertProjections] = React.useState<Record<string, TeamTaskProjection>>({})
 
   const refresh = React.useCallback(async () => {
     setLoading(true)
     try {
-      setTasks(await actions.list())
+      const [nextTasks, projections] = await Promise.all([actions.list(), actions.listExpertBindings()])
+      setTasks(nextTasks)
+      setExpertProjections(Object.fromEntries(projections.map((projection) => [projection.binding.taskId, projection])))
       setError(null)
     } catch {
       setError("读取任务失败，请重试")
@@ -170,6 +181,30 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
   }
 
   const actionButtons = selected ? nextLifecycleActions(selected) : []
+  const expertProjection = selected ? expertProjections[selected.id] : undefined
+  const canLaunchExperts = Boolean(
+    selected &&
+    selected.assignments.length === 6 &&
+    selected.status !== "accepted" &&
+    !selected.teamRunId &&
+    (selected.status === "assigned" || selected.status === "rework"),
+  )
+  const launchExperts = async (): Promise<void> => {
+    if (!selected) return
+    setLoading(true)
+    try {
+      const result = await actions.launchExperts(selected.id)
+      if (result.projection) {
+        setExpertProjections((current) => ({ ...current, [selected.id]: result.projection! }))
+      }
+      if (result.result !== "done") setError(`六名专家未启动 · ${result.result}`)
+      else await refresh()
+    } catch {
+      setError("六名专家启动失败，请检查是否已分派完整六岗")
+    } finally {
+      setLoading(false)
+    }
+  }
   const submitAssignment = async (assignmentId: string): Promise<void> => {
     if (!selected) return
     const draft = submissionDrafts[assignmentId]
@@ -366,6 +401,89 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                         </span>
                       ))}
                     </div>
+                  </div>
+                )}
+                {(canLaunchExperts || expertProjection) && (
+                  <div className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="mr-auto text-sm font-semibold">六名执行器专家真实协作</h4>
+                      {canLaunchExperts && (
+                        <Button type="button" size="sm" disabled={loading} onClick={() => void launchExperts()}>
+                          <PlayIcon className="size-4" />
+                          启动六岗领取
+                        </Button>
+                      )}
+                      {expertProjection?.teamStatus === "running" && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={loading}
+                          onClick={async () => {
+                            if (!selected) return
+                            setLoading(true)
+                            try {
+                              await actions.stopExperts(selected.id)
+                              await refresh()
+                            } finally {
+                              setLoading(false)
+                            }
+                          }}
+                        >
+                          <PauseIcon className="size-4" />
+                          停止
+                        </Button>
+                      )}
+                      {expertProjection?.teamStatus === "paused" && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={loading}
+                          onClick={async () => {
+                            if (!selected) return
+                            setLoading(true)
+                            try {
+                              await actions.resumeExperts(selected.id)
+                              await refresh()
+                            } finally {
+                              setLoading(false)
+                            }
+                          }}
+                        >
+                          <PlayIcon className="size-4" />
+                          继续
+                        </Button>
+                      )}
+                    </div>
+                    {expertProjection && (
+                      <>
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          TeamRun {expertProjection.binding.teamRunId} · {expertProjection.stage} · 已领取{" "}
+                          {expertProjection.claimedCount} 项 · 完成 {expertProjection.completedCount} 项 · 复核{" "}
+                          {expertProjection.reviewCount} 项 · 退回 {expertProjection.returnedCount} 项
+                        </p>
+                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                          {expertProjection.expertProgress.map((expert) => (
+                            <div
+                              key={expert.specialist}
+                              className="rounded-md border border-border/60 bg-background/60 p-2 text-xs"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span>{expert.specialist}</span>
+                                <span className="text-muted-foreground">{expert.workStatus}</span>
+                              </div>
+                              <p className="mt-1 text-muted-foreground">
+                                稿次 v{expert.workVersion ?? 0} · 复核 {expert.reviewDecision ?? "等待"}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                        {expertProjection.chiefComment && (
+                          <p className="mt-2 text-xs text-muted-foreground">澜汐 · {expertProjection.chiefComment}</p>
+                        )}
+                      </>
+                    )}
                   </div>
                 )}
                 <div className="mt-4">

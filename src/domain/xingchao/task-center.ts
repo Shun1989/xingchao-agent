@@ -2,7 +2,17 @@ export const taskStatuses = ["draft", "assigned", "executing", "reviewing", "rew
 export type TaskStatus = (typeof taskStatuses)[number]
 export const assignmentStatuses = ["queued", "running", "submitted", "approved", "returned"] as const
 export type AssignmentStatus = (typeof assignmentStatuses)[number]
-export const taskActions = ["created", "assigned", "started", "submitted", "reviewed", "returned", "accepted"] as const
+export const taskActions = [
+  "created",
+  "assigned",
+  "started",
+  "submitted",
+  "reviewed",
+  "returned",
+  "accepted",
+  "team-bound",
+  "team-synced",
+] as const
 export type TaskAction = (typeof taskActions)[number]
 
 export interface TaskMemoryReference {
@@ -43,6 +53,10 @@ export interface TaskRecord {
   memory: TaskMemoryReference[]
   assignments: TaskAssignment[]
   assignmentHistory: TaskAssignment[]
+  teamRunId?: string
+  teamStage?: "unbound" | "claimed" | "executing" | "reviewing" | "rework" | "accepted" | "blocked" | "paused"
+  teamStatus?: "running" | "paused" | "accepted" | "blocked"
+  teamChiefComment?: string
   createdAt: number
   updatedAt: number
   events: TaskAuditEvent[]

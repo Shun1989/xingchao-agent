@@ -5,7 +5,9 @@ import type {
   TaskRecord,
   TaskReviewInput,
 } from "../../src/domain/xingchao/task-center.ts"
+import type { TeamTaskProjection } from "../../src/domain/xingchao/team-task-bridge.ts"
 import type { IConnectionService } from "../ipc/connection.ts"
+import type { TeamTaskBridge } from "./team-task-bridge.ts"
 
 import { randomUUID } from "node:crypto"
 import { ConnectionService } from "../ipc/connection.ts"
@@ -235,6 +237,54 @@ export class TaskCenterServiceImpl {
       return this.#save(task)
     })
   }
+
+  public async syncTeamProjection(id: string, projection: TeamTaskProjection, who = "澜汐") {
+    return this.#mutate(async () => {
+      await this.#ensure()
+      const task = this.#task(id)
+      if (task.teamRunId && task.teamRunId !== projection.binding.teamRunId)
+        throw new Error("Task TeamRun binding changed")
+      const previousStage = task.teamStage
+      const nextStatus: TaskRecord["status"] =
+        projection.stage === "accepted"
+          ? "accepted"
+          : projection.stage === "rework"
+            ? "rework"
+            : projection.stage === "reviewing"
+              ? "reviewing"
+              : projection.stage === "claimed" || projection.stage === "executing"
+                ? "executing"
+                : task.status
+      const nextComment = projection.chiefComment ?? task.teamChiefComment
+      if (
+        task.teamRunId === projection.binding.teamRunId &&
+        task.teamStage === projection.stage &&
+        task.teamStatus === projection.teamStatus &&
+        task.teamChiefComment === nextComment &&
+        task.status === nextStatus
+      )
+        return structuredClone(task)
+      task.teamRunId = projection.binding.teamRunId
+      task.teamStage = projection.stage
+      task.teamStatus = projection.teamStatus
+      if (projection.chiefComment) task.teamChiefComment = projection.chiefComment
+      if (projection.stage === "accepted") {
+        task.status = "accepted"
+        task.reviewer = actor(who)
+        task.acceptanceComment = nextComment ?? "六名执行器专家已完成澜汐统一验收"
+      } else if (projection.stage === "rework") {
+        if (previousStage !== "rework") task.cycle += 1
+        task.status = "rework"
+      } else if (projection.stage === "reviewing") {
+        task.status = "reviewing"
+      } else if (projection.stage === "claimed" || projection.stage === "executing") {
+        task.status = "executing"
+      }
+      const action = previousStage === undefined ? "team-bound" : "team-synced"
+      this.#event(task, action, who, `TeamRun ${projection.binding.teamRunId} · ${projection.stage}`)
+      return this.#save(task)
+    })
+  }
 }
 
 export class TaskCenterServiceQuery
@@ -242,9 +292,11 @@ export class TaskCenterServiceQuery
   implements IConnectionService<typeof TaskCenterService>
 {
   readonly #manager: TaskCenterServiceImpl
-  public constructor(manager: TaskCenterServiceImpl) {
+  readonly #bridge?: TeamTaskBridge
+  public constructor(manager: TaskCenterServiceImpl, bridge?: TeamTaskBridge) {
     super(TaskCenterService)
     this.#manager = manager
+    this.#bridge = bridge
   }
   public list = () => this.#manager.list()
   public get = (id: string) => this.#manager.get(id)
@@ -256,6 +308,28 @@ export class TaskCenterServiceQuery
     this.#manager.submit(id, assignmentId, output, evidence, actorName)
   public review = (input: TaskReviewInput) => this.#manager.review(input)
   public accept = (id: string, reviewer: string, comment: string) => this.#manager.accept(id, reviewer, comment)
+  public launchExperts = async (taskId: string, sourceRunId?: string) => {
+    if (!this.#bridge) return { result: "unavailable" as const }
+    const launched = await this.#bridge.launch(taskId, sourceRunId)
+    if (launched.projection) await this.#manager.syncTeamProjection(taskId, launched.projection)
+    return launched
+  }
+  public syncExperts = async (taskId: string) => {
+    if (!this.#bridge) throw new Error("Expert bridge unavailable")
+    const projection = await this.#bridge.sync(taskId)
+    await this.#manager.syncTeamProjection(taskId, projection)
+    return projection
+  }
+  public listExpertBindings = async () => {
+    if (!this.#bridge) return []
+    const projections = await this.#bridge.list()
+    for (const projection of projections) await this.#manager.syncTeamProjection(projection.binding.taskId, projection)
+    return projections
+  }
+  public stopExperts = (taskId: string) =>
+    this.#bridge ? this.#bridge.stop(taskId) : Promise.resolve("unavailable" as const)
+  public resumeExperts = (taskId: string) =>
+    this.#bridge ? this.#bridge.resume(taskId) : Promise.resolve("unavailable" as const)
   public get changed() {
     return this.#manager.changed
   }

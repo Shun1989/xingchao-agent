@@ -47,6 +47,12 @@ const task = z.strictObject({
   memory: z.array(memoryRef).max(32),
   assignments: z.array(assignment).max(64),
   assignmentHistory: z.array(assignment).max(256),
+  teamRunId: id.optional(),
+  teamStage: z
+    .enum(["unbound", "claimed", "executing", "reviewing", "rework", "accepted", "blocked", "paused"])
+    .optional(),
+  teamStatus: z.enum(["running", "paused", "accepted", "blocked"]).optional(),
+  teamChiefComment: z.string().max(3_000).optional(),
   createdAt: z.number().int().nonnegative(),
   updatedAt: z.number().int().nonnegative(),
   events: z.array(audit).min(1).max(512),

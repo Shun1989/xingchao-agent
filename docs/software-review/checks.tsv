@@ -714,3 +714,6 @@ XC712	原生装配与工程文件验收	十进制速度恰好等于目标时能�
 XC713	长期记忆任务生命周期	任务创建时能否绑定五层记忆并拒绝过期版本或错误层级？	electron/xingchao/task-center-service.test.ts	binds all five memory layers and rejects stale references
 XC714	长期记忆任务生命周期	任务能否支持并行执行、逐项复核、退回整改和统一验收并保留审计事件？	electron/xingchao/task-center-service.test.ts	supports parallel execution, review return, rework, and unified acceptance
 XC715	长期记忆任务生命周期	并发操作能否串行化并阻止跳过必要状态？	electron/xingchao/task-center-service.test.ts	serializes concurrent mutations and prevents skipped transitions
+XC716	六岗真实 TeamRun 交接	任务中心能否绑定真实 TeamRun 并投影六名专家的领取和执行进度？	electron/xingchao/team-task-bridge.test.ts	binds a task to the real TeamRun and projects six specialist progress
+XC717	六岗真实 TeamRun 交接	能否如实映射互审退回、整改版本和澜汐统一验收结论？	electron/xingchao/team-task-bridge.test.ts	maps peer review returns and chief acceptance without inventing a task state
+XC718	六岗真实 TeamRun 交接	能否强制完整六岗并把停止和继续委托给已绑定的真实 TeamRun？	electron/xingchao/team-task-bridge.test.ts	requires exactly the six specialists and delegates stop/resume to the bound TeamRun
