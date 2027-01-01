@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "source": "local-real-project",
+  "projectId": "GZ0000091",
+  "sourceFiles": {
+    "PROJECT_PLAN.md": "533901578d346069916587513e78c78d16930d9cbc4a411d6896b87d56b75b77",
+    "validation/GZ0000091_checks.json": "ebd29c187e8cefdfcffc05fb3cf4f67e8377c03a9481723f37d4bad135275ed8",
+    "validation/engineering_calculations.json": "002a21c8291333286bde578a0e34f3ad754445094bf00f2d84bece59099749e4",
+    "validation/source_orientation.json": "844df8648952308fec3428509f4144a59825f739f613ea628ee3ebd99dc6ea39",
+    "validation/interference_classification.json": "ab565ac2feddd949840d52798d894c9ee2bdc869f53a681d418254895e069249",
+    "validation/thread_phase_probe.json": "01ed040c5071ce1762474f85a8ec8edb2779bdcabde8d8ab4b15bdd253846a40"
+  },
+  "rebuildOk": true,
+  "componentCount": 23,
+  "bomMatch": true,
+  "missingReferences": 0,
+  "staticInterferencePairs": 14,
+  "configurations": [
+    {
+      "id": "GZ0000091",
+      "sourcePosition": "retracted",
+      "strokeMm": 130,
+      "strokeMatch": true
+    },
+    {
+      "id": "GZ0000312",
+      "sourcePosition": "retracted",
+      "strokeMm": 130,
+      "strokeMatch": true
+    },
+    {
+      "id": "GZ0000473",
+      "sourcePosition": "retracted",
+      "strokeMm": 70,
+      "strokeMatch": true
+    }
+  ],
+  "clearanceCases": [
+    {
+      "id": "wheel_journal_diametral_clearance",
+      "minMm": 0,
+      "maxMm": 0.13000000000000078,
+      "unit": "mm",
+      "scope": "极限差计算；最小零间隙，需计入形位、温度、吸水变形"
+    },
+    {
+      "id": "motor_pilot_diametral_clearance",
+      "minMm": 0,
+      "maxMm": 0.15000000000000036,
+      "unit": "mm",
+      "scope": null
+    },
+    {
+      "id": "worm_shaft_diametral_interference",
+      "minMm": 0.017999999999999794,
+      "maxMm": 0.03600000000000003,
+      "unit": "mm",
+      "scope": "设计压配，不能按非预期间隙冲突去掉"
+    },
+    {
+      "id": "motor_bush_diametral_clearance",
+      "minMm": 0.007000000000000117,
+      "maxMm": 0.02200000000000024,
+      "unit": "mm",
+      "scope": null
+    },
+    {
+      "id": "housing_bush_press_interference",
+      "minMm": 0.019999999999999574,
+      "maxMm": 0.09500000000000064,
+      "unit": "mm",
+      "scope": "压入后衬套缩孔待实测"
+    },
+    {
+      "id": "free_O_ring_axial_squeeze",
+      "minMm": 0.11971830985915488,
+      "maxMm": 0.2405063291139241,
+      "unit": "fraction",
+      "scope": "仅自由截径与槽深的局部估算，不代表整机预紧力"
+    }
+  ],
+  "motionEvidence": [
+    {
+      "phaseDeg": 180,
+      "interferenceMm3": 0.8931605465870156,
+      "regions": 2
+    },
+    {
+      "phaseDeg": 177,
+      "interferenceMm3": 0.8608995517343396,
+      "regions": 2
+    },
+    {
+      "phaseDeg": 183,
+      "interferenceMm3": 1.2558523379469064,
+      "regions": 2
+    },
+    {
+      "phaseDeg": 174,
+      "interferenceMm3": 1.2068301108055115,
+      "regions": 2
+    },
+    {
+      "phaseDeg": 186,
+      "interferenceMm3": 1.7320462244641015,
+      "regions": 2
+    },
+    {
+      "phaseDeg": 168,
+      "interferenceMm3": 2.019017643815445,
+      "regions": 1
+    },
+    {
+      "phaseDeg": 192,
+      "interferenceMm3": 3.0295932904005483,
+      "regions": 1
+    }
+  ],
+  "boundary": [
+    "本报告只绑定本机已有验证文件的摘要和脱敏数值",
+    "原始 CAD、绝对路径、物料号和原始 JSON 不进入仓库或模型请求",
+    "既有证据中的未解决干涉、压配和理论估算保持原状态",
+    "报告不把 CAD 复开、运动包络或公差计算自动升级为制造放行"
+  ]
+}

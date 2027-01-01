@@ -33,7 +33,7 @@ try {
     if (-not $target -or $target -notmatch '^[a-zA-Z]:\\.*\.sldasm$' -or -not [IO.File]::Exists($target)) {
         throw 'invalid'
     }
-    [Console]::WriteLine([Xingchao.SolidWorksInspection]::Read($target))
+    [Console]::WriteLine([Xingchao.SolidWorksInspection]::Read($target, $env:XINGCHAO_SW_OPTIONS))
 } catch {
     # Only fixed stage names cross the pipe, never a COM diagnostic, path or document title.
     if ($CompileOnly) { [Console]::Error.WriteLine($_.Exception.Message) }

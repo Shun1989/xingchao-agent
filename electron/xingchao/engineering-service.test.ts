@@ -156,6 +156,100 @@ it("recalculates the drive, groups actual instances by file and configuration, a
   expect(await reopened.list()).toEqual([receipt])
 })
 
+it("keeps multi-configuration, motion-envelope and tolerance evidence in a replayable packet", async () => {
+  const { ipc, sw, save } = await fixture()
+  const evidenceSha = "a".repeat(64)
+  Object.assign(sw, {
+    configurations: [
+      {
+        name: "private-assembly-config",
+        active: true,
+        resolved: true,
+        needsRebuild: false,
+        componentCount: 4,
+        clashes: [],
+        evidenceSha256: evidenceSha,
+      },
+      {
+        name: "private-assembly-alt",
+        active: false,
+        resolved: true,
+        needsRebuild: false,
+        componentCount: 4,
+        clashes: [],
+        evidenceSha256: evidenceSha,
+      },
+    ],
+    motion: {
+      axis: "z",
+      startMm: 0,
+      endMm: 130,
+      samples: 3,
+      movingInstances: ["private-shaft-1"],
+      minClearanceMm: 0.42,
+      maxInterferenceMm3: 0,
+      status: "passed",
+      evidenceSha256: evidenceSha,
+      points: [0, 65, 130].map((positionMm, index) => ({
+        index,
+        positionMm,
+        minClearanceMm: 0.42,
+        clashes: [],
+        status: "passed",
+        evidenceSha256: evidenceSha,
+      })),
+    },
+    tolerances: [
+      {
+        id: "shaft-clearance",
+        label: "轴套径向间隙",
+        nominalMm: 0.12,
+        minusMm: 0.02,
+        plusMm: 0.03,
+        requiredClearanceMm: 0.01,
+        worstCaseClearanceMm: 0.07,
+        status: "passed",
+        evidenceSha256: evidenceSha,
+      },
+    ],
+    evidence: [
+      { id: "config-1", kind: "configuration", status: "passed", sha256: evidenceSha },
+      { id: "motion-1", kind: "motion-sample", status: "passed", sha256: evidenceSha },
+      { id: "tol-1", kind: "tolerance-case", status: "passed", sha256: evidenceSha },
+    ],
+  })
+  const advanced = {
+    ...input,
+    configurations: ["private-assembly-config", "private-assembly-alt"],
+    motion: { axis: "z" as const, startMm: 0, endMm: 130, samples: 3, movingInstances: ["private-shaft-1"] },
+    tolerances: [
+      { id: "shaft-clearance", label: "轴套径向间隙", nominalMm: 0.12, minusMm: 0.02, plusMm: 0.03, requiredClearanceMm: 0.01 },
+    ],
+  }
+  expect(await ipc.collectEngineering(advanced)).toBe("done")
+  const [receipt] = await ipc.listEngineering()
+  expect(receipt!.configurations).toHaveLength(2)
+  expect(receipt!.motion?.points).toHaveLength(3)
+  expect(receipt!.tolerances?.[0]).toMatchObject({ id: "shaft-clearance", status: "passed" })
+  expect(receipt!.evidence).toHaveLength(3)
+  expect(receipt!.issues).toEqual([])
+  expect(receipt!.files.map((file) => file.name)).toEqual([
+    "01-transmission.json",
+    "02-model.json",
+    "03-interference.json",
+    "04-BOM.csv",
+    "05-motion-envelope.json",
+    "06-clearance-tolerance.json",
+    "07-evidence.json",
+  ])
+  expect(await ipc.exportEngineering(receipt!.id)).toBe("done")
+  const zip = await JSZip.loadAsync(save.mock.calls[0]![0], { checkCRC32: true })
+  expect(Object.keys(zip.files)).toHaveLength(9)
+  expect(JSON.parse(await zip.file("05-motion-envelope.json")!.async("string")).points).toHaveLength(3)
+  expect(JSON.parse(await zip.file("06-clearance-tolerance.json")!.async("string")).tolerances).toHaveLength(1)
+  expect(JSON.parse(await zip.file("07-evidence.json")!.async("string")).evidence).toHaveLength(3)
+})
+
 it("rejects renderer paths, bad numeric inputs, empty motor data and cancelled selections before CAD", async () => {
   const { ipc, inspect, choose } = await fixture()
   expect(await ipc.collectEngineering({ ...input, path: "extra" } as EngineeringRequest)).toBe("invalid")

@@ -75,6 +75,13 @@ export function EngineeringChecks({
   const [damaged, setDamaged] = React.useState(0)
   const [loading, setLoading] = React.useState(true)
   const [busy, setBusy] = React.useState<Operation | null>(null)
+  const [configurationText, setConfigurationText] = React.useState("")
+  const [motionAxis, setMotionAxis] = React.useState<"x" | "y" | "z">("z")
+  const [motionStart, setMotionStart] = React.useState("")
+  const [motionEnd, setMotionEnd] = React.useState("")
+  const [motionSamples, setMotionSamples] = React.useState("")
+  const [movingInstances, setMovingInstances] = React.useState("")
+  const [toleranceText, setToleranceText] = React.useState("")
   const [message, setMessage] = React.useState<{ text: string; error: boolean } | null>(null)
   const generation = React.useRef(0)
   const mounted = React.useRef(false)
@@ -123,9 +130,54 @@ export function EngineeringChecks({
     setBusy(op)
     setMessage(null)
     try {
+      const configurations = configurationText
+        .split(",")
+        .map((value) => value.trim())
+        .filter(Boolean)
+      const start = Number(motionStart)
+      const end = Number(motionEnd)
+      const samples = Number(motionSamples)
+      const motion =
+        motionStart.trim() &&
+        motionEnd.trim() &&
+        Number.isFinite(start) &&
+        Number.isFinite(end) &&
+        Number.isInteger(samples)
+          ? {
+              axis: motionAxis,
+              startMm: start,
+              endMm: end,
+              samples,
+              movingInstances: movingInstances
+                .split(",")
+                .map((value) => value.trim())
+                .filter(Boolean),
+            }
+          : undefined
+      const tolerances = toleranceText
+        .split(";")
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+        .map((entry) => {
+          const [id, label, nominal, minus, plus, required] = entry.split("|").map((value) => value.trim())
+          return {
+            id,
+            label,
+            nominalMm: Number(nominal),
+            minusMm: Number(minus),
+            plusMm: Number(plus),
+            ...(required ? { requiredClearanceMm: Number(required) } : {}),
+          }
+        })
       const reply =
         op === "collect"
-          ? await service.invoke("collectEngineering", { inputs: result!.inputs, demo })
+          ? await service.invoke("collectEngineering", {
+              inputs: result!.inputs,
+              demo,
+              ...(configurations.length ? { configurations } : {}),
+              ...(motion ? { motion } : {}),
+              ...(tolerances.length ? { tolerances } : {}),
+            })
           : op === "start"
             ? await service.invoke("startEngineeringTeam", item!.id)
             : await service.invoke("exportEngineering", item!.id)
@@ -159,6 +211,69 @@ export function EngineeringChecks({
               在 SOLIDWORKS 中打开、完全解析并保存平级装配。选择对应的 .SLDASM 文件，检查当前配置的静态干涉并生成
               BOM。检查过程仅在本机运行。
             </p>
+            <details className="xc-eng-advanced">
+              <summary>扩展验收参数</summary>
+              <label>
+                配置名称（逗号分隔，留空为当前配置）
+                <input
+                  value={configurationText}
+                  onChange={(event) => setConfigurationText(event.target.value)}
+                  placeholder="Default,130L"
+                />
+              </label>
+              <label>
+                运动轴
+                <input
+                  value={motionAxis}
+                  maxLength={1}
+                  onChange={(event) => {
+                    const value = event.target.value.toLowerCase()
+                    if (value === "x" || value === "y" || value === "z") setMotionAxis(value)
+                  }}
+                  aria-label="运动轴"
+                />
+              </label>
+              <label>
+                运动起点 / 终点 / 采样数
+                <input
+                  value={motionStart}
+                  onChange={(event) => setMotionStart(event.target.value)}
+                  placeholder="例如 0"
+                  inputMode="decimal"
+                />
+                <input
+                  value={motionEnd}
+                  onChange={(event) => setMotionEnd(event.target.value)}
+                  placeholder="例如 130"
+                  inputMode="decimal"
+                />
+                <input
+                  value={motionSamples}
+                  onChange={(event) => setMotionSamples(event.target.value)}
+                  placeholder="例如 9"
+                  inputMode="numeric"
+                />
+              </label>
+              <label>
+                运动实例（逗号分隔）
+                <input
+                  value={movingInstances}
+                  onChange={(event) => setMovingInstances(event.target.value)}
+                  placeholder="例如 Slider-1"
+                />
+              </label>
+              <label>
+                公差案例（id|名称|名义|负偏差|正偏差|要求间隙，用分号分隔）
+                <input
+                  value={toleranceText}
+                  onChange={(event) => setToleranceText(event.target.value)}
+                  placeholder="shaft|轴套间隙|0.12|0.02|0.03|0.01"
+                />
+              </label>
+              <p className="xc-eng-muted">
+                运动采样使用显式平移参数，公差项使用最坏情况算术。两者都必须保留工程依据，不能替代运动仿真或实测。
+              </p>
+            </details>
             {result?.point ? (
               <p className="xc-eng-current">
                 本次工作点 · {demo ? "演练" : "手工输入"} · 推力 {n(result.point.forceN)} N · 速度{" "}
@@ -257,6 +372,29 @@ function EngineeringSnapshot({ item }: { item: EngineeringReceipt }) {
         SOLIDWORKS {item.revision} · 配置 {item.configuration} · {parts.reduce((sum, row) => sum + row.quantity, 0)} 件
         · {parts.length} 行 BOM · {clashes.length} 对静态干涉
       </p>
+      {item.configurations && (
+        <p>
+          配置复核 {item.configurations.length} 个 ·{" "}
+          {
+            item.configurations.filter(
+              (configuration) => configuration.resolved && !configuration.needsRebuild && !configuration.clashes.length,
+            ).length
+          }{" "}
+          个通过
+        </p>
+      )}
+      {item.motion && (
+        <p>
+          运动包络 {item.motion.startMm}–{item.motion.endMm} mm · {item.motion.points.length} 点 · 最小间隙{" "}
+          {n(item.motion.minClearanceMm)} mm · {item.motion.status === "passed" ? "通过" : "阻断"}
+        </p>
+      )}
+      {item.tolerances && (
+        <p>
+          公差间隙 {item.tolerances.length} 项 ·{" "}
+          {item.tolerances.filter((tolerance) => tolerance.status === "passed").length} 项通过
+        </p>
+      )}
       {item.demo && <p className="xc-attention">演练记录，仅验证流程，不作为正式工程验收依据。</p>}
       {item.stale && <p className="xc-attention">来源或文件已变化。此快照仅供追溯，请重新检查。</p>}
       {!completeFiles(item) && (
@@ -305,6 +443,48 @@ function EngineeringSnapshot({ item }: { item: EngineeringReceipt }) {
             {clashes.map((entry, i) => (
               <li key={i}>
                 {entry.first} ↔ {entry.second}　{n(entry.volumeMm3)} mm³
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {item.motion && (
+        <details open={item.motion.status === "blocked"}>
+          <summary>全行程运动包络 · {item.motion.points.length} 个采样点</summary>
+          <p>
+            轴 {item.motion.axis.toUpperCase()} · 运动实例 {item.motion.movingInstances.join("、")} · 最大干涉{" "}
+            {n(item.motion.maxInterferenceMm3)} mm³
+          </p>
+          <ul className="xc-eng-list">
+            {item.motion.points.map((point) => (
+              <li key={point.index}>
+                #{point.index + 1} · {n(point.positionMm)} mm · 最小间隙 {n(point.minClearanceMm)} mm ·{" "}
+                {point.status === "passed" ? "通过" : "阻断（" + point.clashes.length + " 对干涉）"}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {item.tolerances && (
+        <details>
+          <summary>公差间隙复核 · {item.tolerances.length} 项</summary>
+          <ul className="xc-eng-list">
+            {item.tolerances.map((tolerance) => (
+              <li key={tolerance.id}>
+                {tolerance.label} · 最坏间隙 {n(tolerance.worstCaseClearanceMm)} mm · 要求 ≥{" "}
+                {n(tolerance.requiredClearanceMm)} mm · {tolerance.status === "passed" ? "通过" : "阻断"}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {item.evidence && (
+        <details>
+          <summary>可追溯证据 · {item.evidence.length} 项</summary>
+          <ul className="xc-eng-list">
+            {item.evidence.map((entry) => (
+              <li key={entry.id}>
+                {entry.id} · {entry.kind} · {entry.status} · <code>{entry.sha256}</code>
               </li>
             ))}
           </ul>

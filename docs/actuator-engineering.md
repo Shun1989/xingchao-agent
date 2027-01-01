@@ -9,25 +9,27 @@
 3. 打开「工程文件检查与验收」，点击「连接 SOLIDWORKS 并执行工程检查」。使用系统文件框选择已打开的本地 `.SLDASM`，核对显示的文件再确认。此步骤只在本机处理，不调用模型。应用不会代替你打开、保存、移动或重建工程文件。
 4. 核对检查编号、装配配置、零件数量、干涉体积和输入数值。更改初算值不会改写旧记录，需要重新执行检查。若超差或发生干涉，先导出有问题的版本，完成工程整改后再生成新的一份。
 5. 选择健康的历史记录，点击「发起六岗资料验收」。系统确认框会展示发送的目标、模型和服务地址。确认后执行[六岗独立交付、互审、退回和澜汐终审](actuator-team.md)。工作稿、互审和终审须确认同一份工程包摘要。暂停后再次启动时会核对原件。
-6. 通过「导出工程文件 ZIP」保存完整文件包。请用新文件名。若需查看某次评审而非最近一次，可从「六岗并行协作」中选中对应记录，单独导出 Markdown。
+6. 若需多配置、全行程和公差复核，展开「扩展验收参数」。配置名用逗号分隔。运动轴、起止位置、采样数和运动实例必须由工程人员明确填写。公差案例按 id|名称|名义|负偏差|正偏差|要求间隙填写，可用分号分隔。
+7. 通过「导出工程文件 ZIP」保存完整文件包。请用新文件名。若需查看某次评审而非最近一次，可从「六岗并行协作」中选中对应记录，单独导出 Markdown。
 
 ## 文件与责任岗位
 
-| 交付文件 | 生成方 | 内容 |
-| --- | --- | --- |
-| `01-transmission.json` | 齿澜 · 传动 | 主进程重算电机和丝杠工作点、推力、速度、余量、功率、速比区间及输入。 |
-| `02-model.json` | 构棱 · 建模 | SOLIDWORKS 版本、当前装配配置、实例、零件文件基名、引用配置与文件摘要。 |
-| `03-interference.json` | 合隼 · 装配 | 当前配置下不同零件实例之间的实体重叠，按实例对列出体积，单位 mm³。 |
-| `04-BOM.csv` | 图衡 · 图纸与 BOM | 同一零件文件和同一引用配置合并计量，保留各实例及零件、装配摘要。用 UTF-8 打开。 |
-| `manifest.json`、`README.txt` | 主进程 | 检查编号、输入、文件长度与 SHA-256、阻断原因、演练标记和导出时核对说明。 |
-| `05-team-review.md` | 六岗与澜汐 | 若最近一次关联评审已停止或结束，附上对应状态、交付与审核过程。未启动或尚在执行时不附终审文件。 |
+| 交付文件                                                                     | 生成方            | 内容                                                                                           |
+| ---------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| `01-transmission.json`                                                       | 齿澜 · 传动       | 主进程重算电机和丝杠工作点、推力、速度、余量、功率、速比区间及输入。                           |
+| `02-model.json`                                                              | 构棱 · 建模       | SOLIDWORKS 版本、当前装配配置、实例、零件文件基名、引用配置与文件摘要。                        |
+| `03-interference.json`                                                       | 合隼 · 装配       | 当前配置下不同零件实例之间的实体重叠，按实例对列出体积，单位 mm³。                             |
+| `04-BOM.csv`                                                                 | 图衡 · 图纸与 BOM | 同一零件文件和同一引用配置合并计量，保留各实例及零件、装配摘要。用 UTF-8 打开。                |
+| `manifest.json`、`README.txt`                                                | 主进程            | 检查编号、输入、文件长度与 SHA-256、阻断原因、演练标记和导出时核对说明。                       |
+| `05-motion-envelope.json`、`06-clearance-tolerance.json`、`07-evidence.json` | 装配与质量        | 多配置、运动采样、公差最坏情况和证据摘要，按 SHA-256 绑定。                                    |
+| `05-team-review.md`                                                          | 六岗与澜汐        | 若最近一次关联评审已停止或结束，附上对应状态、交付与审核过程。未启动或尚在执行时不附终审文件。 |
 
 文件基名用于工程识别，不能代替受控物料号。BOM 是当前平级实例清单，不合并不同配置。来源不完整、存在同名歧义或无法确定纳入范围时，请先核对装配。
 
 ## 检查边界
 
-- 本版只接收本机保存、完全解析、无待重建状态的平级原生装配，至少两个实例，最多 500 个。子装配、虚拟件、压缩件、轻化件、封套、排除出 BOM 的组件及不可靠的实体返回均不作为有效输入。单个源文件最大 1 GiB，合计最大 2 GiB。大装配可能超过探针运行时间，请缩小装配范围。
-- 干涉计算在装配坐标下比较不同实例的临时实体副本。检查只涵盖当前静态位置，不涵盖全行程、配合间隙、运动包络、公差链、疲劳、装配工艺或同一零件内部的多实体干涉。无实体重叠不能证明满足最小间隙。参见 SOLIDWORKS 的 [GetBodies3](https://help.solidworks.com/2026/English/api/sldworksapi/SolidWorks.Interop.sldworks~SolidWorks.Interop.sldworks.IComponent2~GetBodies3.html)、[CheckInterference3](https://help.solidworks.com/2025/English/api/sldworksapi/SolidWorks.Interop.sldworks~SolidWorks.Interop.sldworks.IModeler~CheckInterference3.html) 与 [GetMassProperties](https://help.solidworks.com/2026/English/api/sldworksapi/SOLIDWORKS.Interop.sldworks~SOLIDWORKS.Interop.sldworks.IBody2~GetMassProperties.html)。
+- 本版只接收本机保存、完全解析、无待重建状态的平级原生装配。多配置会逐一读取并恢复原配置。运动采样使用临时实体副本和显式平移参数，间隙为包围盒下界估计。公差案例是输入值的最坏情况算术。至少两个实例，最多 500 个。子装配、虚拟件、压缩件、轻化件、封套、排除出 BOM 的组件及不可靠的实体返回均不作为有效输入。单个源文件最大 1 GiB，合计最大 2 GiB。大装配可能超过探针运行时间，请缩小装配范围。
+- 干涉计算在装配坐标下比较不同实例的临时实体副本。检查只涵盖当前静态位置，不涵盖全行程、配合间隙、运动包络、公差链、疲劳、装配工艺或同一零件内部的多实体干涉。无实体重叠不能证明满足最小间隙。运动和间隙结果不能替代运动仿真、尺寸链、形位公差或实测。参见 SOLIDWORKS 的 [GetBodies3](https://help.solidworks.com/2026/English/api/sldworksapi/SolidWorks.Interop.sldworks~SolidWorks.Interop.sldworks.IComponent2~GetBodies3.html)、[CheckInterference3](https://help.solidworks.com/2025/English/api/sldworksapi/SolidWorks.Interop.sldworks~SolidWorks.Interop.sldworks.IModeler~CheckInterference3.html) 与 [GetMassProperties](https://help.solidworks.com/2026/English/api/sldworksapi/SOLIDWORKS.Interop.sldworks~SOLIDWORKS.Interop.sldworks.IBody2~GetMassProperties.html)。
 - 推力或速度低于目标、速比无交集、功率核对异常、实际干涉、文件变更或缺失都会阻止工程资料通过。系统会保留可读的旧记录。历史列表使用文件状态初查，正式验收时再读取工程文件、检查摘要和当前 CAD 配置。
 - 工程记录存于本机应用数据目录 `actuator-engineering`。本机来源索引含绝对路径，供下次复查。模型仅接收确认过的计算数值、匿名行号与数量、文件摘要及评审上下文，行数超过 60 时只展示前 60 行的匿名数量。原生文件、源路径和本机零件名不会自动发送。导出的 ZIP 含文件基名、配置、实例和报告，分享前请核对内容。
 - 评审通过只表示对应版本的资料通过了所列检查。它不认证签字、未实测参数、CAD 设计正确性或生产放行。

@@ -267,10 +267,11 @@ const missionRuns = new MissionRunServiceImpl({
   store: new MissionRunStore(app.getPath("userData")),
   runtimeFleet: runtimeFleetSnapshot,
 })
-const engineering = new EngineeringService(app.getPath("userData"), (file) =>
+const engineering = new EngineeringService(app.getPath("userData"), (file, options) =>
   inspectSolidWorks(
     app.isPackaged ? path.join(process.resourcesPath, "engineering") : path.join(appRoot, "resources", "engineering"),
     file,
+    options,
   ),
 )
 const actuatorTeam = new ActuatorTeamService({

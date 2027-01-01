@@ -32,6 +32,17 @@ const component = z.strictObject({
   configuration: label,
 })
 const overlap = z.strictObject({ first: label, second: label, volumeMm3: z.number().positive().finite() })
+const configuration = z.strictObject({
+  name: label,
+  active: z.boolean(),
+  components: z.array(component).min(2).max(500),
+  clashes: z.array(overlap).max(2500),
+})
+const motionSample = z.strictObject({
+  positionMm: z.number().finite(),
+  clashes: z.array(overlap).max(2500),
+  minClearanceMm: z.number().nonnegative().finite(),
+})
 const assembly = z.strictObject({
   revision: z.string().regex(/^\d+(?:\.\d+){1,4}$/u),
   path: z
@@ -41,8 +52,30 @@ const assembly = z.strictObject({
   configuration: label,
   components: z.array(component).min(2).max(500),
   clashes: z.array(overlap).max(2500),
+  configurations: z.array(configuration).min(1).max(200).optional(),
+  motion: z
+    .strictObject({
+      axis: z.enum(["x", "y", "z"]),
+      startMm: z.number().finite(),
+      endMm: z.number().finite(),
+      samples: z.number().int().min(2).max(201),
+      movingInstances: z.array(label).min(1).max(500),
+      minClearanceMm: z.number().nonnegative().finite(),
+      samplesResult: z.array(motionSample).min(2).max(201),
+    })
+    .optional(),
 })
 export type NativeAssembly = z.infer<typeof assembly>
+export type NativeInspectionOptions = {
+  configurations?: string[]
+  motion?: {
+    axis: "x" | "y" | "z"
+    startMm: number
+    endMm: number
+    samples: number
+    movingInstances: string[]
+  }
+}
 
 export function parseSolidWorksInspection(stdout: string, file: string): NativeAssembly {
   try {
@@ -61,7 +94,11 @@ export function parseSolidWorksInspection(stdout: string, file: string): NativeA
 }
 
 /** resourceDir must be the host's trusted resources/engineering directory. No target path in argv or logs. */
-export async function inspectSolidWorks(resourceDir: string, file: string): Promise<NativeAssembly> {
+export async function inspectSolidWorks(
+  resourceDir: string,
+  file: string,
+  options?: NativeInspectionOptions,
+): Promise<NativeAssembly> {
   if (process.platform !== "win32" || process.arch !== "x64") throw new Error("unsupported")
   if (!nativeFile(file, ".sldasm") || file.length > 4096 || !win.isAbsolute(resourceDir)) throw new Error("invalid")
   const systemRoot = process.env["SystemRoot"] ?? "C:\\Windows"
@@ -90,6 +127,7 @@ export async function inspectSolidWorks(resourceDir: string, file: string): Prom
           ProgramFiles: process.env["ProgramFiles"],
           ProgramData: process.env["ProgramData"],
           XINGCHAO_SW_TARGET: file,
+          XINGCHAO_SW_OPTIONS: options ? JSON.stringify(options) : "",
         },
         windowsHide: true,
         shell: false,

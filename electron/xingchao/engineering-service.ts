@@ -1,6 +1,6 @@
 import type { TeamRun } from "../../src/domain/xingchao/actuator-team.ts"
 import type { EngineeringReceipt, EngineeringRequest } from "../../src/domain/xingchao/engineering.ts"
-import type { NativeAssembly } from "./solidworks-bridge.ts"
+import type { NativeAssembly, NativeInspectionOptions } from "./solidworks-bridge.ts"
 
 import JSZip from "jszip"
 import { createHash, randomUUID } from "node:crypto"
@@ -8,10 +8,16 @@ import { lstat, mkdir, open, readFile, readdir, realpath, rename, rm, writeFile 
 import path from "node:path"
 import { isDeepStrictEqual } from "node:util"
 import { z } from "zod"
-import { buildEngineeringPacket, calculateDrive, engineeringRequest, verifiedPacket } from "./engineering-packet.ts"
+import {
+  buildEngineeringPacket,
+  calculateDrive,
+  checksum,
+  engineeringRequest,
+  verifiedPacket,
+} from "./engineering-packet.ts"
 import { teamMarkdown } from "./team-export.ts"
 
-type Inspector = (file: string) => Promise<NativeAssembly>
+type Inspector = (file: string, options?: NativeInspectionOptions) => Promise<NativeAssembly>
 const fileSchema = z.strictObject({
   path: z.string().max(4096),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
@@ -115,7 +121,20 @@ export class EngineeringService {
   async #snapshot(file: string, input: EngineeringRequest, id: string, createdAt: number) {
     validPath(file, ".sldasm")
     const assembly = await fingerprint(file)
-    const model = sortedModel(await this.#inspect(file))
+    const model = sortedModel(
+      await this.#inspect(file, {
+        configurations: input.configurations,
+        motion: input.motion
+          ? {
+              axis: input.motion.axis,
+              startMm: input.motion.startMm,
+              endMm: input.motion.endMm,
+              samples: input.motion.samples,
+              movingInstances: input.motion.movingInstances ?? [],
+            }
+          : undefined,
+      }),
+    )
     if (
       path.relative(file, model.path) !== "" ||
       model.components.length < 2 ||
@@ -154,6 +173,117 @@ export class EngineeringService {
     }
     const files = [assembly, ...sources.values()]
     await this.#checkFiles(files, false)
+    type NativeExtras = {
+      configurations?: Array<{
+        name: string
+        active: boolean
+        components?: NativeAssembly["components"]
+        clashes: NativeAssembly["clashes"]
+        resolved?: boolean
+        needsRebuild?: boolean
+        componentCount?: number
+        evidenceSha256?: string
+      }>
+      motion?: {
+        axis: "x" | "y" | "z"
+        startMm: number
+        endMm: number
+        samples: number
+        movingInstances: string[]
+        minClearanceMm: number
+        maxInterferenceMm3?: number
+        status?: "passed" | "blocked"
+        evidenceSha256?: string
+        points?: NonNullable<EngineeringReceipt["motion"]>["points"]
+        samplesResult?: Array<{ positionMm: number; minClearanceMm: number; clashes: NativeAssembly["clashes"] }>
+      }
+      evidence?: EngineeringReceipt["evidence"]
+    }
+    const enriched = model as Omit<NativeAssembly, "configurations" | "motion"> & NativeExtras
+    const configurations = enriched.configurations?.map(
+      (item): NonNullable<EngineeringReceipt["configurations"]>[number] => {
+        const value = {
+          name: item.name,
+          active: item.active,
+          resolved: item.resolved ?? true,
+          needsRebuild: item.needsRebuild ?? false,
+          componentCount: item.componentCount ?? item.components?.length ?? 0,
+          clashes: item.clashes.map((clash) => ({ ...clash })),
+        }
+        return { ...value, evidenceSha256: item.evidenceSha256 ?? checksum(JSON.stringify(value)) }
+      },
+    )
+    const rawMotion = enriched.motion
+    let motion: EngineeringReceipt["motion"] | undefined
+    if (rawMotion?.points) {
+      motion = {
+        axis: rawMotion.axis,
+        startMm: rawMotion.startMm,
+        endMm: rawMotion.endMm,
+        samples: rawMotion.samples,
+        movingInstances: [...rawMotion.movingInstances],
+        minClearanceMm: rawMotion.minClearanceMm,
+        maxInterferenceMm3: rawMotion.maxInterferenceMm3 ?? 0,
+        status:
+          rawMotion.status ?? (rawMotion.points.every((point) => point.status === "passed") ? "passed" : "blocked"),
+        evidenceSha256: rawMotion.evidenceSha256 ?? checksum(JSON.stringify(rawMotion.points)),
+        points: rawMotion.points.map((point) => ({ ...point, clashes: point.clashes.map((clash) => ({ ...clash })) })),
+      }
+    } else if (rawMotion?.samplesResult) {
+      const points = rawMotion.samplesResult.map((point, index) => ({
+        index,
+        positionMm: point.positionMm,
+        minClearanceMm: point.minClearanceMm,
+        clashes: point.clashes.map((clash) => ({ ...clash })),
+        status: point.clashes.length === 0 ? ("passed" as const) : ("blocked" as const),
+        evidenceSha256: checksum(JSON.stringify({ index, ...point })),
+      }))
+      motion = {
+        axis: rawMotion.axis,
+        startMm: rawMotion.startMm,
+        endMm: rawMotion.endMm,
+        samples: rawMotion.samples,
+        movingInstances: [...rawMotion.movingInstances],
+        minClearanceMm: rawMotion.minClearanceMm,
+        maxInterferenceMm3: Math.max(0, ...points.flatMap((point) => point.clashes.map((clash) => clash.volumeMm3))),
+        status: points.every((point) => point.status === "passed") ? "passed" : "blocked",
+        evidenceSha256: checksum(JSON.stringify(points)),
+        points,
+      }
+    }
+    const tolerances = input.tolerances?.map((item) => {
+      const worstCaseClearanceMm = item.nominalMm - item.minusMm - item.plusMm
+      const requiredClearanceMm = item.requiredClearanceMm ?? 0
+      const value = {
+        ...item,
+        requiredClearanceMm,
+        worstCaseClearanceMm,
+        status: worstCaseClearanceMm >= requiredClearanceMm ? ("passed" as const) : ("blocked" as const),
+      }
+      return { ...value, evidenceSha256: checksum(JSON.stringify(value)) }
+    })
+    const generatedEvidence = [
+      ...(configurations ?? []).map((item) => ({
+        id: "configuration-" + item.name,
+        kind: "configuration" as const,
+        status:
+          item.resolved && !item.needsRebuild && item.clashes.length === 0 ? ("passed" as const) : ("blocked" as const),
+        sha256: item.evidenceSha256,
+      })),
+      ...(motion?.points ?? []).map((item) => ({
+        id: "motion-" + item.index,
+        kind: "motion-sample" as const,
+        status: item.status,
+        sha256: item.evidenceSha256,
+      })),
+      ...(tolerances ?? []).map((item) => ({
+        id: item.id,
+        kind: "tolerance-case" as const,
+        status: item.status,
+        sha256: item.evidenceSha256,
+      })),
+    ]
+    const evidence = enriched.evidence?.length ? enriched.evidence : generatedEvidence
     const packet = buildEngineeringPacket({
       id,
       createdAt,
@@ -164,6 +294,10 @@ export class EngineeringService {
       assemblySha256: assembly.sha256,
       parts: [...parts.values()],
       clashes: model.clashes,
+      ...(configurations ? { configurations } : {}),
+      ...(motion ? { motion } : {}),
+      ...(tolerances ? { tolerances } : {}),
+      ...(evidence.length ? { evidence } : {}),
     })
     return { ...packet, sources: files }
   }
