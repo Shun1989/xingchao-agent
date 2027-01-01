@@ -14,6 +14,7 @@ import { z } from "zod"
 import { attachDvpRetest, bindTeamEvidenceToDvp, diffDvpEvidence } from "../../src/domain/xingchao/team-evidence-dvp.ts"
 import { atomicWriteText } from "../atomic-file.ts"
 import { ConnectionService } from "../ipc/connection.ts"
+import { ServiceEvent } from "../service-events.ts"
 import { TeamEvidenceDvpService } from "./team-evidence-dvp-common.ts"
 
 export interface TeamEvidenceDvpStore {
@@ -96,6 +97,7 @@ export function teamEvidenceDvpFiles(profile: string): TeamEvidenceDvpStore {
 export interface DvpEvidenceRetestInput extends Omit<DvpRetestLink, "id" | "planId" | "planVersion" | "dvpItem"> {}
 
 export class TeamEvidenceDvpManager {
+  public readonly changed = new ServiceEvent<DvpTeamEvidenceSnapshot>()
   #snapshots: DvpTeamEvidenceSnapshot[] | null = null
   #initialization: Promise<void> | null = null
   #queue: Promise<unknown> = Promise.resolve()
@@ -144,6 +146,7 @@ export class TeamEvidenceDvpManager {
       const snapshot = bindTeamEvidenceToDvp(plan, teamRunId, records, capturedAt, previous?.retests)
       this.#snapshots!.push(snapshot)
       await this.#store.write(this.#snapshots!)
+      this.changed.emit(snapshot)
       return structuredClone(snapshot)
     })
   }
@@ -160,6 +163,7 @@ export class TeamEvidenceDvpManager {
       const updated = attachDvpRetest(this.#snapshots![index]!, input)
       this.#snapshots![index] = updated
       await this.#store.write(this.#snapshots!)
+      this.changed.emit(updated)
       return structuredClone(updated)
     })
   }

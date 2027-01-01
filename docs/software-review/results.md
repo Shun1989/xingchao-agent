@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.29 · 软件行为审查
+# 星潮航局 0.1.0-beta.30 · 软件行为审查
 
-测试开始时间为 2027-01-01T11:00:27.973Z。应有 410 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-01T12:42:21.654Z。应有 411 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 723 个问题，覆盖 32 个领域、227 个测试文件。通过 723 项，失败 0 项，未执行或未匹配 0 项。共匹配 729 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 726 个问题，覆盖 35 个领域、228 个测试文件。通过 726 项，失败 0 项，未执行或未匹配 0 项。共匹配 732 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3322 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3325 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `e8d551e7719590cecdc26ea8c8306db2e97eb7d52224c81478c4ede2eac905d5`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `0b57cd7e64356cdf48109356524a25217229681a8f0c90039fa4c5559c7c085f`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -42,6 +42,9 @@
 - DVP&R 工程评审包导出　1 / 1
 - DVP&R 最终验收门禁　1 / 1
 - 桌面项目端到端工程实跑　1 / 1
+- P0 统一任务事件时间线与资源　1 / 1
+- P0 暂停接管恢复　1 / 1
+- P0 脱敏边界　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -700,7 +703,7 @@
 - **XC593 · 通过**　Windows应用包是否保留Chromium归属说明？ [测试 L20](../../scripts/electron-builder-after-pack.test.ts#L20)　retains Chromium attribution in the Windows application payload
 - **XC594 · 通过**　下载暂时性失败后是否只在限定次数内重试？ [测试 L5](../../scripts/network-download.test.ts#L5)　retries transient HTTP failures with a bounded attempt count
 - **XC595 · 通过**　稳定版本号自动递增时是否忽略测试标签？ [测试 L55](../../scripts/release-version.test.ts#L55)　stable: auto-bump ignores beta tags entirely
-- **XC596 · 通过**　渲染层的传递依赖是否保持主进程隔离？ [测试 L87](../../scripts/renderer-boundary.test.ts#L87)　renderer imports only explicit pure electron modules
+- **XC596 · 通过**　渲染层的传递依赖是否保持主进程隔离？ [测试 L88](../../scripts/renderer-boundary.test.ts#L88)　renderer imports only explicit pure electron modules
 - **XC597 · 通过**　归档清单可解析但内容被改写时能否查出不一致？ [测试 L31](../../scripts/verify-packaged-archive.test.ts#L31)　accepts an intact archive and rejects a modified entry even when the manifest still parses
 - **XC598 · 通过**　测试版暂存区是否包含校验清单和准确的签名说明？ [测试 L71](../../scripts/windows-beta-stage.test.ts#L71)　stages exactly the beta update assets, unsigned status, notices, release notes, and checksums
 - **XC599 · 通过**　未知签名状态能否避免误标为未签名？ [测试 L133](../../scripts/windows-beta-stage.test.ts#L133)　rejects an unknown application signature status instead of mislabeling it unsigned
@@ -861,3 +864,15 @@
 ## 桌面项目端到端工程实跑
 
 - **XC723 · 通过**　能否从任务创建、六岗协作、DVP&R 绑定和复验门禁走到工程 ZIP 导出？ [测试 L92](../../electron/xingchao/task-center-engineering-e2e.test.ts#L92)　runs the desktop task-to-DVP-R-to-engineering-ZIP loop and blocks incomplete retests
+
+## P0 统一任务事件时间线与资源
+
+- **XC724 · 通过**　任务事件能否按全局序列回放并保留 TeamRun 资源摘要和版本摘要？ [测试 L18](../../electron/xingchao/task-observability.test.ts#L18)　persists an ordered replayable event timeline and resource snapshots
+
+## P0 暂停接管恢复
+
+- **XC725 · 通过**　任务能否记录暂停、人工接管、恢复和停止，并给出可恢复动作？ [测试 L40](../../electron/xingchao/task-observability.test.ts#L40)　exposes pause, takeover, resume and stop with recovery metadata
+
+## P0 脱敏边界
+
+- **XC726 · 通过**　任务资源和事件账本能否拒绝本机路径及凭证类内容？ [测试 L48](../../electron/xingchao/task-observability.test.ts#L48)　rejects paths and credential-like strings

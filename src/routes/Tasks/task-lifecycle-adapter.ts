@@ -1,5 +1,6 @@
 import type { ConnectionClientService } from "../../../electron/ipc/connection.ts"
 import type { TaskCenterService } from "../../../electron/xingchao/task-center-common.ts"
+import type { TaskObservabilityService } from "../../../electron/xingchao/task-observability-common.ts"
 import type { TeamEvidenceDvpService } from "../../../electron/xingchao/team-evidence-dvp-common.ts"
 import type { TaskLifecycleEvent } from "./task-lifecycle-model.ts"
 import type { TaskLifecycleActions } from "./TaskLifecyclePanel.tsx"
@@ -8,6 +9,7 @@ import type { TaskLifecycleActions } from "./TaskLifecyclePanel.tsx"
 export function createTaskLifecycleActions(
   service: ConnectionClientService<TaskCenterService>,
   dvpService: ConnectionClientService<TeamEvidenceDvpService>,
+  observabilityService: ConnectionClientService<TaskObservabilityService>,
   actor = "澜汐",
 ): TaskLifecycleActions {
   return {
@@ -55,6 +57,52 @@ export function createTaskLifecycleActions(
     diffDvp: (fromId, toId) => dvpService.invoke("diff", fromId, toId),
     attachDvpRetest: (snapshotId, input) => dvpService.invoke("attachRetest", snapshotId, input),
     exportDvp: (snapshotId) => dvpService.invoke("exportMarkdown", snapshotId),
-    onChanged: (listener) => service.serverEvents.on("taskChanged", () => listener({} as TaskLifecycleEvent)),
+    pauseTask: async (id) => {
+      await stopLinkedTeamRun(service, id)
+      await observabilityService.invoke("pause", id, "用户暂停，已停止关联 TeamRun")
+    },
+    takeoverTask: async (id) => {
+      await stopLinkedTeamRun(service, id)
+      await observabilityService.invoke("takeover", id, "等待用户接管，已停止关联 TeamRun")
+    },
+    resumeTask: async (id) => {
+      await resumeLinkedTeamRun(service, id)
+      await observabilityService.invoke("resume", id)
+    },
+    stopTask: async (id) => {
+      await stopLinkedTeamRun(service, id)
+      await observabilityService.invoke("stop", id, "用户停止，已停止关联 TeamRun")
+    },
+    observe: async (id) => ({
+      events: await observabilityService.invoke("list", id),
+      resources: await observabilityService.invoke("resources", id),
+      control: await observabilityService.invoke("control", id),
+    }),
+    onChanged: (listener) => {
+      const offTask = service.serverEvents.on("taskChanged", () => listener({} as TaskLifecycleEvent))
+      const offObservation = observabilityService.serverEvents.on("taskObservabilityChanged", () =>
+        listener({} as TaskLifecycleEvent),
+      )
+      return () => {
+        offTask()
+        offObservation()
+      }
+    },
+  }
+}
+
+async function stopLinkedTeamRun(service: ConnectionClientService<TaskCenterService>, taskId: string): Promise<void> {
+  try {
+    await service.invoke("stopExperts", taskId)
+  } catch (error) {
+    if (!(error instanceof Error) || !/no TeamRun|no TeamRun binding|unavailable/iu.test(error.message)) throw error
+  }
+}
+
+async function resumeLinkedTeamRun(service: ConnectionClientService<TaskCenterService>, taskId: string): Promise<void> {
+  try {
+    await service.invoke("resumeExperts", taskId)
+  } catch (error) {
+    if (!(error instanceof Error) || !/no TeamRun|no TeamRun binding|unavailable/iu.test(error.message)) throw error
   }
 }

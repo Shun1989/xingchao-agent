@@ -15,6 +15,7 @@ import type { ContentPackService } from "../../electron/xingchao/common.ts"
 import type { MemoryService } from "../../electron/xingchao/memory-common.ts"
 import type { MissionRunService } from "../../electron/xingchao/mission-common.ts"
 import type { TaskCenterService } from "../../electron/xingchao/task-center-common.ts"
+import type { TaskObservabilityService } from "../../electron/xingchao/task-observability-common.ts"
 import type { TeamEvidenceDvpService } from "../../electron/xingchao/team-evidence-dvp-common.ts"
 
 import * as React from "react"
@@ -27,6 +28,7 @@ export interface AppContextValue {
   missionRunService: ConnectionClientService<MissionRunService>
   taskCenterService?: ConnectionClientService<TaskCenterService>
   teamEvidenceDvpService?: ConnectionClientService<TeamEvidenceDvpService>
+  taskObservabilityService?: ConnectionClientService<TaskObservabilityService>
   memoryService?: ConnectionClientService<MemoryService>
   gitService: ConnectionClientService<GitService>
   knowledgeService: ConnectionClientService<KnowledgeService>
@@ -76,6 +78,12 @@ export function useTaskCenterService(): ConnectionClientService<TaskCenterServic
 export function useTeamEvidenceDvpService(): ConnectionClientService<TeamEvidenceDvpService> {
   const service = useAppContext().teamEvidenceDvpService
   if (!service) throw new Error("DVP evidence service is unavailable")
+  return service
+}
+
+export function useTaskObservabilityService(): ConnectionClientService<TaskObservabilityService> {
+  const service = useAppContext().taskObservabilityService
+  if (!service) throw new Error("Task observability service is unavailable")
   return service
 }
 

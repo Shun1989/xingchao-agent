@@ -10,6 +10,101 @@ export type TaskLifecycleEvent = TaskAuditEvent
 export type TaskLifecycleRecord = TaskRecord
 export type TaskLifecycleFilter = "all" | TaskLifecycleStatus
 
+export interface TaskObservationEvent {
+  id: string
+  kind: string
+  actor?: string
+  at: number
+  status?: string
+  detail?: string
+  blockReason?: string
+  recoverAction?: string
+}
+
+export interface TaskObservationResource {
+  id: string
+  kind: string
+  label: string
+  status?: string
+  summary?: string
+}
+
+export interface TaskObservationSnapshot {
+  status?: string
+  controlState?: string
+  blocker?: string
+  recoverAction?: string
+  events: TaskObservationEvent[]
+  resources: TaskObservationResource[]
+}
+
+function observationText(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value : undefined
+}
+
+function observationNumber(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined
+}
+
+export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnapshot {
+  const raw = task as unknown as Record<string, unknown>
+  const source = recordObject(raw.observability ?? raw.observation ?? raw.taskObservation) ?? raw
+  const control = recordObject(source.control ?? raw.control)
+  const rawEvents = Array.isArray(source.events) ? source.events : []
+  const rawResources = Array.isArray(source.resources) ? source.resources : []
+  const events = rawEvents
+    .flatMap((value, index) => {
+      const item = recordObject(value)
+      if (!item) return []
+      return [
+        {
+          id: observationText(item.id) ?? `event-${index + 1}`,
+          kind: observationText(item.kind ?? item.type) ?? "event",
+          ...(observationText(item.actor) ? { actor: observationText(item.actor) } : {}),
+          at: observationNumber(item.at ?? item.timestamp ?? item.startedAt) ?? task.updatedAt,
+          ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
+          ...(observationText(item.detail ?? item.details ?? item.message)
+            ? { detail: observationText(item.detail ?? item.details ?? item.message) }
+            : {}),
+          ...(observationText(item.blockReason ?? item.reason)
+            ? { blockReason: observationText(item.blockReason ?? item.reason) }
+            : {}),
+          ...(observationText(item.recoverAction ?? item.recovery)
+            ? { recoverAction: observationText(item.recoverAction ?? item.recovery) }
+            : {}),
+        } satisfies TaskObservationEvent,
+      ]
+    })
+    .sort((left, right) => left.at - right.at)
+  const resources = rawResources.flatMap((value, index) => {
+    const item = recordObject(value)
+    if (!item) return []
+    return [
+      {
+        id: observationText(item.id) ?? `resource-${index + 1}`,
+        kind: observationText(item.kind ?? item.type) ?? "resource",
+        label: observationText(item.label ?? item.name) ?? "未命名资源",
+        ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
+        ...(observationText(item.summary ?? item.detail)
+          ? { summary: observationText(item.summary ?? item.detail) }
+          : {}),
+      } satisfies TaskObservationResource,
+    ]
+  })
+  return {
+    ...(observationText(source.status) ? { status: observationText(source.status) } : {}),
+    ...(observationText(control?.state) ? { controlState: observationText(control?.state) } : {}),
+    ...(observationText(source.blocker ?? source.blockReason)
+      ? { blocker: observationText(source.blocker ?? source.blockReason) }
+      : {}),
+    ...(observationText(source.recoverAction ?? source.recovery)
+      ? { recoverAction: observationText(source.recoverAction ?? source.recovery) }
+      : {}),
+    events,
+    resources,
+  }
+}
+
 export interface TaskDvpHistoryView {
   snapshots: DvpTeamEvidenceSnapshot[]
   diffs: DvpEvidenceDiff[]

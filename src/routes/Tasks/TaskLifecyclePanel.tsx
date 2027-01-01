@@ -29,6 +29,7 @@ import {
   filterLifecycleTasks,
   taskDvpHistory,
   taskEvidenceChain,
+  taskObservation,
 } from "./task-lifecycle-model.ts"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
@@ -62,6 +63,11 @@ export interface TaskLifecycleActions {
   listExpertBindings(): Promise<TeamTaskProjection[]>
   stopExperts(id: string): Promise<TeamResult>
   resumeExperts(id: string): Promise<TeamResult>
+  pauseTask?(id: string): Promise<TaskLifecycleRecord | void>
+  takeoverTask?(id: string): Promise<TaskLifecycleRecord | void>
+  resumeTask?(id: string): Promise<TaskLifecycleRecord | void>
+  stopTask?(id: string): Promise<TaskLifecycleRecord | void>
+  observe?(id: string): Promise<unknown>
   listDvpPlans(): Promise<DvpPlanOption[]>
   listDvpSnapshots(planId?: string): Promise<DvpTeamEvidenceSnapshot[]>
   bindDvp(taskId: string, planId: string): Promise<DvpTeamEvidenceSnapshot>
@@ -147,7 +153,12 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
         actions.listDvpPlans(),
         actions.listDvpSnapshots(),
       ])
-      setTasks(nextTasks)
+      const enrichedTasks = actions.observe
+        ? await Promise.all(
+            nextTasks.map(async (task) => ({ ...task, observability: await actions.observe!(task.id) })),
+          )
+        : nextTasks
+      setTasks(enrichedTasks)
       setExpertProjections(Object.fromEntries(projections.map((projection) => [projection.binding.taskId, projection])))
       setDvpPlans(plans)
       setDvpSnapshots(snapshots)
@@ -213,6 +224,21 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
   const expertProjection = selected ? expertProjections[selected.id] : undefined
   const evidenceChain = selected ? taskEvidenceChain(selected) : []
   const dvpHistory = selected ? taskDvpHistory(selected) : { snapshots: [], diffs: [] }
+  const observation = selected ? taskObservation(selected) : { events: [], resources: [] }
+  const runObservationAction = async (operation: (() => Promise<TaskLifecycleRecord | void>) | undefined) => {
+    if (!selected || !operation) return
+    setLoading(true)
+    try {
+      const updated = await operation()
+      if (updated) setTasks((current) => current.map((task) => (task.id === updated.id ? updated : task)))
+      await refresh()
+      setError(null)
+    } catch {
+      setError("任务控制操作失败，请刷新后重试")
+    } finally {
+      setLoading(false)
+    }
+  }
   const linkedDvpSnapshots = selected?.teamRunId
     ? dvpSnapshots.filter((snapshot) => snapshot.teamRunId === selected.teamRunId)
     : dvpSnapshots.filter((snapshot) => snapshot.planId === selectedPlanId)
@@ -492,6 +518,111 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                       补齐复验或重绑最新 DVP&R 计划后，再重新同步 TeamRun。
                     </p>
                   </div>
+                )}
+                {(observation.events.length > 0 || observation.resources.length > 0 || observation.blocker) && (
+                  <section className="mt-4 rounded-lg border border-border/70 bg-muted/10 p-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="mr-auto text-sm font-semibold">统一任务观测</h4>
+                      {observation.controlState && (
+                        <span className="rounded-full border border-primary/30 bg-primary/5 px-2 py-1 text-xs">
+                          状态 · {observation.controlState}
+                        </span>
+                      )}
+                      {actions.pauseTask && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={loading}
+                          onClick={() => void runObservationAction(() => actions.pauseTask!(selected.id))}
+                        >
+                          暂停
+                        </Button>
+                      )}
+                      {actions.takeoverTask && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={loading}
+                          onClick={() => void runObservationAction(() => actions.takeoverTask!(selected.id))}
+                        >
+                          接管
+                        </Button>
+                      )}
+                      {actions.resumeTask && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={loading}
+                          onClick={() => void runObservationAction(() => actions.resumeTask!(selected.id))}
+                        >
+                          恢复
+                        </Button>
+                      )}
+                      {actions.stopTask && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          disabled={loading}
+                          onClick={() => void runObservationAction(() => actions.stopTask!(selected.id))}
+                        >
+                          停止
+                        </Button>
+                      )}
+                    </div>
+                    {observation.blocker && (
+                      <p className="mt-2 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1 text-xs text-destructive">
+                        阻断 · {observation.blocker}
+                      </p>
+                    )}
+                    {observation.recoverAction && (
+                      <p className="mt-2 text-xs text-primary">恢复动作 · {observation.recoverAction}</p>
+                    )}
+                    {observation.resources.length > 0 && (
+                      <div className="mt-3">
+                        <h5 className="text-xs font-semibold">任务资源</h5>
+                        <div className="mt-1 grid gap-2 sm:grid-cols-2">
+                          {observation.resources.map((resource) => (
+                            <div
+                              key={resource.id}
+                              className="rounded-md border border-border/60 bg-background/60 p-2 text-[11px]"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <strong>{resource.label}</strong>
+                                <span>{resource.status ?? resource.kind}</span>
+                              </div>
+                              {resource.summary && <p className="mt-1 text-muted-foreground">{resource.summary}</p>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {observation.events.length > 0 && (
+                      <div className="mt-3">
+                        <h5 className="text-xs font-semibold">统一事件时间线</h5>
+                        <ol className="mt-2 space-y-2 border-l border-border pl-3">
+                          {observation.events
+                            .slice(-12)
+                            .reverse()
+                            .map((event) => (
+                              <li key={event.id} className="relative text-[11px]">
+                                <span className="absolute top-1 -left-[1.05rem] size-1.5 rounded-full bg-primary" />
+                                <p className="font-medium">
+                                  {event.kind} · {event.status ?? "记录"}
+                                </p>
+                                <p className="text-muted-foreground">
+                                  {event.actor ?? "系统"} · {dateTime(event.at)}
+                                  {event.detail ? ` · ${event.detail}` : ""}
+                                </p>
+                                {event.recoverAction && <p className="text-primary">恢复 · {event.recoverAction}</p>}
+                              </li>
+                            ))}
+                        </ol>
+                      </div>
+                    )}
+                  </section>
                 )}
                 {selected.memory.length > 0 && (
                   <div className="mt-4">

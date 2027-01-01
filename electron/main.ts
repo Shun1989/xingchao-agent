@@ -127,6 +127,11 @@ import { ContentPackRuntimeManager } from "./xingchao/runtime-manager.ts"
 import { inspectSolidWorks } from "./xingchao/solidworks-bridge.ts"
 import { TaskCenterServiceImpl, TaskCenterServiceQuery } from "./xingchao/task-center-service.ts"
 import { TaskCenterStore } from "./xingchao/task-center-store.ts"
+import {
+  TaskObservabilityManager,
+  TaskObservabilityQuery,
+  taskObservabilityFiles,
+} from "./xingchao/task-observability.ts"
 import { TeamEvidenceDvpManager, TeamEvidenceDvpQuery, teamEvidenceDvpFiles } from "./xingchao/team-evidence-dvp.ts"
 import { ActuatorTeamService, teamFiles } from "./xingchao/team-service.ts"
 import { TeamTaskBridge, teamTaskBridgeFiles } from "./xingchao/team-task-bridge.ts"
@@ -325,6 +330,42 @@ const taskCenterManager = new TaskCenterServiceImpl(
     },
   },
 )
+const taskObservability = new TaskObservabilityManager(taskObservabilityFiles(app.getPath("userData")))
+teamEvidenceDvpManager.changed.on((snapshot) => {
+  void taskCenterManager
+    .list()
+    .then((tasks) => tasks.find((task) => task.teamRunId === snapshot.teamRunId))
+    .then((task) => {
+      if (!task) return
+      return taskObservability.append({
+        taskId: task.id,
+        kind: "dvp",
+        actor: "系统",
+        status: snapshot.retests.length ? "retest-linked" : "bound",
+        sourceRevision: snapshot.planVersion,
+        resource: {
+          id: snapshot.id,
+          kind: "dvp",
+          label: "DVP&R 证据快照",
+          revision: snapshot.planVersion,
+          count: snapshot.links.length + snapshot.retests.length,
+        },
+        summary: `DVP&R 快照 ${snapshot.planVersion}：${snapshot.retests.length} 条复验`,
+      })
+    })
+    .catch(() => undefined)
+})
+taskCenterManager.changed.on((event) => {
+  void taskObservability
+    .append({
+      taskId: event.id,
+      kind: "control",
+      actor: "系统",
+      status: event.status,
+      summary: `任务中心状态：${event.action}`,
+    })
+    .catch(() => undefined)
+})
 const teamTaskBridge = new TeamTaskBridge({
   tasks: taskCenterManager,
   teams: {
@@ -334,6 +375,18 @@ const teamTaskBridge = new TeamTaskBridge({
     resume: (id) => actuatorTeam.resume(id),
   },
   store: teamTaskBridgeFiles(app.getPath("userData")),
+})
+teamTaskBridge.changed.on((event) => {
+  void taskObservability
+    .append({
+      taskId: event.taskId,
+      kind: "team-task",
+      actor: "系统",
+      status: event.stage,
+      resource: { id: event.teamRunId, kind: "file", label: "TeamRun 证据包", status: event.stage },
+      summary: `六岗 TeamRun：${event.stage}`,
+    })
+    .catch(() => undefined)
 })
 actuatorTeam.changed.on(() => {
   void teamTaskBridge
@@ -350,6 +403,7 @@ const teamEvidenceDvpService = new TeamEvidenceDvpQuery(teamEvidenceDvpManager, 
   tasks: taskCenterManager,
   missions: () => missionRuns.list(),
 })
+const taskObservabilityService = new TaskObservabilityQuery(taskObservability)
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
   resolvePlanningSkill: (id) => skillService.resolvePlanningSkill(id),
@@ -586,6 +640,7 @@ server.registerService(missionRunService)
 server.registerService(memoryService)
 server.registerService(taskCenterService)
 server.registerService(teamEvidenceDvpService)
+server.registerService(taskObservabilityService)
 void missionRuns.list().catch((error: unknown) => logMainError("Mission recovery failed; execution unavailable", error))
 settingsService.applyStartupTheme()
 registerAttachmentDialogHandlers(trustedAttachmentPaths, {

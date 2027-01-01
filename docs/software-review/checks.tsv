@@ -722,3 +722,6 @@ XC720	DVP&R 版本回放与复验闭环	TeamTask 证据能否绑定 DVP&R 版本
 XC721	DVP&R 工程评审包导出	工程 ZIP 能否包含同一 TeamRun 的 DVP&R 证据快照和复验摘要？	electron/xingchao/engineering-service.test.ts	writes the DVP&R TeamRun review package into the engineering ZIP
 XC722	DVP&R 最终验收门禁	复验失败、缺项或计划过期时能否阻断 TeamRun 最终验收？	electron/xingchao/task-center-service.test.ts	blocks TeamRun acceptance until DVP&R retest evidence passes
 XC723	桌面项目端到端工程实跑	能否从任务创建、六岗协作、DVP&R 绑定和复验门禁走到工程 ZIP 导出？	electron/xingchao/task-center-engineering-e2e.test.ts	runs the desktop task-to-DVP-R-to-engineering-ZIP loop and blocks incomplete retests
+XC724	P0 统一任务事件时间线与资源	任务事件能否按全局序列回放并保留 TeamRun 资源摘要和版本摘要？	electron/xingchao/task-observability.test.ts	persists an ordered replayable event timeline and resource snapshots
+XC725	P0 暂停接管恢复	任务能否记录暂停、人工接管、恢复和停止，并给出可恢复动作？	electron/xingchao/task-observability.test.ts	exposes pause, takeover, resume and stop with recovery metadata
+XC726	P0 脱敏边界	任务资源和事件账本能否拒绝本机路径及凭证类内容？	electron/xingchao/task-observability.test.ts	rejects paths and credential-like strings
