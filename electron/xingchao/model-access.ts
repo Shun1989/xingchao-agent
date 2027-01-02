@@ -7,6 +7,14 @@ import type {
   ModelRouteCandidate,
   ModelRouteDecision,
   ModelUsageRecord,
+  BillingBudgetAlert,
+  BillingPriceSnapshot,
+  BillingQuotaSnapshot,
+  BillingReconciliationRecord,
+  BillingRefreshInput,
+  BillingSourceAdapter,
+  BillingSourceProfile,
+  BillingSyncResult,
   CostSettlement,
   ProviderPricing,
   QuotaBudget,
@@ -136,6 +144,9 @@ const pricing = z.strictObject({
   source: text(240),
   revision: z.number().int().positive(),
   status: z.enum(["active", "stale", "unavailable"]),
+  billingSourceId: text(160).optional(),
+  snapshotId: text(160).optional(),
+  capturedAt: z.number().int().nonnegative().optional(),
 })
 const budget = z.strictObject({
   id: text(160),
@@ -151,6 +162,10 @@ const budget = z.strictObject({
   source: text(240),
   revision: z.number().int().positive(),
   updatedAt: z.number().int().nonnegative(),
+  billingSourceId: text(160).optional(),
+  snapshotId: text(160).optional(),
+  alertStatus: z.enum(["normal", "warning", "critical", "exhausted", "unknown"]).optional(),
+  alertUpdatedAt: z.number().int().nonnegative().optional(),
 })
 const settlement = z.strictObject({
   id: text(160),
@@ -170,6 +185,121 @@ const settlement = z.strictObject({
   settledAt: z.number().int().nonnegative().optional(),
   errorCode: text(240).optional(),
   budgetId: text(160).optional(),
+})
+const billingSource = z.strictObject({
+  id: text(160),
+  providerId: text(160),
+  displayName: text(240),
+  kind: z.enum(["provider-api", "gateway-billing", "manual-import"]),
+  status: z.enum(["available", "degraded", "needs-auth", "disabled", "unknown"]),
+  revision: z.number().int().positive(),
+  updatedAt: z.number().int().nonnegative(),
+  endpoint: text(2_000).optional(),
+  credentialRef: text(240).optional(),
+  refreshIntervalMs: z
+    .number()
+    .int()
+    .min(60_000)
+    .max(7 * 24 * 60 * 60 * 1_000)
+    .optional(),
+  enabled: z.boolean().optional(),
+  lastSyncedAt: z.number().int().nonnegative().optional(),
+})
+const billingSnapshotDigest = z.string().regex(/^[a-f0-9]{64}$/iu)
+const billingPriceSnapshot = z.strictObject({
+  id: text(160),
+  sourceId: text(160),
+  providerId: text(160),
+  modelProfileId: text(160).optional(),
+  currency: text(16),
+  inputMicrosPerToken: z.number().int().nonnegative().safe(),
+  outputMicrosPerToken: z.number().int().nonnegative().safe(),
+  effectiveAt: z.number().int().nonnegative(),
+  expiresAt: z.number().int().nonnegative().optional(),
+  capturedAt: z.number().int().nonnegative(),
+  revision: z.number().int().positive(),
+  status: z.enum(["accepted", "superseded", "invalid"]),
+  digest: billingSnapshotDigest,
+})
+const billingQuotaSnapshot = z.strictObject({
+  id: text(160),
+  sourceId: text(160),
+  budgetId: text(160).optional(),
+  providerId: text(160).optional(),
+  modelProfileId: text(160).optional(),
+  taskId: text(160).optional(),
+  scope: z.enum(["provider", "model", "task", "account"]),
+  limitMicros: z.number().int().nonnegative().safe().optional(),
+  usedMicros: z.number().int().nonnegative().safe(),
+  currency: text(16),
+  resetAt: z.number().int().nonnegative().optional(),
+  capturedAt: z.number().int().nonnegative(),
+  revision: z.number().int().positive(),
+  status: z.enum(["accepted", "superseded", "invalid"]),
+  digest: billingSnapshotDigest,
+})
+const billingSyncError = z.strictObject({
+  code: text(120),
+  message: text(500),
+  at: z.number().int().nonnegative(),
+  retryable: z.boolean(),
+})
+const billingSync = z.strictObject({
+  id: text(160),
+  sourceId: text(160),
+  providerId: text(160),
+  idempotencyKey: text(240),
+  startedAt: z.number().int().nonnegative(),
+  completedAt: z.number().int().nonnegative(),
+  status: z.enum(["succeeded", "partial", "failed", "skipped"]),
+  priceSnapshotIds: z.array(text(160)).max(10_000),
+  quotaSnapshotIds: z.array(text(160)).max(10_000),
+  reconciliationIds: z.array(text(160)).max(10_000).default([]),
+  errors: z.array(billingSyncError).max(100),
+  sourceRevision: z.number().int().positive(),
+  digest: billingSnapshotDigest,
+})
+const billingReconciliation = z.strictObject({
+  id: text(160),
+  sourceId: text(160),
+  providerId: text(160),
+  requestId: text(160).optional(),
+  usageId: text(160).optional(),
+  periodStart: z.number().int().nonnegative(),
+  periodEnd: z.number().int().nonnegative(),
+  expectedCostMicros: z.number().int().nonnegative().safe().optional(),
+  billedCostMicros: z.number().int().nonnegative().safe().optional(),
+  deltaMicros: z.number().safe().optional(),
+  currency: text(16),
+  usageCount: z.number().int().nonnegative().safe(),
+  status: z.enum(["matched", "variance", "unavailable", "pending"]),
+  sourceRevision: z.number().int().positive(),
+  at: z.number().int().nonnegative(),
+  digest: billingSnapshotDigest,
+})
+const billingBudgetAlert = z.strictObject({
+  id: text(160),
+  budgetId: text(160),
+  sourceId: text(160).optional(),
+  providerId: text(160).optional(),
+  modelProfileId: text(160).optional(),
+  status: z.enum(["normal", "warning", "critical", "exhausted", "unknown"]),
+  usedMicros: z.number().int().nonnegative().safe().optional(),
+  limitMicros: z.number().int().nonnegative().safe().optional(),
+  remainingMicros: z.number().int().nonnegative().safe().optional(),
+  thresholdMicros: z.number().int().nonnegative().safe().optional(),
+  currency: text(16),
+  at: z.number().int().nonnegative(),
+  digest: billingSnapshotDigest,
+})
+const billingRefresh = z.strictObject({
+  sourceId: text(160),
+  idempotencyKey: text(240).optional(),
+  at: z.number().int().nonnegative().optional(),
+  priceSnapshots: z.array(billingPriceSnapshot).max(10_000).optional(),
+  quotaSnapshots: z.array(billingQuotaSnapshot).max(10_000).optional(),
+  reconciliations: z.array(billingReconciliation).max(10_000).optional(),
+  errors: z.array(billingSyncError).max(100).optional(),
 })
 const healthEvent = z.strictObject({
   id: text(160),
@@ -208,6 +338,12 @@ const stateSchema = z.strictObject({
   pricings: z.array(pricing).max(100_000).default([]),
   budgets: z.array(budget).max(100_000).default([]),
   settlements: z.array(settlement).max(200_000).default([]),
+  billingSources: z.array(billingSource).max(10_000).default([]),
+  billingPriceSnapshots: z.array(billingPriceSnapshot).max(200_000).default([]),
+  billingQuotaSnapshots: z.array(billingQuotaSnapshot).max(200_000).default([]),
+  billingSyncs: z.array(billingSync).max(100_000).default([]),
+  billingReconciliations: z.array(billingReconciliation).max(100_000).default([]),
+  billingBudgetAlerts: z.array(billingBudgetAlert).max(100_000).default([]),
   healthEvents: z.array(healthEvent).max(100_000).default([]),
   routes: z.array(route).max(100_000).default([]),
 })
@@ -256,6 +392,12 @@ export function modelAccessFiles(profile: string): ModelAccessStore {
             pricings: [],
             budgets: [],
             settlements: [],
+            billingSources: [],
+            billingPriceSnapshots: [],
+            billingQuotaSnapshots: [],
+            billingSyncs: [],
+            billingReconciliations: [],
+            billingBudgetAlerts: [],
             healthEvents: [],
             routes: [],
           }
@@ -274,8 +416,10 @@ export class ModelAccessManager {
   #init: Promise<void> | null = null
   #queue: Promise<unknown> = Promise.resolve()
   readonly #store: ModelAccessStore
-  public constructor(store: ModelAccessStore) {
+  readonly #billingSourceAdapter?: BillingSourceAdapter
+  public constructor(store: ModelAccessStore, options: { billingSourceAdapter?: BillingSourceAdapter } = {}) {
     this.#store = store
+    this.#billingSourceAdapter = options.billingSourceAdapter
   }
   async #ensure() {
     if (!this.#init)
@@ -286,6 +430,12 @@ export class ModelAccessManager {
             pricings: value.pricings ?? [],
             budgets: value.budgets ?? [],
             settlements: value.settlements ?? [],
+            billingSources: value.billingSources ?? [],
+            billingPriceSnapshots: value.billingPriceSnapshots ?? [],
+            billingQuotaSnapshots: value.billingQuotaSnapshots ?? [],
+            billingSyncs: value.billingSyncs ?? [],
+            billingReconciliations: value.billingReconciliations ?? [],
+            billingBudgetAlerts: value.billingBudgetAlerts ?? [],
           }),
       )
     await this.#init
@@ -362,6 +512,50 @@ export class ModelAccessManager {
       ),
     )
   }
+  public async listBillingSources(providerId?: string) {
+    await this.#ensure()
+    return structuredClone(this.#state!.billingSources.filter((item) => !providerId || item.providerId === providerId))
+  }
+  public async listBillingPriceSnapshots(sourceId?: string, providerId?: string) {
+    await this.#ensure()
+    return structuredClone(
+      this.#state!.billingPriceSnapshots.filter(
+        (item) => (!sourceId || item.sourceId === sourceId) && (!providerId || item.providerId === providerId),
+      ),
+    )
+  }
+  public async listBillingQuotaSnapshots(sourceId?: string, providerId?: string) {
+    await this.#ensure()
+    return structuredClone(
+      this.#state!.billingQuotaSnapshots.filter(
+        (item) => (!sourceId || item.sourceId === sourceId) && (!providerId || item.providerId === providerId),
+      ),
+    )
+  }
+  public async listBillingSyncs(sourceId?: string, providerId?: string) {
+    await this.#ensure()
+    return structuredClone(
+      this.#state!.billingSyncs.filter(
+        (item) => (!sourceId || item.sourceId === sourceId) && (!providerId || item.providerId === providerId),
+      ),
+    )
+  }
+  public async listBillingReconciliations(providerId?: string, requestId?: string) {
+    await this.#ensure()
+    return structuredClone(
+      this.#state!.billingReconciliations.filter(
+        (item) => (!providerId || item.providerId === providerId) && (!requestId || item.requestId === requestId),
+      ),
+    )
+  }
+  public async listBillingBudgetAlerts(budgetId?: string, status?: BillingBudgetAlert["status"]) {
+    await this.#ensure()
+    return structuredClone(
+      this.#state!.billingBudgetAlerts.filter(
+        (item) => (!budgetId || item.budgetId === budgetId) && (!status || item.status === status),
+      ),
+    )
+  }
   public async listHealthEvents(providerId?: string) {
     await this.#ensure()
     return structuredClone(this.#state!.healthEvents.filter((item) => !providerId || item.providerId === providerId))
@@ -381,6 +575,18 @@ export class ModelAccessManager {
   }
   public async upsertPolicy(value: PolicyRule) {
     return this.#upsert("policies", policy.parse(value), value.id)
+  }
+  public async upsertBillingSource(value: BillingSourceProfile) {
+    const parsed = billingSource.parse(value)
+    for (const item of [parsed.id, parsed.providerId, parsed.displayName]) safe(item)
+    if (parsed.credentialRef) safe(parsed.credentialRef)
+    if (parsed.endpoint) {
+      const endpoint = new URL(parsed.endpoint)
+      if (endpoint.protocol !== "https:" && endpoint.protocol !== "http:")
+        throw new Error("Billing source endpoint protocol is invalid")
+      if (endpoint.username || endpoint.password) throw new Error("Billing source endpoint must not contain credentials")
+    }
+    return this.#upsert("billingSources", parsed, parsed.id)
   }
   public async upsertPricing(value: ProviderPricing) {
     const parsed = pricing.parse(value)
@@ -406,7 +612,273 @@ export class ModelAccessManager {
     if (parsed.scope === "task" && !parsed.taskId) throw new Error("Task budget requires taskId")
     return this.#upsert("budgets", parsed, parsed.id)
   }
-  async #upsert<K extends "providers" | "models" | "agents" | "policies" | "pricings" | "budgets">(
+  #billingAlertStatus(limitMicros: number | undefined, usedMicros: number): BillingBudgetAlert["status"] {
+    if (limitMicros === undefined) return "unknown"
+    if (usedMicros >= limitMicros) return "exhausted"
+    if (usedMicros * 100 >= limitMicros * 90) return "critical"
+    if (usedMicros * 100 >= limitMicros * 80) return "warning"
+    return "normal"
+  }
+  public async refreshBilling(input: BillingRefreshInput): Promise<BillingSyncResult> {
+    return this.#mutate(async () => {
+      await this.#ensure()
+      const parsed = billingRefresh.parse(input)
+      safe(parsed.sourceId)
+      if (parsed.idempotencyKey) safe(parsed.idempotencyKey)
+      const source = this.#state!.billingSources.find((item) => item.id === parsed.sourceId)
+      if (!source) throw new Error("Billing source not found")
+      const at = parsed.at ?? Date.now()
+      const idempotencyKey =
+        parsed.idempotencyKey ??
+        hash({
+          sourceId: parsed.sourceId,
+          priceSnapshots: parsed.priceSnapshots ?? [],
+          quotaSnapshots: parsed.quotaSnapshots ?? [],
+          reconciliations: parsed.reconciliations ?? [],
+          errors: parsed.errors ?? [],
+        })
+      const existing = this.#state!.billingSyncs.find(
+        (item) => item.sourceId === source.id && item.idempotencyKey === idempotencyKey,
+      )
+      if (existing) return structuredClone(existing)
+      let resolved = parsed
+      if (
+        this.#billingSourceAdapter &&
+        !parsed.priceSnapshots?.length &&
+        !parsed.quotaSnapshots?.length &&
+        !parsed.reconciliations?.length &&
+        !parsed.errors?.length
+      ) {
+        try {
+          const result = await this.#billingSourceAdapter(structuredClone(source), structuredClone(parsed))
+          resolved = billingRefresh.parse({ ...parsed, ...result })
+        } catch {
+          resolved = billingRefresh.parse({
+            ...parsed,
+            errors: [
+              {
+                code: "source-adapter-failed",
+                message: "Billing source adapter failed without exposing provider details",
+                at,
+                retryable: true,
+              },
+            ],
+          })
+        }
+      }
+      const errors = (resolved.errors ?? []).map((item) => billingSyncError.parse(item))
+      for (const item of errors) {
+        safe(item.code)
+        safe(item.message)
+      }
+      const prices = resolved.priceSnapshots ?? []
+      const quotas = resolved.quotaSnapshots ?? []
+      const reconciliations = resolved.reconciliations ?? []
+      const validatePrice = (item: BillingPriceSnapshot) => {
+        if (item.sourceId !== source.id || item.providerId !== source.providerId)
+          throw new Error("Billing price snapshot source mismatch")
+        safe(item.id)
+        if (item.modelProfileId) safe(item.modelProfileId)
+      }
+      const validateQuota = (item: BillingQuotaSnapshot) => {
+        if (item.sourceId !== source.id || (item.providerId && item.providerId !== source.providerId))
+          throw new Error("Billing quota snapshot source mismatch")
+        safe(item.id)
+        if (item.budgetId) safe(item.budgetId)
+        if (item.modelProfileId) safe(item.modelProfileId)
+        if (item.taskId) safe(item.taskId)
+      }
+      for (const item of prices) validatePrice(item)
+      for (const item of quotas) validateQuota(item)
+      for (const item of reconciliations) {
+        if (item.sourceId !== source.id || item.providerId !== source.providerId)
+          throw new Error("Billing reconciliation source mismatch")
+        safe(item.id)
+        if (item.requestId) safe(item.requestId)
+        if (item.usageId) safe(item.usageId)
+      }
+      const duplicatePriceIds = new Set<string>()
+      const duplicateQuotaIds = new Set<string>()
+      for (const item of prices) {
+        if (duplicatePriceIds.has(item.id)) throw new Error("Duplicate billing price snapshot")
+        duplicatePriceIds.add(item.id)
+        const prior = this.#state!.billingPriceSnapshots.find((candidate) => candidate.id === item.id)
+        if (prior && prior.digest !== item.digest) throw new Error("Billing price snapshot identity changed")
+      }
+      for (const item of quotas) {
+        if (duplicateQuotaIds.has(item.id)) throw new Error("Duplicate billing quota snapshot")
+        duplicateQuotaIds.add(item.id)
+        const prior = this.#state!.billingQuotaSnapshots.find((candidate) => candidate.id === item.id)
+        if (prior && prior.digest !== item.digest) throw new Error("Billing quota snapshot identity changed")
+      }
+      const reconciliationIds: string[] = []
+      for (const item of reconciliations) {
+        const prior = this.#state!.billingReconciliations.find((candidate) => candidate.id === item.id)
+        if (prior && prior.digest !== item.digest) throw new Error("Billing reconciliation identity changed")
+        if (!prior) this.#state!.billingReconciliations.push(structuredClone(item))
+        reconciliationIds.push(item.id)
+      }
+      for (const item of prices) {
+        const index = this.#state!.billingPriceSnapshots.findIndex((candidate) => candidate.id === item.id)
+        if (index >= 0) this.#state!.billingPriceSnapshots[index] = structuredClone(item)
+        else this.#state!.billingPriceSnapshots.push(structuredClone(item))
+      }
+      for (const item of quotas) {
+        const index = this.#state!.billingQuotaSnapshots.findIndex((candidate) => candidate.id === item.id)
+        if (index >= 0) this.#state!.billingQuotaSnapshots[index] = structuredClone(item)
+        else this.#state!.billingQuotaSnapshots.push(structuredClone(item))
+      }
+      const usable = source.status === "available" || source.status === "degraded"
+      const syncErrors = [...errors]
+      if (!usable) {
+        syncErrors.push({
+          code: source.status === "needs-auth" ? "source-needs-auth" : "source-unavailable",
+          message: "Billing source is not available for refresh",
+          at,
+          retryable: source.status !== "disabled",
+        })
+      }
+      if (usable && !prices.length && !quotas.length && !reconciliations.length && !errors.length)
+        syncErrors.push({
+          code: "empty-response",
+          message: "Billing source returned no snapshots",
+          at,
+          retryable: true,
+        })
+      const acceptedPrices = usable ? prices.filter((item) => item.status === "accepted") : []
+      const acceptedQuotas = usable ? quotas.filter((item) => item.status === "accepted") : []
+      for (const item of acceptedPrices) {
+        const prior = this.#state!.billingPriceSnapshots.findIndex((candidate) => candidate.id === item.id)
+        if (prior >= 0) this.#state!.billingPriceSnapshots[prior] = structuredClone(item)
+        else this.#state!.billingPriceSnapshots.push(structuredClone(item))
+        const pricing: ProviderPricing = {
+          id: `pricing-${item.id}`,
+          providerId: item.providerId,
+          ...(item.modelProfileId ? { modelProfileId: item.modelProfileId } : {}),
+          currency: item.currency,
+          inputMicrosPerToken: item.inputMicrosPerToken,
+          outputMicrosPerToken: item.outputMicrosPerToken,
+          effectiveAt: item.effectiveAt,
+          ...(item.expiresAt !== undefined ? { expiresAt: item.expiresAt } : {}),
+          source: `billing:${source.id}`,
+          revision: item.revision,
+          status: item.status === "accepted" ? "active" : item.status === "superseded" ? "stale" : "unavailable",
+          billingSourceId: source.id,
+          snapshotId: item.id,
+          capturedAt: item.capturedAt,
+        }
+        const priceIndex = this.#state!.pricings.findIndex((candidate) => candidate.id === pricing.id)
+        if (priceIndex >= 0) this.#state!.pricings[priceIndex] = pricing
+        else this.#state!.pricings.push(pricing)
+      }
+      for (const item of acceptedQuotas) {
+        const prior = this.#state!.billingQuotaSnapshots.findIndex((candidate) => candidate.id === item.id)
+        if (prior >= 0) this.#state!.billingQuotaSnapshots[prior] = structuredClone(item)
+        else this.#state!.billingQuotaSnapshots.push(structuredClone(item))
+        const budgetId = item.budgetId ?? `budget-${item.id}`
+        const alertStatus = this.#billingAlertStatus(item.limitMicros, item.usedMicros)
+        const quota: QuotaBudget = {
+          id: budgetId,
+          ...(item.providerId ? { providerId: item.providerId } : {}),
+          ...(item.modelProfileId ? { modelProfileId: item.modelProfileId } : {}),
+          ...(item.taskId ? { taskId: item.taskId } : {}),
+          scope: item.scope,
+          ...(item.limitMicros !== undefined ? { limitMicros: item.limitMicros } : {}),
+          usedMicros: item.usedMicros,
+          currency: item.currency,
+          ...(item.resetAt !== undefined ? { resetAt: item.resetAt } : {}),
+          status:
+            item.status === "accepted" && item.limitMicros !== undefined
+              ? item.usedMicros >= item.limitMicros
+                ? "exhausted"
+                : "available"
+              : "unknown",
+          source: `billing:${source.id}`,
+          revision: item.revision,
+          updatedAt: item.capturedAt,
+          billingSourceId: source.id,
+          snapshotId: item.id,
+          alertStatus,
+          alertUpdatedAt: item.capturedAt,
+        }
+        const budgetIndex = this.#state!.budgets.findIndex((candidate) => candidate.id === quota.id)
+        if (budgetIndex >= 0) this.#state!.budgets[budgetIndex] = quota
+        else this.#state!.budgets.push(quota)
+        const alert: BillingBudgetAlert = {
+          id: `alert-${item.id}`,
+          budgetId,
+          sourceId: source.id,
+          ...(item.providerId ? { providerId: item.providerId } : {}),
+          ...(item.modelProfileId ? { modelProfileId: item.modelProfileId } : {}),
+          status: alertStatus,
+          usedMicros: item.usedMicros,
+          ...(item.limitMicros !== undefined ? { limitMicros: item.limitMicros } : {}),
+          ...(item.limitMicros !== undefined
+            ? { remainingMicros: Math.max(0, item.limitMicros - item.usedMicros) }
+            : {}),
+          ...(item.limitMicros !== undefined ? { thresholdMicros: Math.floor(item.limitMicros * 0.8) } : {}),
+          currency: item.currency,
+          at: item.capturedAt,
+          digest: item.digest,
+        }
+        const alertIndex = this.#state!.billingBudgetAlerts.findIndex((candidate) => candidate.id === alert.id)
+        if (alertIndex >= 0) this.#state!.billingBudgetAlerts[alertIndex] = alert
+        else this.#state!.billingBudgetAlerts.push(alert)
+      }
+      const status =
+        !usable || (!acceptedPrices.length && !acceptedQuotas.length && !reconciliations.length && syncErrors.length)
+          ? "failed"
+          : syncErrors.length
+            ? "partial"
+            : "succeeded"
+      const result: BillingSyncResult = {
+        id: `billing-sync-${hash({ sourceId: source.id, idempotencyKey }).slice(0, 24)}`,
+        sourceId: source.id,
+        providerId: source.providerId,
+        idempotencyKey,
+        startedAt: at,
+        completedAt: at,
+        status,
+        priceSnapshotIds: acceptedPrices.map((item) => item.id),
+        quotaSnapshotIds: acceptedQuotas.map((item) => item.id),
+        reconciliationIds,
+        errors: syncErrors,
+        sourceRevision: source.revision,
+        digest: hash({
+          sourceId: source.id,
+          idempotencyKey,
+          status,
+          acceptedPrices,
+          acceptedQuotas,
+          reconciliationIds,
+          syncErrors,
+        }),
+      }
+      this.#state!.billingSyncs.push(result)
+      if (status === "succeeded" || status === "partial") source.lastSyncedAt = at
+      await this.#save("billing-sync", result.id)
+      return structuredClone(result)
+    })
+  }
+  public async recordBillingReconciliation(value: BillingReconciliationRecord) {
+    return this.#mutate(async () => {
+      await this.#ensure()
+      const parsed = billingReconciliation.parse(value)
+      for (const item of [parsed.id, parsed.sourceId, parsed.providerId, parsed.requestId, parsed.usageId])
+        if (item) safe(item)
+      const source = this.#state!.billingSources.find((item) => item.id === parsed.sourceId)
+      if (!source || source.providerId !== parsed.providerId) throw new Error("Billing reconciliation source mismatch")
+      const existing = this.#state!.billingReconciliations.find((item) => item.id === parsed.id)
+      if (existing) {
+        if (existing.digest !== parsed.digest) throw new Error("Billing reconciliation identity changed")
+        return structuredClone(existing)
+      }
+      this.#state!.billingReconciliations.push(structuredClone(parsed))
+      await this.#save("billing-reconciliation", parsed.id)
+      return structuredClone(parsed)
+    })
+  }
+  async #upsert<K extends "providers" | "models" | "agents" | "policies" | "pricings" | "budgets" | "billingSources">(
     key: K,
     value: ModelAccessState[K][number],
     id: string,
@@ -890,6 +1362,17 @@ export class ModelAccessQuery
   public listAgents = () => this.#manager.listAgents()
   public listPolicies = () => this.#manager.listPolicies()
   public listRequests = (taskId?: string) => this.#manager.listRequests(taskId)
+  public listBillingSources = (providerId?: string) => this.#manager.listBillingSources(providerId)
+  public listBillingPriceSnapshots = (sourceId?: string, providerId?: string) =>
+    this.#manager.listBillingPriceSnapshots(sourceId, providerId)
+  public listBillingQuotaSnapshots = (sourceId?: string, providerId?: string) =>
+    this.#manager.listBillingQuotaSnapshots(sourceId, providerId)
+  public listBillingSyncs = (sourceId?: string, providerId?: string) =>
+    this.#manager.listBillingSyncs(sourceId, providerId)
+  public listBillingReconciliations = (providerId?: string, requestId?: string) =>
+    this.#manager.listBillingReconciliations(providerId, requestId)
+  public listBillingBudgetAlerts = (budgetId?: string, status?: BillingBudgetAlert["status"]) =>
+    this.#manager.listBillingBudgetAlerts(budgetId, status)
   public listPricings = (providerId?: string, modelProfileId?: string) =>
     this.#manager.listPricings(providerId, modelProfileId)
   public listBudgets = (providerId?: string, modelProfileId?: string, taskId?: string) =>
@@ -899,6 +1382,7 @@ export class ModelAccessQuery
   public upsertModel = (value: ModelProfile) => this.#manager.upsertModel(value)
   public upsertAgent = (value: AgentProfile) => this.#manager.upsertAgent(value)
   public upsertPolicy = (value: PolicyRule) => this.#manager.upsertPolicy(value)
+  public upsertBillingSource = (value: BillingSourceProfile) => this.#manager.upsertBillingSource(value)
   public upsertPricing = (value: ProviderPricing) => this.#manager.upsertPricing(value)
   public upsertBudget = (value: QuotaBudget) => this.#manager.upsertBudget(value)
   public evaluate = (action: string, resource: string, agentProfileId?: string) =>
@@ -917,6 +1401,9 @@ export class ModelAccessQuery
   }) => this.#manager.checkBudget(input)
   public settleUsage = (input: SettleUsageInput) => this.#manager.settleUsage(input)
   public recordSettlement = (value: CostSettlement) => this.#manager.recordSettlement(value)
+  public refreshBilling = (input: BillingRefreshInput) => this.#manager.refreshBilling(input)
+  public recordBillingReconciliation = (value: BillingReconciliationRecord) =>
+    this.#manager.recordBillingReconciliation(value)
   public recordHealth = (value: ProviderHealthEvent) => this.#manager.recordHealth(value)
   public route = (input: {
     taskId?: string

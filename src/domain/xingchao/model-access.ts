@@ -129,6 +129,9 @@ export interface ProviderPricing {
   source: string
   revision: number
   status: ProviderPricingStatus
+  billingSourceId?: string
+  snapshotId?: string
+  capturedAt?: number
 }
 
 export const quotaBudgetScopes = ["provider", "model", "task", "account"] as const
@@ -150,7 +153,151 @@ export interface QuotaBudget {
   source: string
   revision: number
   updatedAt: number
+  billingSourceId?: string
+  snapshotId?: string
+  alertStatus?: BudgetAlertStatus
+  alertUpdatedAt?: number
 }
+
+export const budgetAlertStatuses = ["normal", "warning", "critical", "exhausted", "unknown"] as const
+export type BudgetAlertStatus = (typeof budgetAlertStatuses)[number]
+
+export const billingSourceKinds = ["provider-api", "gateway-billing", "manual-import"] as const
+export type BillingSourceKind = (typeof billingSourceKinds)[number]
+export const billingSourceStatuses = ["available", "degraded", "needs-auth", "disabled", "unknown"] as const
+export type BillingSourceStatus = (typeof billingSourceStatuses)[number]
+
+export interface BillingSourceProfile {
+  id: string
+  providerId: string
+  displayName: string
+  kind: BillingSourceKind
+  status: BillingSourceStatus
+  revision: number
+  updatedAt: number
+  endpoint?: string
+  credentialRef?: string
+  refreshIntervalMs?: number
+  enabled?: boolean
+  lastSyncedAt?: number
+}
+
+export const billingSnapshotStatuses = ["accepted", "superseded", "invalid"] as const
+export type BillingSnapshotStatus = (typeof billingSnapshotStatuses)[number]
+
+export interface BillingPriceSnapshot {
+  id: string
+  sourceId: string
+  providerId: string
+  modelProfileId?: string
+  currency: string
+  inputMicrosPerToken: number
+  outputMicrosPerToken: number
+  effectiveAt: number
+  expiresAt?: number
+  capturedAt: number
+  revision: number
+  status: BillingSnapshotStatus
+  digest: string
+}
+
+export interface BillingQuotaSnapshot {
+  id: string
+  sourceId: string
+  budgetId?: string
+  providerId?: string
+  modelProfileId?: string
+  taskId?: string
+  scope: QuotaBudgetScope
+  limitMicros?: number
+  usedMicros: number
+  currency: string
+  resetAt?: number
+  capturedAt: number
+  revision: number
+  status: BillingSnapshotStatus
+  digest: string
+}
+
+export interface BillingSyncError {
+  code: string
+  message: string
+  at: number
+  retryable: boolean
+}
+
+export const billingSyncStatuses = ["succeeded", "partial", "failed", "skipped"] as const
+export type BillingSyncStatus = (typeof billingSyncStatuses)[number]
+
+export interface BillingSyncResult {
+  id: string
+  sourceId: string
+  providerId: string
+  idempotencyKey: string
+  startedAt: number
+  completedAt: number
+  status: BillingSyncStatus
+  priceSnapshotIds: string[]
+  quotaSnapshotIds: string[]
+  reconciliationIds: string[]
+  errors: BillingSyncError[]
+  sourceRevision: number
+  digest: string
+}
+
+export const billingReconciliationStatuses = ["matched", "variance", "unavailable", "pending"] as const
+export type BillingReconciliationStatus = (typeof billingReconciliationStatuses)[number]
+
+export interface BillingReconciliationRecord {
+  id: string
+  sourceId: string
+  providerId: string
+  requestId?: string
+  usageId?: string
+  periodStart: number
+  periodEnd: number
+  expectedCostMicros?: number
+  billedCostMicros?: number
+  deltaMicros?: number
+  currency: string
+  usageCount: number
+  status: BillingReconciliationStatus
+  sourceRevision: number
+  at: number
+  digest: string
+}
+
+export interface BillingBudgetAlert {
+  id: string
+  budgetId: string
+  sourceId?: string
+  providerId?: string
+  modelProfileId?: string
+  status: BudgetAlertStatus
+  usedMicros?: number
+  limitMicros?: number
+  remainingMicros?: number
+  thresholdMicros?: number
+  currency: string
+  at: number
+  digest: string
+}
+
+export interface BillingRefreshInput {
+  sourceId: string
+  idempotencyKey?: string
+  at?: number
+  priceSnapshots?: BillingPriceSnapshot[]
+  quotaSnapshots?: BillingQuotaSnapshot[]
+  reconciliations?: BillingReconciliationRecord[]
+  errors?: BillingSyncError[]
+}
+
+/** Runtime-only adapter. Credentials stay inside the adapter and are never persisted or sent over IPC. */
+export type BillingSourceAdapter = (
+  source: BillingSourceProfile,
+  request: BillingRefreshInput,
+) => Promise<Pick<BillingRefreshInput, "priceSnapshots" | "quotaSnapshots" | "reconciliations" | "errors">>
 
 export const costSettlementStatuses = ["estimated", "settled", "unavailable", "rejected"] as const
 export type CostSettlementStatus = (typeof costSettlementStatuses)[number]
@@ -224,6 +371,12 @@ export interface ModelAccessState {
   pricings: ProviderPricing[]
   budgets: QuotaBudget[]
   settlements: CostSettlement[]
+  billingSources: BillingSourceProfile[]
+  billingPriceSnapshots: BillingPriceSnapshot[]
+  billingQuotaSnapshots: BillingQuotaSnapshot[]
+  billingSyncs: BillingSyncResult[]
+  billingReconciliations: BillingReconciliationRecord[]
+  billingBudgetAlerts: BillingBudgetAlert[]
   healthEvents: ProviderHealthEvent[]
   routes: ModelRouteDecision[]
 }

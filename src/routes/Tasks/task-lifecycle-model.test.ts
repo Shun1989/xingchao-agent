@@ -184,6 +184,34 @@ test("taskObservation exposes route fallback, quota health and cost summaries", 
               status: "estimated",
             },
           ],
+          billingSync: {
+            status: "partial",
+            source: "provider-billing",
+            at: 30,
+            recordCount: 3,
+            message: "1 个同步错误",
+          },
+          budgetAlerts: [
+            {
+              id: "alert-1",
+              providerId: "p1",
+              severity: "warning",
+              status: "warning",
+              reason: "budget-near-limit",
+              remaining: 1,
+              limit: 10,
+              ratio: 0.9,
+            },
+          ],
+          reconciliation: {
+            status: "variance",
+            usageCount: 2,
+            settlementCount: 1,
+            unsettledCount: 1,
+            estimatedCount: 1,
+            discrepancy: 0.12,
+            currency: "USD",
+          },
         },
       },
     }),
@@ -200,5 +228,12 @@ test("taskObservation exposes route fallback, quota health and cost summaries", 
   expect(observation.modelAccess?.prices[0]).toMatchObject({ version: "2027-01-14", status: "verified" })
   expect(observation.modelAccess?.budgets[0]).toMatchObject({ remaining: 9.58, status: "available" })
   expect(observation.modelAccess?.settlements[0]).toMatchObject({ status: "estimated", amount: 0.42 })
+  expect(observation.modelAccess?.billingSync).toMatchObject({ status: "partial", recordCount: 3 })
+  expect(observation.modelAccess?.budgetAlerts[0]).toMatchObject({ severity: "warning", ratio: 0.9 })
+  expect(observation.modelAccess?.reconciliation).toMatchObject({
+    status: "variance",
+    unsettledCount: 1,
+    discrepancy: 0.12,
+  })
   expect(JSON.stringify(observation)).not.toMatch(/[A-Z]:\\|bearer|api[_-]?key/iu)
 })

@@ -7,6 +7,13 @@ import type {
   ModelRouteCandidate,
   ModelRouteDecision,
   ModelUsageRecord,
+  BillingBudgetAlert,
+  BillingPriceSnapshot,
+  BillingQuotaSnapshot,
+  BillingReconciliationRecord,
+  BillingRefreshInput,
+  BillingSourceProfile,
+  BillingSyncResult,
   CostSettlement,
   ProviderPricing,
   QuotaBudget,
@@ -29,6 +36,12 @@ export const ModelAccessService = defineService<{
     listAgents(): Promise<AgentProfile[]>
     listPolicies(): Promise<PolicyRule[]>
     listRequests(taskId?: string): Promise<ModelRequestRecord[]>
+    listBillingSources(providerId?: string): Promise<BillingSourceProfile[]>
+    listBillingPriceSnapshots(sourceId?: string, providerId?: string): Promise<BillingPriceSnapshot[]>
+    listBillingQuotaSnapshots(sourceId?: string, providerId?: string): Promise<BillingQuotaSnapshot[]>
+    listBillingSyncs(sourceId?: string, providerId?: string): Promise<BillingSyncResult[]>
+    listBillingReconciliations(providerId?: string, requestId?: string): Promise<BillingReconciliationRecord[]>
+    listBillingBudgetAlerts(budgetId?: string, status?: BillingBudgetAlert["status"]): Promise<BillingBudgetAlert[]>
     listPricings(providerId?: string, modelProfileId?: string): Promise<ProviderPricing[]>
     listBudgets(providerId?: string, modelProfileId?: string, taskId?: string): Promise<QuotaBudget[]>
     listSettlements(taskId?: string, requestId?: string): Promise<CostSettlement[]>
@@ -39,6 +52,7 @@ export const ModelAccessService = defineService<{
     upsertModel(profile: ModelProfile): Promise<ModelProfile>
     upsertAgent(profile: AgentProfile): Promise<AgentProfile>
     upsertPolicy(rule: PolicyRule): Promise<PolicyRule>
+    upsertBillingSource(source: BillingSourceProfile): Promise<BillingSourceProfile>
     upsertPricing(pricing: ProviderPricing): Promise<ProviderPricing>
     upsertBudget(budget: QuotaBudget): Promise<QuotaBudget>
     evaluate(action: string, resource: string, agentProfileId?: string): Promise<ModelAccessDecision>
@@ -53,6 +67,8 @@ export const ModelAccessService = defineService<{
     }): Promise<QuotaBudgetCheck>
     settleUsage(input: SettleUsageInput): Promise<CostSettlement>
     recordSettlement(settlement: CostSettlement): Promise<CostSettlement>
+    refreshBilling(input: BillingRefreshInput): Promise<BillingSyncResult>
+    recordBillingReconciliation(record: BillingReconciliationRecord): Promise<BillingReconciliationRecord>
     recordHealth(event: ProviderHealthEvent): Promise<ProviderHealthEvent>
     route(input: {
       taskId?: string
@@ -68,6 +84,12 @@ export const ModelAccessService = defineService<{
   listAgents: true,
   listPolicies: true,
   listRequests: true,
+  listBillingSources: true,
+  listBillingPriceSnapshots: true,
+  listBillingQuotaSnapshots: true,
+  listBillingSyncs: true,
+  listBillingReconciliations: true,
+  listBillingBudgetAlerts: true,
   listPricings: true,
   listBudgets: true,
   listSettlements: true,
@@ -78,6 +100,7 @@ export const ModelAccessService = defineService<{
   upsertModel: true,
   upsertAgent: true,
   upsertPolicy: true,
+  upsertBillingSource: true,
   upsertPricing: true,
   upsertBudget: true,
   evaluate: true,
@@ -86,6 +109,8 @@ export const ModelAccessService = defineService<{
   checkBudget: true,
   settleUsage: true,
   recordSettlement: true,
+  refreshBilling: true,
+  recordBillingReconciliation: true,
   recordHealth: true,
   route: true,
 })

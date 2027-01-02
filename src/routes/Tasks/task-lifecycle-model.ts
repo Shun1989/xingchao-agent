@@ -225,6 +225,41 @@ export interface TaskModelAccessSettlement {
   reason?: string
 }
 
+export interface TaskModelAccessBillingSync {
+  status: string
+  source?: string
+  at?: number
+  recordCount?: number
+  providerCount?: number
+  message?: string
+}
+
+export interface TaskModelAccessBudgetAlert {
+  id: string
+  providerId?: string
+  modelId?: string
+  scope?: string
+  severity?: string
+  status?: string
+  reason?: string
+  remaining?: number
+  limit?: number
+  ratio?: number
+}
+
+export interface TaskModelAccessReconciliation {
+  status: string
+  usageCount?: number
+  settlementCount?: number
+  unsettledCount?: number
+  estimatedCount?: number
+  rejectedCount?: number
+  discrepancy?: number
+  currency?: string
+  source?: string
+  message?: string
+}
+
 export interface TaskModelAccessSnapshot {
   providers: TaskModelAccessProvider[]
   models: TaskModelAccessModel[]
@@ -236,6 +271,9 @@ export interface TaskModelAccessSnapshot {
   prices: TaskModelAccessPrice[]
   budgets: TaskModelAccessBudget[]
   settlements: TaskModelAccessSettlement[]
+  billingSync?: TaskModelAccessBillingSync
+  budgetAlerts: TaskModelAccessBudgetAlert[]
+  reconciliation?: TaskModelAccessReconciliation
 }
 
 export interface TaskObservationSnapshot {
@@ -617,6 +655,62 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
             } satisfies TaskModelAccessSettlement,
           ]
         }),
+        billingSync: (() => {
+          const item = recordObject(modelRaw.billingSync ?? modelRaw.billing ?? modelRaw.billingSnapshot)
+          if (!item) return undefined
+          return {
+            status: observationText(item.status) ?? "unavailable",
+            ...(observationText(item.source) ? { source: observationText(item.source) } : {}),
+            ...(typeof item.at === "number"
+              ? { at: item.at }
+              : typeof item.syncedAt === "number"
+                ? { at: item.syncedAt }
+                : {}),
+            ...(typeof item.recordCount === "number" ? { recordCount: item.recordCount } : {}),
+            ...(typeof item.providerCount === "number" ? { providerCount: item.providerCount } : {}),
+            ...(observationText(item.message ?? item.reason)
+              ? { message: observationText(item.message ?? item.reason) }
+              : {}),
+          } satisfies TaskModelAccessBillingSync
+        })(),
+        budgetAlerts: (Array.isArray(modelRaw.budgetAlerts) ? modelRaw.budgetAlerts : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `budget-alert-${index + 1}`,
+              ...(observationText(item.providerId) ? { providerId: observationText(item.providerId) } : {}),
+              ...(observationText(item.modelId) ? { modelId: observationText(item.modelId) } : {}),
+              ...(observationText(item.scope) ? { scope: observationText(item.scope) } : {}),
+              ...(observationText(item.severity) ? { severity: observationText(item.severity) } : {}),
+              ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
+              ...(observationText(item.reason) ? { reason: observationText(item.reason) } : {}),
+              ...(typeof item.remaining === "number" ? { remaining: item.remaining } : {}),
+              ...(typeof item.limit === "number" ? { limit: item.limit } : {}),
+              ...(typeof item.ratio === "number" ? { ratio: item.ratio } : {}),
+            } satisfies TaskModelAccessBudgetAlert,
+          ]
+        }),
+        reconciliation: (() => {
+          const item = recordObject(
+            modelRaw.reconciliation ?? modelRaw.billingReconciliation ?? modelRaw.costReconciliation,
+          )
+          if (!item) return undefined
+          return {
+            status: observationText(item.status) ?? "unavailable",
+            ...(typeof item.usageCount === "number" ? { usageCount: item.usageCount } : {}),
+            ...(typeof item.settlementCount === "number" ? { settlementCount: item.settlementCount } : {}),
+            ...(typeof item.unsettledCount === "number" ? { unsettledCount: item.unsettledCount } : {}),
+            ...(typeof item.estimatedCount === "number" ? { estimatedCount: item.estimatedCount } : {}),
+            ...(typeof item.rejectedCount === "number" ? { rejectedCount: item.rejectedCount } : {}),
+            ...(typeof item.discrepancy === "number" ? { discrepancy: item.discrepancy } : {}),
+            ...(observationText(item.currency) ? { currency: observationText(item.currency) } : {}),
+            ...(observationText(item.source) ? { source: observationText(item.source) } : {}),
+            ...(observationText(item.message ?? item.reason)
+              ? { message: observationText(item.message ?? item.reason) }
+              : {}),
+          } satisfies TaskModelAccessReconciliation
+        })(),
       }
     : undefined
   const relationshipReview = reviewRaw

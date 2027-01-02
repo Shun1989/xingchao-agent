@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.37 · 软件行为审查
+# 星潮航局 0.1.0-beta.38 · 软件行为审查
 
-测试开始时间为 2027-01-02T01:10:42.555Z。应有 415 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-02T01:55:40.862Z。应有 417 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 745 个问题，覆盖 54 个领域、233 个测试文件。通过 745 项，失败 0 项，未执行或未匹配 0 项。共匹配 751 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 751 个问题，覆盖 60 个领域、234 个测试文件。通过 751 项，失败 0 项，未执行或未匹配 0 项。共匹配 757 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3350 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3359 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `d6cedeffdd45d87d51bc44b3e485a77a98bb735f129ac00eb7c71429e9cdd69c`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `ccebf33e108578cf960ece7f829eaaeb02c3eb7a8d9a136d4dea45b6364bd5dd`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -64,6 +64,12 @@
 - G1 价格版本与整数结算　1 / 1
 - G1 额度预算阻断　1 / 1
 - G1 任务中心成本投影　1 / 1
+- G1 billing source 快照规范化　1 / 1
+- G1 billing source 错误边界　1 / 1
+- G1 定时刷新　1 / 1
+- G1 版本化同步与预警　1 / 1
+- G1 同步失败留痕　1 / 1
+- G1 billing 对账　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -930,15 +936,15 @@
 
 ## G1 Provider/Model/Agent 合同
 
-- **XC735 · 通过**　能否持久化 Provider、Model 和 Agent Profile 并绑定模型能力？ [测试 L74](../../electron/xingchao/model-access.test.ts#L74)　persists provider, model and agent contracts
+- **XC735 · 通过**　能否持久化 Provider、Model 和 Agent Profile 并绑定模型能力？ [测试 L86](../../electron/xingchao/model-access.test.ts#L86)　persists provider, model and agent contracts
 
 ## G1 统一策略引擎
 
-- **XC736 · 通过**　策略能否按 action/resource 匹配并保留最后匹配规则？ [测试 L81](../../electron/xingchao/model-access.test.ts#L81)　evaluates last matching policy by action and resource
+- **XC736 · 通过**　策略能否按 action/resource 匹配并保留最后匹配规则？ [测试 L93](../../electron/xingchao/model-access.test.ts#L93)　evaluates last matching policy by action and resource
 
 ## G1 模型请求账本
 
-- **XC737 · 通过**　模型请求能否记录状态并拒绝敏感路径和凭证类内容？ [测试 L95](../../electron/xingchao/model-access.test.ts#L95)　records a request ledger and keeps sensitive values out
+- **XC737 · 通过**　模型请求能否记录状态并拒绝敏感路径和凭证类内容？ [测试 L107](../../electron/xingchao/model-access.test.ts#L107)　records a request ledger and keeps sensitive values out
 
 ## G1 任务中心模型接入投影
 
@@ -946,7 +952,7 @@
 
 ## G1 路由故障额度成本账本
 
-- **XC739 · 通过**　路由能否绕过认证、额度和供应商故障，并记录健康与成本使用？ [测试 L160](../../electron/xingchao/model-access.test.ts#L160)　routes around auth, quota and provider failures and records health and usage
+- **XC739 · 通过**　路由能否绕过认证、额度和供应商故障，并记录健康与成本使用？ [测试 L172](../../electron/xingchao/model-access.test.ts#L172)　routes around auth, quota and provider failures and records health and usage
 
 ## G1 真实 token usage 提取
 
@@ -962,12 +968,36 @@
 
 ## G1 价格版本与整数结算
 
-- **XC743 · 通过**　能否按生效中的供应商价格版本用整数微单位计算 input/output/total 成本并幂等回放？ [测试 L205](../../electron/xingchao/model-access.test.ts#L205)　selects the effective price version and settles integer token costs
+- **XC743 · 通过**　能否按生效中的供应商价格版本用整数微单位计算 input/output/total 成本并幂等回放？ [测试 L217](../../electron/xingchao/model-access.test.ts#L217)　selects the effective price version and settles integer token costs
 
 ## G1 额度预算阻断
 
-- **XC744 · 通过**　结算是否按供应商预算检查、累计已用额度并在超额后阻断？ [测试 L279](../../electron/xingchao/model-access.test.ts#L279)　checks and consumes provider budgets atomically
+- **XC744 · 通过**　结算是否按供应商预算检查、累计已用额度并在超额后阻断？ [测试 L291](../../electron/xingchao/model-access.test.ts#L291)　checks and consumes provider budgets atomically
 
 ## G1 任务中心成本投影
 
 - **XC745 · 通过**　任务中心能否展示 token 质量、价格版本、预算和结算状态且不泄露敏感信息？ [测试 L132](../../src/routes/Tasks/task-lifecycle-model.test.ts#L132)　taskObservation exposes route fallback, quota health and cost summaries
+
+## G1 billing source 快照规范化
+
+- **XC746 · 通过**　供应商 billing endpoint 能否规范化价格、额度和对账快照并阻止凭证进入结果？ [测试 L21](../../electron/xingchao/billing-source.test.ts#L21)　normalizes provider snapshots without returning the credential
+
+## G1 billing source 错误边界
+
+- **XC747 · 通过**　认证缺失和无效响应能否保留 unavailable 错误而不伪造同步成功？ [测试 L70](../../electron/xingchao/billing-source.test.ts#L70)　keeps authentication and malformed responses unavailable
+
+## G1 定时刷新
+
+- **XC748 · 通过**　启用且到期的 billing source 能否定时刷新，同时跳过禁用和未到期来源？ [测试 L90](../../electron/xingchao/billing-source.test.ts#L90)　refreshes due sources once and skips disabled or in-flight sources
+
+## G1 版本化同步与预警
+
+- **XC749 · 通过**　价格/额度快照能否物化为版本化账本、预算预警并对重复同步幂等？ [测试 L417](../../electron/xingchao/model-access.test.ts#L417)　refreshes versioned billing snapshots into pricing, quota and warning records idempotently
+
+## G1 同步失败留痕
+
+- **XC750 · 通过**　供应商错误、空响应和认证阻断能否保留同步失败原因且不生成伪造账单？ [测试 L480](../../electron/xingchao/model-access.test.ts#L480)　preserves sync errors and never fabricates a billing response
+
+## G1 billing 对账
+
+- **XC751 · 通过**　账单对账记录能否按来源绑定、保留差异并幂等回放？ [测试 L582](../../electron/xingchao/model-access.test.ts#L582)　keeps billing reconciliation records idempotent and source-bound

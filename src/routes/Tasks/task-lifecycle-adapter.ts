@@ -257,26 +257,36 @@ async function modelAccessObservation(service: ConnectionClientService<ModelAcce
     service.invoke("listRoutes", taskId),
   ])
   const dynamicState = state as unknown as Record<string, unknown>
-  const dynamicRecords = (...keys: string[]): Record<string, unknown>[] => {
+  const dynamicRecordsAll = (...keys: string[]): Record<string, unknown>[] =>
+    keys.flatMap((key) => {
+      const value = dynamicState[key]
+      return Array.isArray(value)
+        ? value.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+        : []
+    })
+  const dynamicRecord = (...keys: string[]): Record<string, unknown> | undefined => {
     for (const key of keys) {
       const value = dynamicState[key]
-      if (Array.isArray(value))
-        return value.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+      if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>
     }
-    return []
+    return undefined
   }
-  const prices = dynamicRecords("pricings", "prices", "pricing", "priceCatalog").map((item) => ({
-    ...item,
-    ...(typeof item.modelProfileId === "string" && item.modelId === undefined ? { modelId: item.modelProfileId } : {}),
-    ...(typeof item.revision === "number" && item.version === undefined ? { version: `r${item.revision}` } : {}),
-    ...(typeof item.inputMicrosPerToken === "number" && item.inputPerMillion === undefined
-      ? { inputPerMillion: item.inputMicrosPerToken }
-      : {}),
-    ...(typeof item.outputMicrosPerToken === "number" && item.outputPerMillion === undefined
-      ? { outputPerMillion: item.outputMicrosPerToken }
-      : {}),
-  }))
-  const budgets = dynamicRecords("budgets", "quotaBudgets", "budgetLedger")
+  const prices = dynamicRecordsAll("pricings", "prices", "pricing", "priceCatalog", "billingPriceSnapshots").map(
+    (item) => ({
+      ...item,
+      ...(typeof item.modelProfileId === "string" && item.modelId === undefined
+        ? { modelId: item.modelProfileId }
+        : {}),
+      ...(typeof item.revision === "number" && item.version === undefined ? { version: `r${item.revision}` } : {}),
+      ...(typeof item.inputMicrosPerToken === "number" && item.inputPerMillion === undefined
+        ? { inputPerMillion: item.inputMicrosPerToken }
+        : {}),
+      ...(typeof item.outputMicrosPerToken === "number" && item.outputPerMillion === undefined
+        ? { outputPerMillion: item.outputMicrosPerToken }
+        : {}),
+    }),
+  )
+  const budgets = dynamicRecordsAll("budgets", "quotaBudgets", "budgetLedger", "billingQuotaSnapshots")
   const normalizedBudgets = budgets.map((item) => ({
     ...item,
     ...(typeof item.limitMicros === "number" && item.limit === undefined ? { limit: item.limitMicros } : {}),
@@ -285,13 +295,185 @@ async function modelAccessObservation(service: ConnectionClientService<ModelAcce
       ? { remaining: Math.max(0, item.limitMicros - item.usedMicros) }
       : {}),
   }))
-  const settlements = dynamicRecords("settlements", "costSettlements", "settlementLedger").map((item) => ({
+  const settlementRecords = dynamicRecordsAll("settlements", "costSettlements", "settlementLedger")
+  const settlements = settlementRecords.map((item) => ({
     ...item,
     ...(typeof item.modelProfileId === "string" && item.modelId === undefined ? { modelId: item.modelProfileId } : {}),
     ...(typeof item.totalCostMicros === "number" && item.amount === undefined
       ? { amount: item.totalCostMicros / 1_000_000 }
       : {}),
   }))
+  const explicitBudgetAlerts = dynamicRecordsAll(
+    "billingBudgetAlerts",
+    "budgetAlerts",
+    "budgetWarnings",
+    "budgetAlertLedger",
+  )
+  const normalizedExplicitBudgetAlerts = explicitBudgetAlerts.map((item, index) => {
+    const limit =
+      typeof item.limit === "number" ? item.limit : typeof item.limitMicros === "number" ? item.limitMicros : undefined
+    const remaining =
+      typeof item.remaining === "number"
+        ? item.remaining
+        : typeof item.remainingMicros === "number"
+          ? item.remainingMicros
+          : undefined
+    const status = typeof item.status === "string" ? item.status : undefined
+    return {
+      id: typeof item.id === "string" ? item.id : `budget-alert-${index + 1}`,
+      ...(typeof item.providerId === "string" ? { providerId: item.providerId } : {}),
+      ...(typeof item.modelId === "string"
+        ? { modelId: item.modelId }
+        : typeof item.modelProfileId === "string"
+          ? { modelId: item.modelProfileId }
+          : {}),
+      ...(typeof item.scope === "string" ? { scope: item.scope } : {}),
+      ...(typeof item.severity === "string" ? { severity: item.severity } : status ? { severity: status } : {}),
+      ...(status ? { status } : {}),
+      ...(typeof item.reason === "string" ? { reason: item.reason } : {}),
+      ...(remaining !== undefined ? { remaining } : {}),
+      ...(limit !== undefined ? { limit } : {}),
+      ...(remaining !== undefined && limit !== undefined && limit > 0 ? { ratio: 1 - remaining / limit } : {}),
+    }
+  })
+  const budgetAlerts = explicitBudgetAlerts.length
+    ? normalizedExplicitBudgetAlerts
+    : budgets.flatMap((item, index) => {
+        const limit =
+          typeof item.limit === "number"
+            ? item.limit
+            : typeof item.limitMicros === "number"
+              ? item.limitMicros
+              : undefined
+        const used =
+          typeof item.used === "number" ? item.used : typeof item.usedMicros === "number" ? item.usedMicros : undefined
+        const status = typeof item.status === "string" ? item.status : undefined
+        const ratio = limit && limit > 0 && used !== undefined ? used / limit : undefined
+        const severity =
+          status === "exhausted" || (ratio !== undefined && ratio >= 1)
+            ? "critical"
+            : status === "unknown" || (ratio !== undefined && ratio >= 0.8)
+              ? "warning"
+              : undefined
+        if (!severity) return []
+        return [
+          {
+            id: typeof item.id === "string" ? `budget-alert-${item.id}` : `budget-alert-${index + 1}`,
+            ...(typeof item.providerId === "string" ? { providerId: item.providerId } : {}),
+            ...(typeof item.modelProfileId === "string" ? { modelId: item.modelProfileId } : {}),
+            ...(typeof item.scope === "string" ? { scope: item.scope } : {}),
+            severity,
+            ...(status ? { status } : {}),
+            reason:
+              status === "exhausted"
+                ? "budget-exhausted"
+                : status === "unknown"
+                  ? "budget-unknown"
+                  : "budget-near-limit",
+            ...(limit !== undefined ? { limit } : {}),
+            ...(used !== undefined && limit !== undefined ? { remaining: Math.max(0, limit - used), ratio } : {}),
+          },
+        ]
+      })
+  const billingSyncRecords = dynamicRecordsAll("billingSyncs", "billingSyncResults")
+  const billingSyncRecord =
+    billingSyncRecords.at(-1) ?? dynamicRecord("billingSync", "billingSynchronization", "billingSnapshot", "billing")
+  const billingSync = billingSyncRecord
+    ? {
+        status: typeof billingSyncRecord.status === "string" ? billingSyncRecord.status : "unavailable",
+        ...(typeof billingSyncRecord.source === "string"
+          ? { source: billingSyncRecord.source }
+          : typeof billingSyncRecord.sourceId === "string"
+            ? { source: billingSyncRecord.sourceId }
+            : {}),
+        ...(typeof billingSyncRecord.at === "number"
+          ? { at: billingSyncRecord.at }
+          : typeof billingSyncRecord.syncedAt === "number"
+            ? { at: billingSyncRecord.syncedAt }
+            : typeof billingSyncRecord.completedAt === "number"
+              ? { at: billingSyncRecord.completedAt }
+              : {}),
+        ...(typeof billingSyncRecord.recordCount === "number"
+          ? { recordCount: billingSyncRecord.recordCount }
+          : Array.isArray(billingSyncRecord.priceSnapshotIds) || Array.isArray(billingSyncRecord.quotaSnapshotIds)
+            ? {
+                recordCount:
+                  (Array.isArray(billingSyncRecord.priceSnapshotIds) ? billingSyncRecord.priceSnapshotIds.length : 0) +
+                  (Array.isArray(billingSyncRecord.quotaSnapshotIds) ? billingSyncRecord.quotaSnapshotIds.length : 0),
+              }
+            : {}),
+        ...(typeof billingSyncRecord.providerCount === "number"
+          ? { providerCount: billingSyncRecord.providerCount }
+          : typeof billingSyncRecord.providerId === "string"
+            ? { providerCount: 1 }
+            : {}),
+        ...(Array.isArray(billingSyncRecord.errors) && billingSyncRecord.errors.length > 0
+          ? { message: `${billingSyncRecord.errors.length} 个同步错误` }
+          : typeof billingSyncRecord.message === "string"
+            ? { message: billingSyncRecord.message }
+            : typeof billingSyncRecord.reason === "string"
+              ? { message: billingSyncRecord.reason }
+              : {}),
+      }
+    : {
+        status: "unavailable",
+        source: "unavailable",
+        recordCount: settlements.length,
+      }
+  const reconciliationRecords = dynamicRecordsAll(
+    "billingReconciliations",
+    "reconciliations",
+    "billingReconciliation",
+    "costReconciliation",
+  )
+  const reconciliationRecord = dynamicRecord("reconciliation", "billingReconciliation", "costReconciliation")
+  const latestReconciliation = reconciliationRecords.at(-1)
+  const settlementUsageIds = new Set(
+    settlementRecords.flatMap((item) => (typeof item.usageId === "string" ? [item.usageId] : [])),
+  )
+  const unsettledCount = usage.filter((item) => !item.settlementId && !settlementUsageIds.has(item.id)).length
+  const estimatedCount = settlementRecords.filter((item) => item.status === "estimated").length
+  const rejectedCount = settlementRecords.filter((item) => item.status === "rejected").length
+  const reconciled = latestReconciliation ?? reconciliationRecord
+  const reconciliation = reconciled
+    ? {
+        status: typeof reconciled.status === "string" ? reconciled.status : "unavailable",
+        ...(typeof reconciled.usageCount === "number" ? { usageCount: reconciled.usageCount } : {}),
+        ...(typeof reconciled.settlementCount === "number" ? { settlementCount: reconciled.settlementCount } : {}),
+        ...(typeof reconciled.unsettledCount === "number" ? { unsettledCount: reconciled.unsettledCount } : {}),
+        ...(typeof reconciled.estimatedCount === "number" ? { estimatedCount: reconciled.estimatedCount } : {}),
+        ...(typeof reconciled.rejectedCount === "number" ? { rejectedCount: reconciled.rejectedCount } : {}),
+        ...(typeof reconciled.discrepancy === "number"
+          ? { discrepancy: reconciled.discrepancy }
+          : typeof reconciled.deltaMicros === "number"
+            ? { discrepancy: (reconciled.deltaMicros as number) / 1_000_000 }
+            : {}),
+        ...(typeof reconciled.currency === "string" ? { currency: reconciled.currency } : {}),
+        ...(typeof reconciled.source === "string"
+          ? { source: reconciled.source }
+          : typeof reconciled.sourceId === "string"
+            ? { source: reconciled.sourceId }
+            : {}),
+        ...(typeof reconciled.message === "string" ? { message: reconciled.message } : {}),
+      }
+    : {
+        status:
+          usage.length === 0 && settlements.length === 0
+            ? "unavailable"
+            : rejectedCount > 0
+              ? "rejected"
+              : unsettledCount > 0
+                ? "pending"
+                : estimatedCount > 0
+                  ? "estimated"
+                  : "settled",
+        usageCount: usage.length,
+        settlementCount: settlements.length,
+        unsettledCount,
+        estimatedCount,
+        rejectedCount,
+        source: "local-ledger",
+      }
   return {
     providers: state.providers.map((provider) => ({
       id: provider.id,
@@ -372,6 +554,9 @@ async function modelAccessObservation(service: ConnectionClientService<ModelAcce
     prices: prices.slice(-8).reverse(),
     budgets: normalizedBudgets.slice(-8).reverse(),
     settlements: settlements.slice(-8).reverse(),
+    billingSync,
+    budgetAlerts: budgetAlerts.slice(-8).reverse(),
+    reconciliation,
   }
 }
 

@@ -1,5 +1,8 @@
 import type {
   AgentProfile,
+  BillingPriceSnapshot,
+  BillingQuotaSnapshot,
+  BillingReconciliationRecord,
   CostSettlement,
   ModelAccessState,
   ModelProfile,
@@ -49,7 +52,7 @@ const agent: AgentProfile = {
   revision: 1,
   updatedAt: 1,
 }
-function fixture() {
+function fixture(options: ConstructorParameters<typeof ModelAccessManager>[1] = {}) {
   let state: ModelAccessState = {
     version: 1,
     providers: [],
@@ -61,13 +64,22 @@ function fixture() {
     pricings: [],
     budgets: [],
     settlements: [],
+    billingSources: [],
+    billingPriceSnapshots: [],
+    billingQuotaSnapshots: [],
+    billingSyncs: [],
+    billingReconciliations: [],
+    billingBudgetAlerts: [],
     healthEvents: [],
     routes: [],
   }
-  const manager = new ModelAccessManager({
-    read: async () => structuredClone(state),
-    write: async (value) => void (state = structuredClone(value)),
-  })
+  const manager = new ModelAccessManager(
+    {
+      read: async () => structuredClone(state),
+      write: async (value) => void (state = structuredClone(value)),
+    },
+    options,
+  )
   return { manager, read: () => state }
 }
 describe("ModelAccessManager", () => {
@@ -401,5 +413,204 @@ describe("ModelAccessManager", () => {
     await expect(manager.recordSettlement({ ...value, id: "settlement-bad", totalCostMicros: 14 })).resolves.toEqual(
       value,
     )
+  })
+  it("refreshes versioned billing snapshots into pricing, quota and warning records idempotently", async () => {
+    const { manager } = fixture()
+    await manager.upsertProvider(provider)
+    await manager.upsertModel(model)
+    await manager.upsertBillingSource({
+      id: "billing-local",
+      providerId: provider.id,
+      displayName: "Local billing adapter",
+      kind: "provider-api",
+      status: "available",
+      revision: 2,
+      updatedAt: 10,
+    })
+    const price: BillingPriceSnapshot = {
+      id: "price-snapshot-1",
+      sourceId: "billing-local",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      currency: "USD",
+      inputMicrosPerToken: 2,
+      outputMicrosPerToken: 4,
+      effectiveAt: 1,
+      capturedAt: 10,
+      revision: 3,
+      status: "accepted",
+      digest: "a".repeat(64),
+    }
+    const quota: BillingQuotaSnapshot = {
+      id: "quota-snapshot-1",
+      sourceId: "billing-local",
+      budgetId: "provider-budget",
+      providerId: provider.id,
+      scope: "provider",
+      limitMicros: 1_000,
+      usedMicros: 850,
+      currency: "USD",
+      capturedAt: 10,
+      revision: 4,
+      status: "accepted",
+      digest: "b".repeat(64),
+    }
+    const input = {
+      sourceId: "billing-local",
+      idempotencyKey: "refresh-1",
+      at: 10,
+      priceSnapshots: [price],
+      quotaSnapshots: [quota],
+    }
+    const result = await manager.refreshBilling(input)
+    expect(result).toMatchObject({ status: "succeeded", priceSnapshotIds: [price.id], quotaSnapshotIds: [quota.id] })
+    expect(await manager.refreshBilling(input)).toEqual(result)
+    expect(await manager.listBillingSyncs("billing-local")).toHaveLength(1)
+    expect(await manager.listBillingPriceSnapshots("billing-local")).toEqual([price])
+    expect(await manager.listPricings(provider.id, model.id)).toMatchObject([
+      { billingSourceId: "billing-local", snapshotId: price.id, inputMicrosPerToken: 2 },
+    ])
+    expect(await manager.listBudgets(provider.id)).toMatchObject([
+      { id: "provider-budget", usedMicros: 850, alertStatus: "warning" },
+    ])
+    expect(await manager.listBillingBudgetAlerts("provider-budget")).toMatchObject([
+      { status: "warning", remainingMicros: 150, thresholdMicros: 800 },
+    ])
+  })
+  it("preserves sync errors and never fabricates a billing response", async () => {
+    const { manager } = fixture()
+    await manager.upsertProvider(provider)
+    await manager.upsertBillingSource({
+      id: "billing-degraded",
+      providerId: provider.id,
+      displayName: "Degraded billing adapter",
+      kind: "gateway-billing",
+      status: "degraded",
+      revision: 1,
+      updatedAt: 1,
+    })
+    const partial = await manager.refreshBilling({
+      sourceId: "billing-degraded",
+      idempotencyKey: "refresh-error",
+      at: 20,
+      priceSnapshots: [
+        {
+          id: "partial-price",
+          sourceId: "billing-degraded",
+          providerId: provider.id,
+          currency: "USD",
+          inputMicrosPerToken: 1,
+          outputMicrosPerToken: 1,
+          effectiveAt: 20,
+          capturedAt: 20,
+          revision: 1,
+          status: "accepted",
+          digest: "e".repeat(64),
+        },
+      ],
+      errors: [{ code: "timeout", message: "billing gateway unavailable", at: 20, retryable: true }],
+    })
+    expect(partial).toMatchObject({ status: "partial", errors: [{ code: "timeout" }] })
+    const empty = await manager.refreshBilling({
+      sourceId: "billing-degraded",
+      idempotencyKey: "refresh-empty",
+      at: 21,
+    })
+    expect(empty).toMatchObject({ status: "failed", errors: [{ code: "empty-response" }] })
+    await manager.upsertBillingSource({
+      id: "billing-auth",
+      providerId: provider.id,
+      displayName: "Auth required billing adapter",
+      kind: "provider-api",
+      status: "needs-auth",
+      revision: 1,
+      updatedAt: 1,
+    })
+    const blocked = await manager.refreshBilling({ sourceId: "billing-auth", idempotencyKey: "refresh-auth", at: 22 })
+    expect(blocked).toMatchObject({ status: "failed", errors: [{ code: "source-needs-auth" }] })
+    await expect(
+      manager.refreshBilling({
+        sourceId: "billing-degraded",
+        idempotencyKey: "refresh-sensitive",
+        errors: [{ code: "bad", message: "bearer token leaked", at: 23, retryable: false }],
+      }),
+    ).rejects.toThrow()
+  })
+  it("accepts a runtime billing adapter without persisting its credentials or response secrets", async () => {
+    let calls = 0
+    const { manager } = fixture({
+      billingSourceAdapter: async (source) => {
+        calls += 1
+        return {
+          priceSnapshots: [
+            {
+              id: "adapter-price",
+              sourceId: source.id,
+              providerId: source.providerId,
+              currency: "USD",
+              inputMicrosPerToken: 1,
+              outputMicrosPerToken: 1,
+              effectiveAt: 30,
+              capturedAt: 30,
+              revision: 1,
+              status: "accepted" as const,
+              digest: "f".repeat(64),
+            },
+          ],
+        }
+      },
+    })
+    await manager.upsertProvider(provider)
+    await manager.upsertBillingSource({
+      id: "billing-adapter",
+      providerId: provider.id,
+      displayName: "Injected adapter",
+      kind: "provider-api",
+      status: "available",
+      revision: 1,
+      updatedAt: 1,
+    })
+    const result = await manager.refreshBilling({
+      sourceId: "billing-adapter",
+      idempotencyKey: "adapter-refresh",
+      at: 30,
+    })
+    expect(result.status).toBe("succeeded")
+    expect(calls).toBe(1)
+    expect(JSON.stringify(await manager.state())).not.toContain("credential")
+  })
+  it("keeps billing reconciliation records idempotent and source-bound", async () => {
+    const { manager } = fixture()
+    await manager.upsertProvider(provider)
+    await manager.upsertBillingSource({
+      id: "billing-reconcile",
+      providerId: provider.id,
+      displayName: "Reconciliation adapter",
+      kind: "manual-import",
+      status: "available",
+      revision: 1,
+      updatedAt: 1,
+    })
+    const value: BillingReconciliationRecord = {
+      id: "reconcile-1",
+      sourceId: "billing-reconcile",
+      providerId: provider.id,
+      requestId: "request-reconcile",
+      periodStart: 1,
+      periodEnd: 2,
+      expectedCostMicros: 100,
+      billedCostMicros: 120,
+      deltaMicros: 20,
+      currency: "USD",
+      usageCount: 3,
+      status: "variance",
+      sourceRevision: 1,
+      at: 2,
+      digest: "c".repeat(64),
+    }
+    await expect(manager.recordBillingReconciliation(value)).resolves.toEqual(value)
+    await expect(manager.recordBillingReconciliation(value)).resolves.toEqual(value)
+    expect(await manager.listBillingReconciliations(provider.id, "request-reconcile")).toEqual([value])
+    await expect(manager.recordBillingReconciliation({ ...value, digest: "d".repeat(64) })).rejects.toThrow()
   })
 })

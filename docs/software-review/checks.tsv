@@ -744,3 +744,9 @@ XC742	G1 ACP 上下文占用边界	ACP 只报告上下文占用时能否保持 u
 XC743	G1 价格版本与整数结算	能否按生效中的供应商价格版本用整数微单位计算 input/output/total 成本并幂等回放？	electron/xingchao/model-access.test.ts	selects the effective price version and settles integer token costs
 XC744	G1 额度预算阻断	结算是否按供应商预算检查、累计已用额度并在超额后阻断？	electron/xingchao/model-access.test.ts	checks and consumes provider budgets atomically
 XC745	G1 任务中心成本投影	任务中心能否展示 token 质量、价格版本、预算和结算状态且不泄露敏感信息？	src/routes/Tasks/task-lifecycle-model.test.ts	taskObservation exposes route fallback, quota health and cost summaries
+XC746	G1 billing source 快照规范化	供应商 billing endpoint 能否规范化价格、额度和对账快照并阻止凭证进入结果？	electron/xingchao/billing-source.test.ts	normalizes provider snapshots without returning the credential
+XC747	G1 billing source 错误边界	认证缺失和无效响应能否保留 unavailable 错误而不伪造同步成功？	electron/xingchao/billing-source.test.ts	keeps authentication and malformed responses unavailable
+XC748	G1 定时刷新	启用且到期的 billing source 能否定时刷新，同时跳过禁用和未到期来源？	electron/xingchao/billing-source.test.ts	refreshes due sources once and skips disabled or in-flight sources
+XC749	G1 版本化同步与预警	价格/额度快照能否物化为版本化账本、预算预警并对重复同步幂等？	electron/xingchao/model-access.test.ts	refreshes versioned billing snapshots into pricing, quota and warning records idempotently
+XC750	G1 同步失败留痕	供应商错误、空响应和认证阻断能否保留同步失败原因且不生成伪造账单？	electron/xingchao/model-access.test.ts	preserves sync errors and never fabricates a billing response
+XC751	G1 billing 对账	账单对账记录能否按来源绑定、保留差异并幂等回放？	electron/xingchao/model-access.test.ts	keeps billing reconciliation records idempotent and source-bound

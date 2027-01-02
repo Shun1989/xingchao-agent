@@ -52,6 +52,10 @@ XC688 至 XC712 检查[原生装配与工程文件验收](../actuator-engineerin
 
 本版把 OpenCode、Claude、ACP 和外部 Agent 的供应商 usage 事件统一写入模型请求账本，保留 input/output token 的来源质量。价格按供应商、模型、币种、生效时间和 revision 版本化，额度按供应商、模型、任务或账户作用域检查，结算按 requestId、usageId 和 pricingId 幂等绑定。缺少真实 token、价格、币种或可用供应商时保持 `unavailable`，不以本地估算冒充账单。新增 XC740–XC745。发布验收仍不代表供应商发票、SLA、多租户财务结算或客户工程签核。
 
+## beta.38 G1 billing source 同步与对账
+
+本版接入主进程 runtime billing adapter 和定时刷新器。规范化供应商响应会生成价格/额度快照、版本化同步结果、预算预警和账单对账记录。认证缺失、响应超限、格式错误和供应商错误都保留脱敏阻断原因。新增 XC746–XC751。发布验收仍不代表供应商原生 API 已覆盖所有地区、供应商发票或客户工程签核。
+
 本版验证桌面任务创建、六岗协作、DVP&R 绑定、样件复验门禁和工程 ZIP 导出链路，任务中心直接显示阻断原因和整改入口。
 
 ## beta.29 桌面项目端到端工程实跑

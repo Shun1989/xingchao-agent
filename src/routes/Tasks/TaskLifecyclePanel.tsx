@@ -882,7 +882,10 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                           observation.modelAccess.costs.length > 0 ||
                           observation.modelAccess.prices.length > 0 ||
                           observation.modelAccess.budgets.length > 0 ||
-                          observation.modelAccess.settlements.length > 0) && (
+                          observation.modelAccess.settlements.length > 0 ||
+                          observation.modelAccess.billingSync ||
+                          observation.modelAccess.budgetAlerts.length > 0 ||
+                          observation.modelAccess.reconciliation) && (
                           <div className="mt-2 grid gap-2 sm:grid-cols-3">
                             {observation.modelAccess.routes.length > 0 && (
                               <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
@@ -995,6 +998,85 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                                       </span>
                                     </p>
                                   ))}
+                                </div>
+                              </div>
+                            )}
+                            {observation.modelAccess.billingSync && (
+                              <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                                <strong>账单同步</strong>
+                                <div className="mt-1 space-y-1 text-muted-foreground">
+                                  <p className="flex justify-between gap-2">
+                                    <span>状态</span>
+                                    <span>{observation.modelAccess.billingSync.status}</span>
+                                  </p>
+                                  <p className="flex justify-between gap-2">
+                                    <span>来源</span>
+                                    <span>{observation.modelAccess.billingSync.source ?? "unavailable"}</span>
+                                  </p>
+                                  <p className="flex justify-between gap-2">
+                                    <span>记录</span>
+                                    <span>{observation.modelAccess.billingSync.recordCount ?? "unavailable"}</span>
+                                  </p>
+                                  {observation.modelAccess.billingSync.at && (
+                                    <p>最近同步 · {dateTime(observation.modelAccess.billingSync.at)}</p>
+                                  )}
+                                  {observation.modelAccess.billingSync.message && (
+                                    <p>{observation.modelAccess.billingSync.message}</p>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                            {(observation.modelAccess.budgetAlerts.length > 0 ||
+                              observation.modelAccess.budgets.length > 0) && (
+                              <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                                <strong>预算预警</strong>
+                                {observation.modelAccess.budgetAlerts.length === 0 ? (
+                                  <p className="mt-1 text-muted-foreground">当前没有预算预警</p>
+                                ) : (
+                                  <div className="mt-1 space-y-1 text-muted-foreground">
+                                    {observation.modelAccess.budgetAlerts.slice(0, 4).map((alert) => (
+                                      <p key={alert.id} className="flex justify-between gap-2">
+                                        <span>
+                                          {alert.providerId ?? alert.modelId ?? alert.id}
+                                          {alert.scope ? ` · ${alert.scope}` : ""}
+                                        </span>
+                                        <span>
+                                          {alert.severity ?? alert.status ?? "warning"}
+                                          {alert.reason ? ` · ${alert.reason}` : ""}
+                                        </span>
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                            {observation.modelAccess.reconciliation && (
+                              <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                                <strong>成本对账</strong>
+                                <div className="mt-1 space-y-1 text-muted-foreground">
+                                  <p className="flex justify-between gap-2">
+                                    <span>状态</span>
+                                    <span>{observation.modelAccess.reconciliation.status}</span>
+                                  </p>
+                                  <p className="flex justify-between gap-2">
+                                    <span>用量 / 结算</span>
+                                    <span>
+                                      {observation.modelAccess.reconciliation.usageCount ?? "?"} /{" "}
+                                      {observation.modelAccess.reconciliation.settlementCount ?? "?"}
+                                    </span>
+                                  </p>
+                                  {(observation.modelAccess.reconciliation.unsettledCount ?? 0) > 0 && (
+                                    <p>待结算 · {observation.modelAccess.reconciliation.unsettledCount}</p>
+                                  )}
+                                  {(observation.modelAccess.reconciliation.estimatedCount ?? 0) > 0 && (
+                                    <p>估算 · {observation.modelAccess.reconciliation.estimatedCount}</p>
+                                  )}
+                                  {(observation.modelAccess.reconciliation.rejectedCount ?? 0) > 0 && (
+                                    <p>拒绝 · {observation.modelAccess.reconciliation.rejectedCount}</p>
+                                  )}
+                                  {observation.modelAccess.reconciliation.message && (
+                                    <p>{observation.modelAccess.reconciliation.message}</p>
+                                  )}
                                 </div>
                               </div>
                             )}

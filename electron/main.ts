@@ -117,6 +117,7 @@ import {
 import { createHideOnCloseHandler, revealMainWindow } from "./window/window-close-behavior.ts"
 import { createWindowsTrayLifecycle } from "./window/windows-tray-lifecycle.ts"
 import { loadActuatorLegionKnowledge } from "./xingchao/actuator-knowledge.ts"
+import { BillingRefreshScheduler, createHttpBillingSourceAdapter } from "./xingchao/billing-source.ts"
 import { EngineeringService } from "./xingchao/engineering-service.ts"
 import { MemoryServiceImpl, MemoryServiceQuery } from "./xingchao/memory-service.ts"
 import { MemoryStore } from "./xingchao/memory-store.ts"
@@ -192,7 +193,16 @@ const settingsStore = new SettingsStore(app.getPath("userData"))
 const attentionStore = new AttentionStore(app.getPath("userData"))
 const modelCredentialStore = new ModelCredentialStore(app.getPath("userData"), safeStorage)
 const modelsStore = new ModelsStore(app.getPath("userData"), modelCredentialStore)
-const modelAccess = new ModelAccessManager(modelAccessFiles(app.getPath("userData")))
+const billingSourceAdapter = createHttpBillingSourceAdapter({
+  getCredential: async (credentialRef) => {
+    try {
+      return await modelCredentialStore.get(credentialRef)
+    } catch {
+      return undefined
+    }
+  },
+})
+const modelAccess = new ModelAccessManager(modelAccessFiles(app.getPath("userData")), { billingSourceAdapter })
 const wikiGraphStateDir = path.join(app.getPath("userData"), "wikigraph-state")
 const wikiGraphLibraryDir = path.join(wikiGraphStateDir, "library")
 const wikiGraphCliPath = path.join(dirname, "wanta-wg.js")
@@ -480,6 +490,10 @@ const taskObservabilityService = new TaskObservabilityQuery(taskObservability)
 const taskExecutionService = new TaskExecutionQuery(taskExecution)
 const taskContinuityService = new TaskContinuityQuery(taskContinuity)
 const modelAccessService = new ModelAccessQuery(modelAccess)
+const billingRefreshScheduler = new BillingRefreshScheduler({
+  listSources: () => modelAccess.listBillingSources(),
+  refresh: (sourceId) => modelAccess.refreshBilling({ sourceId }),
+})
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
   modelAccess,
@@ -856,6 +870,7 @@ async function syncModelAccessCatalog(): Promise<void> {
   }
 }
 void syncModelAccessCatalog().catch(() => undefined)
+billingRefreshScheduler.start()
 void missionRuns.list().catch((error: unknown) => logMainError("Mission recovery failed; execution unavailable", error))
 settingsService.applyStartupTheme()
 registerAttachmentDialogHandlers(trustedAttachmentPaths, {
@@ -988,6 +1003,7 @@ async function browserControlConnection(): Promise<BrowserControlConnection | un
 function reapAgentForShutdown(): Promise<void> {
   shutdownReap ??= (async () => {
     agentRefreshScheduler.dispose()
+    billingRefreshScheduler.dispose()
     // 退出观感：先藏窗口，回收（含最长宽限期）在后台进行，不让用户盯着卡住的窗口。
     mainWindow?.hide()
     updateReadyNotification?.close()
