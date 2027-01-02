@@ -231,4 +231,31 @@ describe("model route replay", () => {
     expect(read().healthEvents[0]).toMatchObject({ providerId: "failing-provider", status: "down" })
     expect(events).toContain("health")
   })
+  it("classifies a refused local endpoint as provider unavailable for route recovery", async () => {
+    const { manager, read } = fixture()
+    await manager.upsertProvider(provider("local", "local", "local"))
+    await manager.upsertModel(model("local/model", "local"))
+    const result = await replayModelRoute(manager, {
+      taskId: "task-local-offline",
+      teamRunId: "team-run-local-offline",
+      sessionId: "session-local-offline",
+      agentProfileId: "build",
+      candidates: [{ providerId: "local", modelProfileId: "local/model" }],
+      input: "local endpoint recovery",
+      teamRunExecutor: {
+        execute: async () => {
+          throw new TypeError("fetch failed: connect ECONNREFUSED 127.0.0.1:58396")
+        },
+      },
+    })
+    expect(result).toMatchObject({
+      status: "failed",
+      attempts: [{ status: "failed", errorCode: "provider_unavailable" }],
+    })
+    expect(read().healthEvents[0]).toMatchObject({
+      providerId: "local",
+      status: "down",
+      reason: "provider_unavailable",
+    })
+  })
 })

@@ -63,7 +63,10 @@ function errorCode(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error ?? "")
   if (/(?:auth|401|403|credential)/iu.test(message)) return "authentication_failed"
   if (/(?:quota|rate.?limit|budget|429)/iu.test(message)) return "quota_exhausted"
-  if (/(?:timeout|network|unavailable|502|503|504)/iu.test(message)) return "provider_unavailable"
+  if (
+    /(?:timeout|network|fetch failed|connection refused|econnrefused|enotfound|unavailable|502|503|504)/iu.test(message)
+  )
+    return "provider_unavailable"
   if (/(?:capability|unsupported|context|token limit)/iu.test(message)) return "model_capability_insufficient"
   return "provider_error"
 }
