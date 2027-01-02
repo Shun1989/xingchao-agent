@@ -8,6 +8,8 @@ import type {
   ModelProfile,
   PolicyRule,
   ProviderProfile,
+  RoutingGroup,
+  ModelAdapterProfile,
 } from "../../src/domain/xingchao/model-access.ts"
 
 import { describe, expect, it } from "vitest"
@@ -59,6 +61,8 @@ function fixture(options: ConstructorParameters<typeof ModelAccessManager>[1] = 
     models: [],
     agents: [],
     policies: [],
+    routingGroups: [],
+    adapters: [],
     requests: [],
     usage: [],
     pricings: [],
@@ -89,6 +93,59 @@ describe("ModelAccessManager", () => {
     await manager.upsertModel(model)
     await manager.upsertAgent(agent)
     expect((await manager.state()).agents[0]).toMatchObject({ id: "explore", modelProfileId: "local/coder" })
+  })
+  it("resolves a versioned routing group with capability-aware fallback and adapter provenance", async () => {
+    const { manager } = fixture()
+    await manager.upsertProvider(provider)
+    await manager.upsertProvider({ ...provider, id: "strong", displayName: "Strong gateway" })
+    await manager.upsertModel(model)
+    await manager.upsertModel({
+      ...model,
+      id: "strong/coder",
+      providerId: "strong",
+      capability: { ...model.capability, contextWindow: 8_000 },
+    })
+    const group: RoutingGroup = {
+      id: "daily-coding",
+      displayName: "Daily coding",
+      candidates: [
+        { providerId: "local", modelProfileId: "local/coder" },
+        { providerId: "strong", modelProfileId: "strong/coder" },
+      ],
+      requirements: { contextWindow: 4_000, toolCalls: true, structuredOutput: true },
+      timeoutMs: 30_000,
+      maxRetries: 1,
+      fallbackPolicy: "ordered",
+      revision: 3,
+      updatedAt: 10,
+    }
+    const adapter: ModelAdapterProfile = {
+      id: "adapter-opencode",
+      displayName: "OpenCode adapter",
+      kind: "opencode",
+      protocol: "opencode",
+      runtimeVersion: "1.0",
+      routingGroupId: group.id,
+      status: "available",
+      revision: 2,
+      updatedAt: 10,
+    }
+    await manager.upsertRoutingGroup(group)
+    await manager.upsertAdapter(adapter)
+    const decision = await manager.route({ taskId: "task-group", routingGroupId: group.id, adapterId: adapter.id })
+    expect(decision).toMatchObject({
+      status: "selected",
+      selected: { providerId: "strong", modelProfileId: "strong/coder" },
+      routingGroupId: group.id,
+      routingGroupRevision: 3,
+      adapterId: adapter.id,
+    })
+    expect(decision.attempts[0]).toMatchObject({
+      status: "capability-mismatch",
+      reason: "routing-group-capability-mismatch",
+    })
+    expect(await manager.listRoutingGroups()).toHaveLength(1)
+    expect(await manager.listAdapters()).toHaveLength(1)
   })
   it("evaluates last matching policy by action and resource", async () => {
     const { manager } = fixture()

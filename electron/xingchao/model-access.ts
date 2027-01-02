@@ -24,6 +24,8 @@ import type {
   ProviderHealthEvent,
   PolicyRule,
   ProviderProfile,
+  ModelAdapterProfile,
+  RoutingGroup,
 } from "../../src/domain/xingchao/model-access.ts"
 import type { IConnectionService } from "../ipc/connection.ts"
 
@@ -311,10 +313,49 @@ const healthEvent = z.strictObject({
   reason: text(240).optional(),
 })
 const routeCandidate = z.strictObject({ modelProfileId: text(160), providerId: text(160) })
+const routingGroupRequirements = z.strictObject({
+  contextWindow: z.number().int().positive().optional(),
+  maxOutputTokens: z.number().int().positive().optional(),
+  toolCalls: z.boolean().optional(),
+  images: z.boolean().optional(),
+  reasoning: z.boolean().optional(),
+  streaming: z.boolean().optional(),
+  structuredOutput: z.boolean().optional(),
+})
+const routingGroup = z.strictObject({
+  id: text(160),
+  displayName: text(240),
+  candidates: z.array(routeCandidate).min(1).max(200),
+  requirements: routingGroupRequirements.optional(),
+  timeoutMs: z
+    .number()
+    .int()
+    .positive()
+    .max(10 * 60 * 1_000)
+    .optional(),
+  maxRetries: z.number().int().nonnegative().max(20).optional(),
+  fallbackPolicy: z.enum(["ordered", "fail-fast"]),
+  revision: z.number().int().positive(),
+  updatedAt: z.number().int().nonnegative(),
+})
+const adapter = z.strictObject({
+  id: text(160),
+  displayName: text(240),
+  kind: z.enum(["chat", "opencode", "acp", "external", "local"]),
+  protocol: z.enum(["openai-compatible", "openai-responses", "anthropic", "google", "local", "opencode"]),
+  runtimeVersion: text(160),
+  routingGroupId: text(160).optional(),
+  status: z.enum(["available", "needs-auth", "unknown", "disabled"]),
+  revision: z.number().int().positive(),
+  updatedAt: z.number().int().nonnegative(),
+})
 const route = z.strictObject({
   id: text(160),
   taskId: text(160).optional(),
   agentProfileId: text(160).optional(),
+  routingGroupId: text(160).optional(),
+  routingGroupRevision: z.number().int().positive().optional(),
+  adapterId: text(160).optional(),
   requestedModelProfileId: text(160).optional(),
   selected: routeCandidate.optional(),
   status: z.enum(["selected", "unavailable"]),
@@ -351,6 +392,8 @@ const stateSchema = z.strictObject({
   models: z.array(model).max(10_000),
   agents: z.array(agent).max(2_000),
   policies: z.array(policy).max(10_000),
+  routingGroups: z.array(routingGroup).max(2_000).default([]),
+  adapters: z.array(adapter).max(2_000).default([]),
   requests: z.array(request).max(100_000),
   usage: z.array(usage).max(200_000).default([]),
   pricings: z.array(pricing).max(100_000).default([]),
@@ -405,6 +448,8 @@ export function modelAccessFiles(profile: string): ModelAccessStore {
             models: [],
             agents: [],
             policies: [],
+            routingGroups: [],
+            adapters: [],
             requests: [],
             usage: [],
             pricings: [],
@@ -459,6 +504,8 @@ export class ModelAccessManager {
             billingSyncs: value.billingSyncs ?? [],
             billingReconciliations: value.billingReconciliations ?? [],
             billingBudgetAlerts: value.billingBudgetAlerts ?? [],
+            routingGroups: value.routingGroups ?? [],
+            adapters: value.adapters ?? [],
           }),
       )
     await this.#init
@@ -494,6 +541,14 @@ export class ModelAccessManager {
   public async listPolicies() {
     await this.#ensure()
     return structuredClone(this.#state!.policies)
+  }
+  public async listRoutingGroups() {
+    await this.#ensure()
+    return structuredClone(this.#state!.routingGroups)
+  }
+  public async listAdapters() {
+    await this.#ensure()
+    return structuredClone(this.#state!.adapters)
   }
   public async listRequests(taskId?: string) {
     await this.#ensure()
@@ -598,6 +653,22 @@ export class ModelAccessManager {
   }
   public async upsertPolicy(value: PolicyRule) {
     return this.#upsert("policies", policy.parse(value), value.id)
+  }
+  public async upsertRoutingGroup(value: RoutingGroup) {
+    const parsed = routingGroup.parse(value)
+    for (const item of [
+      parsed.id,
+      parsed.displayName,
+      ...parsed.candidates.flatMap((candidate) => [candidate.providerId, candidate.modelProfileId]),
+    ])
+      safe(item)
+    return this.#upsert("routingGroups", parsed, parsed.id)
+  }
+  public async upsertAdapter(value: ModelAdapterProfile) {
+    const parsed = adapter.parse(value)
+    for (const item of [parsed.id, parsed.displayName, parsed.runtimeVersion, parsed.routingGroupId])
+      if (item) safe(item)
+    return this.#upsert("adapters", parsed, parsed.id)
   }
   public async upsertBillingSource(value: BillingSourceProfile) {
     const parsed = billingSource.parse(value)
@@ -902,11 +973,18 @@ export class ModelAccessManager {
       return structuredClone(parsed)
     })
   }
-  async #upsert<K extends "providers" | "models" | "agents" | "policies" | "pricings" | "budgets" | "billingSources">(
-    key: K,
-    value: ModelAccessState[K][number],
-    id: string,
-  ) {
+  async #upsert<
+    K extends
+      | "providers"
+      | "models"
+      | "agents"
+      | "policies"
+      | "routingGroups"
+      | "adapters"
+      | "pricings"
+      | "budgets"
+      | "billingSources",
+  >(key: K, value: ModelAccessState[K][number], id: string) {
     return this.#mutate(async () => {
       await this.#ensure()
       const values = this.#state![key] as Array<typeof value>
@@ -1307,6 +1385,8 @@ export class ModelAccessManager {
     taskId?: string
     agentProfileId?: string
     requestedModelProfileId?: string
+    routingGroupId?: string
+    adapterId?: string
     candidates?: ModelRouteCandidate[]
     estimatedCostMicros?: number
     currency?: string
@@ -1316,25 +1396,40 @@ export class ModelAccessManager {
       if (input.taskId) safe(input.taskId)
       if (input.agentProfileId) safe(input.agentProfileId)
       if (input.requestedModelProfileId) safe(input.requestedModelProfileId)
+      if (input.routingGroupId) safe(input.routingGroupId)
+      if (input.adapterId) safe(input.adapterId)
       if (input.currency) safe(input.currency)
       if (
         input.estimatedCostMicros !== undefined &&
         (!Number.isSafeInteger(input.estimatedCostMicros) || input.estimatedCostMicros < 0)
       )
         throw new Error("Route estimated cost must be a non-negative integer")
+      const group = input.routingGroupId
+        ? this.#state!.routingGroups.find((item) => item.id === input.routingGroupId)
+        : undefined
+      const selectedAdapter = input.adapterId
+        ? this.#state!.adapters.find((item) => item.id === input.adapterId)
+        : undefined
+      const adapterUnavailable = Boolean(
+        input.adapterId && (!selectedAdapter || selectedAdapter.status !== "available"),
+      )
       const candidates = input.candidates?.length
         ? input.candidates
-        : input.requestedModelProfileId
-          ? this.#state!.models
-              .filter((item) => item.id === input.requestedModelProfileId)
-              .map((item) => ({ modelProfileId: item.id, providerId: item.providerId }))
-          : [...this.#state!.models]
-              .sort(
-                (a, b) =>
-                  (this.#state!.providers.find((p) => p.id === a.providerId)?.priority ?? 0) -
-                  (this.#state!.providers.find((p) => p.id === b.providerId)?.priority ?? 0),
-              )
-              .map((item) => ({ modelProfileId: item.id, providerId: item.providerId }))
+        : adapterUnavailable
+          ? []
+          : input.routingGroupId
+            ? (group?.candidates ?? [])
+            : input.requestedModelProfileId
+              ? this.#state!.models
+                  .filter((item) => item.id === input.requestedModelProfileId)
+                  .map((item) => ({ modelProfileId: item.id, providerId: item.providerId }))
+              : [...this.#state!.models]
+                  .sort(
+                    (a, b) =>
+                      (this.#state!.providers.find((p) => p.id === a.providerId)?.priority ?? 0) -
+                      (this.#state!.providers.find((p) => p.id === b.providerId)?.priority ?? 0),
+                  )
+                  .map((item) => ({ modelProfileId: item.id, providerId: item.providerId }))
       const attempts: ModelRouteDecision["attempts"] = []
       let selected: ModelRouteCandidate | undefined
       let selectedBudget: QuotaBudgetCheck | undefined
@@ -1345,22 +1440,43 @@ export class ModelAccessManager {
         const provider = this.#state!.providers.find((item) => item.id === candidate.providerId)
         if (!model || !provider) {
           attempts.push({ candidate, status: "capability-mismatch", reason: "model-or-provider-not-found" })
+          if (group?.fallbackPolicy === "fail-fast") break
           continue
         }
         if (provider.status === "needs-auth" || model.status === "needs-auth") {
           attempts.push({ candidate, status: "needs-auth", reason: "authentication-required" })
+          if (group?.fallbackPolicy === "fail-fast") break
           continue
         }
         if (provider.health === "down") {
           attempts.push({ candidate, status: "provider-down", reason: "provider-down" })
+          if (group?.fallbackPolicy === "fail-fast") break
           continue
         }
         if (provider.health === "rate-limited") {
           attempts.push({ candidate, status: "quota-exhausted", reason: "provider-rate-limited" })
+          if (group?.fallbackPolicy === "fail-fast") break
+          continue
+        }
+        const requirements = group?.requirements
+        const capabilityMismatch =
+          (requirements?.contextWindow !== undefined &&
+            (model.capability.contextWindow ?? 0) < requirements.contextWindow) ||
+          (requirements?.maxOutputTokens !== undefined &&
+            (model.capability.maxOutputTokens ?? 0) < requirements.maxOutputTokens) ||
+          (requirements?.toolCalls === true && !model.capability.toolCalls) ||
+          (requirements?.images === true && !model.capability.images) ||
+          (requirements?.reasoning === true && !model.capability.reasoning) ||
+          (requirements?.streaming === true && !model.capability.streaming) ||
+          (requirements?.structuredOutput === true && !model.capability.structuredOutput)
+        if (capabilityMismatch) {
+          attempts.push({ candidate, status: "capability-mismatch", reason: "routing-group-capability-mismatch" })
+          if (group?.fallbackPolicy === "fail-fast") break
           continue
         }
         if (provider.status !== "available" || model.status !== "available") {
           attempts.push({ candidate, status: "capability-mismatch", reason: "model-unavailable" })
+          if (group?.fallbackPolicy === "fail-fast") break
           continue
         }
         if (input.estimatedCostMicros !== undefined) {
@@ -1375,6 +1491,7 @@ export class ModelAccessManager {
             const blockedStatus =
               checked.reason === "budget-unknown" ? ("budget-unknown" as const) : ("budget-exceeded" as const)
             attempts.push({ candidate, status: blockedStatus, reason: checked.reason })
+            if (group?.fallbackPolicy === "fail-fast") break
             continue
           }
           selectedBudget = checked
@@ -1387,6 +1504,9 @@ export class ModelAccessManager {
         id: `route-${hash({ at: Date.now(), input }).slice(0, 24)}`,
         ...(input.taskId ? { taskId: input.taskId } : {}),
         ...(input.agentProfileId ? { agentProfileId: input.agentProfileId } : {}),
+        ...(input.routingGroupId ? { routingGroupId: input.routingGroupId } : {}),
+        ...(group ? { routingGroupRevision: group.revision } : {}),
+        ...(input.adapterId ? { adapterId: input.adapterId } : {}),
         ...(input.requestedModelProfileId ? { requestedModelProfileId: input.requestedModelProfileId } : {}),
         ...(selected ? { selected } : {}),
         status: selected ? "selected" : "unavailable",
@@ -1431,6 +1551,8 @@ export class ModelAccessQuery
   public listModels = () => this.#manager.listModels()
   public listAgents = () => this.#manager.listAgents()
   public listPolicies = () => this.#manager.listPolicies()
+  public listRoutingGroups = () => this.#manager.listRoutingGroups()
+  public listAdapters = () => this.#manager.listAdapters()
   public listRequests = (taskId?: string) => this.#manager.listRequests(taskId)
   public listBillingSources = (providerId?: string) => this.#manager.listBillingSources(providerId)
   public listBillingPriceSnapshots = (sourceId?: string, providerId?: string) =>
@@ -1452,6 +1574,8 @@ export class ModelAccessQuery
   public upsertModel = (value: ModelProfile) => this.#manager.upsertModel(value)
   public upsertAgent = (value: AgentProfile) => this.#manager.upsertAgent(value)
   public upsertPolicy = (value: PolicyRule) => this.#manager.upsertPolicy(value)
+  public upsertRoutingGroup = (value: RoutingGroup) => this.#manager.upsertRoutingGroup(value)
+  public upsertAdapter = (value: ModelAdapterProfile) => this.#manager.upsertAdapter(value)
   public upsertBillingSource = (value: BillingSourceProfile) => this.#manager.upsertBillingSource(value)
   public upsertPricing = (value: ProviderPricing) => this.#manager.upsertPricing(value)
   public upsertBudget = (value: QuotaBudget) => this.#manager.upsertBudget(value)

@@ -22,6 +22,8 @@ import type {
   ProviderHealthEvent,
   PolicyRule,
   ProviderProfile,
+  RoutingGroup,
+  ModelAdapterProfile,
 } from "../../src/domain/xingchao/model-access.ts"
 
 import { serviceName } from "../branding.ts"
@@ -35,6 +37,8 @@ export const ModelAccessService = defineService<{
     listModels(): Promise<ModelProfile[]>
     listAgents(): Promise<AgentProfile[]>
     listPolicies(): Promise<PolicyRule[]>
+    listRoutingGroups(): Promise<RoutingGroup[]>
+    listAdapters(): Promise<ModelAdapterProfile[]>
     listRequests(taskId?: string): Promise<ModelRequestRecord[]>
     listBillingSources(providerId?: string): Promise<BillingSourceProfile[]>
     listBillingPriceSnapshots(sourceId?: string, providerId?: string): Promise<BillingPriceSnapshot[]>
@@ -52,6 +56,8 @@ export const ModelAccessService = defineService<{
     upsertModel(profile: ModelProfile): Promise<ModelProfile>
     upsertAgent(profile: AgentProfile): Promise<AgentProfile>
     upsertPolicy(rule: PolicyRule): Promise<PolicyRule>
+    upsertRoutingGroup(group: RoutingGroup): Promise<RoutingGroup>
+    upsertAdapter(adapter: ModelAdapterProfile): Promise<ModelAdapterProfile>
     upsertBillingSource(source: BillingSourceProfile): Promise<BillingSourceProfile>
     upsertPricing(pricing: ProviderPricing): Promise<ProviderPricing>
     upsertBudget(budget: QuotaBudget): Promise<QuotaBudget>
@@ -74,6 +80,8 @@ export const ModelAccessService = defineService<{
       taskId?: string
       agentProfileId?: string
       requestedModelProfileId?: string
+      routingGroupId?: string
+      adapterId?: string
       candidates?: ModelRouteCandidate[]
       estimatedCostMicros?: number
       currency?: string
@@ -85,6 +93,8 @@ export const ModelAccessService = defineService<{
   listModels: true,
   listAgents: true,
   listPolicies: true,
+  listRoutingGroups: true,
+  listAdapters: true,
   listRequests: true,
   listBillingSources: true,
   listBillingPriceSnapshots: true,
@@ -102,6 +112,8 @@ export const ModelAccessService = defineService<{
   upsertModel: true,
   upsertAgent: true,
   upsertPolicy: true,
+  upsertRoutingGroup: true,
+  upsertAdapter: true,
   upsertBillingSource: true,
   upsertPricing: true,
   upsertBudget: true,

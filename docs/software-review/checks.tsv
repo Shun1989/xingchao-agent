@@ -757,3 +757,7 @@ XC755	G1 真实 TeamRun 路由执行	真实 TeamRun executor 能否执行路由�
 XC756	G1 TeamRun 预算门禁	预算耗尽时能否在 TeamRun executor 前阻断并保留 budget-exceeded 路由记录？	electron/xingchao/model-route-replay.test.ts	blocks TeamRun route replay before execution when the estimated budget is exhausted
 XC757	G1 TeamRun 故障接管	真实 TeamRun executor 失败后能否记录供应商健康状态并提供恢复候选？	electron/xingchao/model-route-replay.test.ts	projects provider health after a real TeamRun executor failure
 XC758	G1 工程评审包路由证据	工程 ZIP 能否包含同一 TeamRun 版本的路由、额度和人工接管证据？	electron/xingchao/engineering-service.test.ts	adds model routing and takeover evidence to the engineering ZIP
+XC759	G1 RoutingGroup 版本化候选	模型路由组能否保存有序候选、能力门槛、超时、重试和 fallback 策略？	electron/xingchao/model-access.test.ts	resolves a versioned routing group with capability-aware fallback and adapter provenance
+XC760	G1 AgentAdapter 来源	OpenCode、ACP、外部 Agent、Chat 和本地运行时能否登记适配器并绑定路由组？	electron/xingchao/model-access.test.ts	resolves a versioned routing group with capability-aware fallback and adapter provenance
+XC761	G1 路由能力门槛	模型上下文、工具调用和结构化输出不足时能否在发送前阻断并继续候选回退？	electron/xingchao/model-access.test.ts	resolves a versioned routing group with capability-aware fallback and adapter provenance
+XC762	G1 旧账本迁移	旧版 ModelAccess 账本缺少路由组和适配器数组时能否安全补齐？	electron/xingchao/model-access.test.ts	hydrates pricing, budget and settlement arrays for a beta.36 state

@@ -357,10 +357,51 @@ export interface ModelRouteCandidate {
   providerId: string
 }
 
+export const modelAdapterKinds = ["chat", "opencode", "acp", "external", "local"] as const
+export type ModelAdapterKind = (typeof modelAdapterKinds)[number]
+
+export interface ModelAdapterProfile {
+  id: string
+  displayName: string
+  kind: ModelAdapterKind
+  protocol: ProviderProfile["protocol"]
+  runtimeVersion: string
+  routingGroupId?: string
+  status: ModelAccessStatus
+  revision: number
+  updatedAt: number
+}
+
+export interface RoutingGroupRequirements {
+  contextWindow?: number
+  maxOutputTokens?: number
+  toolCalls?: boolean
+  images?: boolean
+  reasoning?: boolean
+  streaming?: boolean
+  structuredOutput?: boolean
+}
+
+/** Versioned, ordered model candidates shared by multiple Agent adapters. */
+export interface RoutingGroup {
+  id: string
+  displayName: string
+  candidates: ModelRouteCandidate[]
+  requirements?: RoutingGroupRequirements
+  timeoutMs?: number
+  maxRetries?: number
+  fallbackPolicy: "ordered" | "fail-fast"
+  revision: number
+  updatedAt: number
+}
+
 export interface ModelRouteDecision {
   id: string
   taskId?: string
   agentProfileId?: string
+  routingGroupId?: string
+  routingGroupRevision?: number
+  adapterId?: string
   requestedModelProfileId?: string
   selected?: ModelRouteCandidate
   status: "selected" | "unavailable"
@@ -389,6 +430,8 @@ export interface ModelAccessState {
   models: ModelProfile[]
   agents: AgentProfile[]
   policies: PolicyRule[]
+  routingGroups: RoutingGroup[]
+  adapters: ModelAdapterProfile[]
   requests: ModelRequestRecord[]
   usage: ModelUsageRecord[]
   pricings: ProviderPricing[]

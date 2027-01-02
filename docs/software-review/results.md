@@ -1,10 +1,10 @@
-# 星潮航局 0.1.0-beta.42 · 软件行为审查
+# 星潮航局 0.1.0-beta.43 · 软件行为审查
 
 测试开始时间为 2027-01-02T03:38:52.627Z。应有 419 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 758 个问题，覆盖 67 个领域、235 个测试文件。通过 758 项，失败 0 项，未执行或未匹配 0 项。共匹配 764 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 762 个问题，覆盖 67 个领域、235 个测试文件。通过 762 项，失败 0 项，未执行或未匹配 0 项。共匹配 764 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3368 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3370 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
 审查清单、对应测试声明与结果的 SHA-256 为 `5ec311ab4583acedc95bac024fd68e2f3398abc9c586dfd5395d20cc63c17c18`。该摘要不覆盖全部产品源码或外部运行环境。
 
@@ -1036,3 +1036,19 @@
 ## G1 工程评审包路由证据
 
 - **XC758 · 通过**　工程 ZIP 能否包含同一 TeamRun 版本的路由、额度和人工接管证据？ [测试 L378](../../electron/xingchao/engineering-service.test.ts#L378)　adds model routing and takeover evidence to the engineering ZIP
+
+## G1 RoutingGroup 版本化候选
+
+- **XC759 · 通过**　模型路由组能否保存有序候选、能力门槛、超时、重试和 fallback 策略？ [测试 L94](../../electron/xingchao/model-access.test.ts#L94)　resolves a versioned routing group with capability-aware fallback and adapter provenance
+
+## G1 AgentAdapter 来源
+
+- **XC760 · 通过**　OpenCode、ACP、外部 Agent、Chat 和本地运行时能否登记适配器并绑定路由组？ [测试 L94](../../electron/xingchao/model-access.test.ts#L94)　resolves a versioned routing group with capability-aware fallback and adapter provenance
+
+## G1 路由能力门槛
+
+- **XC761 · 通过**　模型上下文、工具调用和结构化输出不足时能否在发送前阻断并继续候选回退？ [测试 L94](../../electron/xingchao/model-access.test.ts#L94)　resolves a versioned routing group with capability-aware fallback and adapter provenance
+
+## G1 旧账本迁移
+
+- **XC762 · 通过**　旧版 ModelAccess 账本缺少路由组和适配器数组时能否安全补齐？ [测试 L212](../../electron/xingchao/model-access.test.ts#L212)　hydrates pricing, budget and settlement arrays for a beta.36 state

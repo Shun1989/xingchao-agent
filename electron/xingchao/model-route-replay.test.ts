@@ -41,6 +41,8 @@ function fixture(options: ConstructorParameters<typeof ModelAccessManager>[1] = 
     models: [],
     agents: [],
     policies: [],
+    routingGroups: [],
+    adapters: [],
     requests: [],
     usage: [],
     pricings: [],
