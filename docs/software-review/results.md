@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.38 · 软件行为审查
+# 星潮航局 0.1.0-beta.39 · 软件行为审查
 
-测试开始时间为 2027-01-02T01:55:40.862Z。应有 417 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-02T02:25:25.501Z。应有 417 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 751 个问题，覆盖 60 个领域、234 个测试文件。通过 751 项，失败 0 项，未执行或未匹配 0 项。共匹配 757 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 753 个问题，覆盖 62 个领域、234 个测试文件。通过 753 项，失败 0 项，未执行或未匹配 0 项。共匹配 759 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3359 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3361 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `ccebf33e108578cf960ece7f829eaaeb02c3eb7a8d9a136d4dea45b6364bd5dd`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `ae31b7f70afe7c93cd802cd174a7373a2b74424330be31f53a205de8d8a87ff3`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -70,6 +70,8 @@
 - G1 版本化同步与预警　1 / 1
 - G1 同步失败留痕　1 / 1
 - G1 billing 对账　1 / 1
+- G1 OOMOL Insight 真实回放　1 / 1
+- G1 OOMOL 会话缺失阻断　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -980,15 +982,15 @@
 
 ## G1 billing source 快照规范化
 
-- **XC746 · 通过**　供应商 billing endpoint 能否规范化价格、额度和对账快照并阻止凭证进入结果？ [测试 L21](../../electron/xingchao/billing-source.test.ts#L21)　normalizes provider snapshots without returning the credential
+- **XC746 · 通过**　供应商 billing endpoint 能否规范化价格、额度和对账快照并阻止凭证进入结果？ [测试 L25](../../electron/xingchao/billing-source.test.ts#L25)　normalizes provider snapshots without returning the credential
 
 ## G1 billing source 错误边界
 
-- **XC747 · 通过**　认证缺失和无效响应能否保留 unavailable 错误而不伪造同步成功？ [测试 L70](../../electron/xingchao/billing-source.test.ts#L70)　keeps authentication and malformed responses unavailable
+- **XC747 · 通过**　认证缺失和无效响应能否保留 unavailable 错误而不伪造同步成功？ [测试 L74](../../electron/xingchao/billing-source.test.ts#L74)　keeps authentication and malformed responses unavailable
 
 ## G1 定时刷新
 
-- **XC748 · 通过**　启用且到期的 billing source 能否定时刷新，同时跳过禁用和未到期来源？ [测试 L90](../../electron/xingchao/billing-source.test.ts#L90)　refreshes due sources once and skips disabled or in-flight sources
+- **XC748 · 通过**　启用且到期的 billing source 能否定时刷新，同时跳过禁用和未到期来源？ [测试 L94](../../electron/xingchao/billing-source.test.ts#L94)　refreshes due sources once and skips disabled or in-flight sources
 
 ## G1 版本化同步与预警
 
@@ -1001,3 +1003,11 @@
 ## G1 billing 对账
 
 - **XC751 · 通过**　账单对账记录能否按来源绑定、保留差异并幂等回放？ [测试 L582](../../electron/xingchao/model-access.test.ts#L582)　keeps billing reconciliation records idempotent and source-bound
+
+## G1 OOMOL Insight 真实回放
+
+- **XC752 · 通过**　已配置的 OOMOL Insight billing endpoint 能否回放余额和 billing totals，并保留逐模型价格缺失？ [测试 L116](../../electron/xingchao/billing-source.test.ts#L116)　replays balance and billing totals and blocks missing per-model pricing
+
+## G1 OOMOL 会话缺失阻断
+
+- **XC753 · 通过**　缺少 OOMOL runtime session 时能否阻断真实 billing replay？ [测试 L137](../../electron/xingchao/billing-source.test.ts#L137)　blocks the OOMOL replay when the configured session is missing

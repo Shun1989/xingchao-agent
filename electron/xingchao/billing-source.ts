@@ -217,6 +217,115 @@ export function createHttpBillingSourceAdapter(options: BillingSourceHttpOptions
   }
 }
 
+export interface OomolInsightBillingOptions {
+  baseUrl: string
+  getSessionToken: () => Promise<string | undefined>
+  fetchImpl?: typeof fetch
+}
+
+/** Reads the already-configured OOMOL Insight balance and billing statistics. */
+export function createOomolInsightBillingSourceAdapter(options: OomolInsightBillingOptions): BillingSourceAdapter {
+  const fetchImpl = options.fetchImpl ?? fetch
+  return async (source, request) => {
+    const at = request.at ?? Date.now()
+    const token = await options.getSessionToken()
+    if (!token)
+      return { errors: [error("source-needs-auth", "Configured OOMOL billing session is unavailable", at, false)] }
+    const headers = { Accept: "application/json", Authorization: `Bearer ${token}` }
+    const read = async (path: string): Promise<unknown> => {
+      const response = await fetchImpl(new URL(path, options.baseUrl), {
+        method: "GET",
+        headers,
+        signal: AbortSignal.timeout(30_000),
+      })
+      if (response.status === 401) throw new Error("auth")
+      if (!response.ok) throw new Error("http")
+      return JSON.parse(await response.text())
+    }
+    try {
+      const [balancePayload, billingPayload] = await Promise.all([
+        read("/v1/balance/available"),
+        read(`/v2/stats/billing?granularity=daily&startTime=${at - 30 * 24 * 60 * 60 * 1_000}&endTime=${at}`),
+      ])
+      const balance = unwrapData(balancePayload)
+      const items = Array.isArray(balance?.items) ? balance.items : []
+      const total =
+        balance?.total && typeof balance.total === "object" ? (balance.total as Record<string, unknown>) : {}
+      const first = items[0] && typeof items[0] === "object" ? (items[0] as Record<string, unknown>) : {}
+      const original = numberValue(first.originalCredit ?? total.originalCredit)
+      const current = numberValue(first.currentCredit ?? total.currentCredit)
+      const quotaSnapshots: BillingQuotaSnapshot[] = []
+      if (current !== undefined) {
+        const limitMicros = original === undefined ? undefined : Math.max(0, Math.round(original * 1_000_000))
+        const usedMicros = limitMicros === undefined ? 0 : Math.max(0, limitMicros - Math.round(current * 1_000_000))
+        const base = {
+          id: `oomol-balance-${at}`,
+          sourceId: source.id,
+          providerId: source.providerId,
+          scope: "account" as const,
+          ...(limitMicros !== undefined ? { limitMicros } : {}),
+          usedMicros,
+          currency: "USD",
+          capturedAt: at,
+          revision: source.revision,
+          status: "accepted" as const,
+        }
+        quotaSnapshots.push({ ...base, digest: digest(base) })
+      }
+      const billing = unwrapData(billingPayload)
+      const billingTotal =
+        billing?.total && typeof billing.total === "object" ? (billing.total as Record<string, unknown>) : {}
+      const billed = numberValue(billingTotal.totalCredit)
+      const usageCount = numberValue(billingTotal.eventCount) ?? 0
+      const reconciliationBase = {
+        id: `oomol-billing-${at}`,
+        sourceId: source.id,
+        providerId: source.providerId,
+        periodStart: at - 30 * 24 * 60 * 60 * 1_000,
+        periodEnd: at,
+        ...(billed !== undefined ? { billedCostMicros: Math.max(0, Math.round(billed * 1_000_000)) } : {}),
+        currency: "USD",
+        usageCount,
+        status: "pending" as const,
+        sourceRevision: source.revision,
+        at,
+      }
+      const errors: BillingSyncError[] = [
+        error("price-unavailable", "OOMOL Insight returned account billing totals but no per-model price", at, false),
+      ]
+      return {
+        quotaSnapshots,
+        reconciliations: [{ ...reconciliationBase, digest: digest(reconciliationBase) }],
+        errors,
+      }
+    } catch (caught) {
+      return {
+        errors: [
+          error(
+            caught instanceof Error && caught.message === "auth" ? "source-needs-auth" : "source-request-failed",
+            caught instanceof Error && caught.message === "auth"
+              ? "Configured OOMOL billing session is invalid"
+              : "Configured OOMOL billing endpoint could not be read",
+            at,
+            caught instanceof Error && caught.message !== "auth",
+          ),
+        ],
+      }
+    }
+  }
+}
+
+function unwrapData(value: unknown): Record<string, unknown> {
+  if (value && typeof value === "object" && "data" in value && value.data && typeof value.data === "object")
+    return value.data as Record<string, unknown>
+  return value && typeof value === "object" ? (value as Record<string, unknown>) : {}
+}
+
+function numberValue(value: unknown): number | undefined {
+  const number = typeof value === "number" || typeof value === "string" ? Number(value) : Number.NaN
+  return Number.isFinite(number) ? number : undefined
+}
+
 export interface BillingRefreshSchedulerOptions {
   listSources: () => Promise<readonly BillingSourceProfile[]>
   refresh: (sourceId: string) => Promise<unknown>

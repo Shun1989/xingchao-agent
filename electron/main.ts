@@ -78,6 +78,7 @@ import { UserAttachmentStore } from "./chat/user-attachments.ts"
 import { registerClipboardHandler } from "./clipboard-handler.ts"
 import { parseConnectionOAuthCallback } from "./connections/domain.ts"
 import { configureDiagnosticsLog, flushDiagnosticsLog, logDiagnostic } from "./diagnostics-log.ts"
+import { insightBaseUrl } from "./domain.ts"
 import { GitServiceImpl } from "./git/node.ts"
 import { ConnectionServer } from "./ipc/connection.ts"
 import { ElectronServerAdapter } from "./ipc/electron-server.ts"
@@ -117,7 +118,11 @@ import {
 import { createHideOnCloseHandler, revealMainWindow } from "./window/window-close-behavior.ts"
 import { createWindowsTrayLifecycle } from "./window/windows-tray-lifecycle.ts"
 import { loadActuatorLegionKnowledge } from "./xingchao/actuator-knowledge.ts"
-import { BillingRefreshScheduler, createHttpBillingSourceAdapter } from "./xingchao/billing-source.ts"
+import {
+  BillingRefreshScheduler,
+  createHttpBillingSourceAdapter,
+  createOomolInsightBillingSourceAdapter,
+} from "./xingchao/billing-source.ts"
 import { EngineeringService } from "./xingchao/engineering-service.ts"
 import { MemoryServiceImpl, MemoryServiceQuery } from "./xingchao/memory-service.ts"
 import { MemoryStore } from "./xingchao/memory-store.ts"
@@ -193,7 +198,8 @@ const settingsStore = new SettingsStore(app.getPath("userData"))
 const attentionStore = new AttentionStore(app.getPath("userData"))
 const modelCredentialStore = new ModelCredentialStore(app.getPath("userData"), safeStorage)
 const modelsStore = new ModelsStore(app.getPath("userData"), modelCredentialStore)
-const billingSourceAdapter = createHttpBillingSourceAdapter({
+let billingSessionToken: () => Promise<string | undefined> = async () => undefined
+const httpBillingSourceAdapter = createHttpBillingSourceAdapter({
   getCredential: async (credentialRef) => {
     try {
       return await modelCredentialStore.get(credentialRef)
@@ -202,6 +208,17 @@ const billingSourceAdapter = createHttpBillingSourceAdapter({
     }
   },
 })
+const oomolInsightBillingSourceAdapter = createOomolInsightBillingSourceAdapter({
+  baseUrl: insightBaseUrl,
+  getSessionToken: () => billingSessionToken(),
+})
+const billingSourceAdapter = async (
+  source: Parameters<typeof httpBillingSourceAdapter>[0],
+  request: Parameters<typeof httpBillingSourceAdapter>[1],
+) =>
+  source.id === "oomol-insight"
+    ? oomolInsightBillingSourceAdapter(source, request)
+    : httpBillingSourceAdapter(source, request)
 const modelAccess = new ModelAccessManager(modelAccessFiles(app.getPath("userData")), { billingSourceAdapter })
 const wikiGraphStateDir = path.join(app.getPath("userData"), "wikigraph-state")
 const wikiGraphLibraryDir = path.join(wikiGraphStateDir, "library")
@@ -572,6 +589,7 @@ const authManager = new AuthManager({
   protocolScheme,
   applyAccount: applyAuthAccount,
 })
+billingSessionToken = () => authManager.currentSessionToken()
 const agentRefreshScheduler = new AgentRefreshScheduler({
   canRefresh: () => runtimeInitialized,
   isBusy: () => chatService.hasActiveGeneration(),
@@ -868,6 +886,22 @@ async function syncModelAccessCatalog(): Promise<void> {
     ]
     for (const policy of policies) await modelAccess.upsertPolicy(policy)
   }
+}
+async function ensureOomolBillingSource(now = Date.now()): Promise<void> {
+  if (!(await authManager.currentSessionToken())) return
+  await modelAccess.upsertBillingSource({
+    id: "oomol-insight",
+    providerId: "oomol-insight",
+    displayName: "OOMOL Insight billing",
+    kind: "gateway-billing",
+    status: "available",
+    endpoint: insightBaseUrl,
+    credentialRef: "oomol-session",
+    refreshIntervalMs: 6 * 60 * 60 * 1_000,
+    enabled: true,
+    revision: 1,
+    updatedAt: now,
+  })
 }
 void syncModelAccessCatalog().catch(() => undefined)
 billingRefreshScheduler.start()
@@ -1166,6 +1200,7 @@ async function applyAuthAccountNow(account: AuthRuntimeAccount | null): Promise<
   }
   await browserManager.setProfileScope(account?.id)
   runtimeInitialized = true
+  await ensureOomolBillingSource()
   const runtimeVersionAtStart = agentRuntimeVersion
   const runtimeModels = await modelsStore.runtimeModels()
   const runtime = resolveAgentRuntime(account, runtimeModels.selected, runtimeModels.customModels)

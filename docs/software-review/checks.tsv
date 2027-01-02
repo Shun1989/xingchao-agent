@@ -750,3 +750,5 @@ XC748	G1 定时刷新	启用且到期的 billing source 能否定时刷新，同
 XC749	G1 版本化同步与预警	价格/额度快照能否物化为版本化账本、预算预警并对重复同步幂等？	electron/xingchao/model-access.test.ts	refreshes versioned billing snapshots into pricing, quota and warning records idempotently
 XC750	G1 同步失败留痕	供应商错误、空响应和认证阻断能否保留同步失败原因且不生成伪造账单？	electron/xingchao/model-access.test.ts	preserves sync errors and never fabricates a billing response
 XC751	G1 billing 对账	账单对账记录能否按来源绑定、保留差异并幂等回放？	electron/xingchao/model-access.test.ts	keeps billing reconciliation records idempotent and source-bound
+XC752	G1 OOMOL Insight 真实回放	已配置的 OOMOL Insight billing endpoint 能否回放余额和 billing totals，并保留逐模型价格缺失？	electron/xingchao/billing-source.test.ts	replays balance and billing totals and blocks missing per-model pricing
+XC753	G1 OOMOL 会话缺失阻断	缺少 OOMOL runtime session 时能否阻断真实 billing replay？	electron/xingchao/billing-source.test.ts	blocks the OOMOL replay when the configured session is missing
