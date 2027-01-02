@@ -68,6 +68,10 @@ XC688 至 XC712 检查[原生装配与工程文件验收](../actuator-engineerin
 
 本版把路由回放接入 TeamRun executor、统一任务时间线和工程 ZIP。TeamRun 路由请求绑定 teamRunId，预算门禁在 executor 前阻断，人工接管控制事件和 route/health/settlement 证据进入 `07-model-routing-budget.md`。新增 XC755–XC758。
 
+## beta.42 源码完整性修正
+
+本版补齐 beta.41 已验收但遗漏在提交中的共享模型路由合同，行为审查结果保持不变。
+
 本版验证桌面任务创建、六岗协作、DVP&R 绑定、样件复验门禁和工程 ZIP 导出链路，任务中心直接显示阻断原因和整改入口。
 
 ## beta.29 桌面项目端到端工程实跑

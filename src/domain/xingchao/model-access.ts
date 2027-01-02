@@ -8,7 +8,14 @@ export const modelRequestStatuses = ["pending", "running", "completed", "failed"
 export type ModelRequestStatus = (typeof modelRequestStatuses)[number]
 export const providerHealthStatuses = ["healthy", "degraded", "down", "rate-limited"] as const
 export type ProviderHealthStatus = (typeof providerHealthStatuses)[number]
-export type ModelRouteStatus = "selected" | "capability-mismatch" | "needs-auth" | "quota-exhausted" | "provider-down"
+export type ModelRouteStatus =
+  | "selected"
+  | "capability-mismatch"
+  | "needs-auth"
+  | "quota-exhausted"
+  | "provider-down"
+  | "budget-exceeded"
+  | "budget-unknown"
 
 export interface ModelCapability {
   contextWindow?: number
@@ -74,6 +81,7 @@ export interface PolicyRule {
 export interface ModelRequestRecord {
   id: string
   taskId?: string
+  teamRunId?: string
   sessionId?: string
   parentRequestId?: string
   agentProfileId: string
@@ -357,7 +365,22 @@ export interface ModelRouteDecision {
   selected?: ModelRouteCandidate
   status: "selected" | "unavailable"
   attempts: Array<{ candidate: ModelRouteCandidate; status: ModelRouteStatus; reason?: string }>
+  budget?: QuotaBudgetCheck
   at: number
+}
+
+export interface ModelRouteEventInput {
+  taskId: string
+  kind: "team-run" | "control"
+  actor: string
+  status: string
+  blockReason?: string
+  recoverAction?: string
+  summary: string
+}
+
+export interface ModelRouteEventSink {
+  append(input: ModelRouteEventInput): Promise<unknown>
 }
 
 export interface ModelAccessState {
