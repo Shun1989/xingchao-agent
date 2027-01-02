@@ -304,6 +304,7 @@ export function translateOpencodeEvent(event: OpencodeEvent): ChatEmit[] {
             error?: unknown
             finish?: unknown
             summary?: unknown
+            tokens?: unknown
             time?: { completed?: unknown }
           }
         | undefined
@@ -326,6 +327,16 @@ export function translateOpencodeEvent(event: OpencodeEvent): ChatEmit[] {
           },
         },
       ]
+      // OpenCode exposes cumulative provider usage on the assistant message
+      // itself. Keep the normalized usage event beside messageStarted so the
+      // adapter ledger can bind the measured tokens to this session request.
+      const tokenUsage = messageTokenUsage({ ...info, role: info.role })
+      if (tokenUsage) {
+        emits.push({
+          event: "usageUpdated",
+          data: { sessionId: info.sessionID, tokenUsage },
+        })
+      }
       if (info.role === "assistant" && isOpencodeError(info.error) && !isMessageAbortedError(info.error)) {
         emits.push({
           event: "agentError",

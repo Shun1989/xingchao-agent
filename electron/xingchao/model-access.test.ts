@@ -1,5 +1,6 @@
 import type {
   AgentProfile,
+  CostSettlement,
   ModelAccessState,
   ModelProfile,
   PolicyRule,
@@ -57,6 +58,9 @@ function fixture() {
     policies: [],
     requests: [],
     usage: [],
+    pricings: [],
+    budgets: [],
+    settlements: [],
     healthEvents: [],
     routes: [],
   }
@@ -182,5 +186,220 @@ describe("ModelAccessManager", () => {
     })
     expect(await manager.listHealthEvents("ready")).toHaveLength(1)
     expect(await manager.listUsage("task-route")).toMatchObject([{ costMicros: 125, currency: "USD" }])
+  })
+  it("hydrates pricing, budget and settlement arrays for a beta.36 state", async () => {
+    const legacy = {
+      version: 1,
+      providers: [],
+      models: [],
+      agents: [],
+      policies: [],
+      requests: [],
+      usage: [],
+      healthEvents: [],
+      routes: [],
+    } as unknown as ModelAccessState
+    const manager = new ModelAccessManager({ read: async () => legacy, write: async () => undefined })
+    await expect(manager.state()).resolves.toMatchObject({ pricings: [], budgets: [], settlements: [] })
+  })
+  it("selects the effective price version and settles integer token costs", async () => {
+    const { manager } = fixture()
+    await manager.upsertProvider(provider)
+    await manager.upsertModel(model)
+    await manager.upsertPricing({
+      id: "price-old",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      currency: "USD",
+      inputMicrosPerToken: 1,
+      outputMicrosPerToken: 2,
+      effectiveAt: 1,
+      source: "provider-billing",
+      revision: 1,
+      status: "active",
+    })
+    await manager.upsertPricing({
+      id: "price-new",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      currency: "USD",
+      inputMicrosPerToken: 3,
+      outputMicrosPerToken: 4,
+      effectiveAt: 50,
+      source: "provider-billing",
+      revision: 2,
+      status: "active",
+    })
+    await manager.recordUsage({
+      id: "usage-priced",
+      requestId: "request-priced",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      at: 100,
+      inputTokens: 100,
+      outputTokens: 50,
+      costMicros: 0,
+      currency: "USD",
+      status: "estimated",
+    })
+    const settled = await manager.settleUsage({ usageId: "usage-priced", at: 101 })
+    expect(settled).toMatchObject({
+      status: "settled",
+      pricingId: "price-new",
+      inputCostMicros: 300,
+      outputCostMicros: 200,
+      totalCostMicros: 500,
+    })
+    expect(await manager.settleUsage({ usageId: "usage-priced" })).toEqual(settled)
+    expect(await manager.listSettlements(undefined, "request-priced")).toEqual([settled])
+    expect(await manager.listUsage()).toMatchObject([
+      { id: "usage-priced", status: "settled", settlementId: settled.id },
+    ])
+  })
+  it("keeps missing pricing unavailable and rejects unsafe settlement sources", async () => {
+    const { manager } = fixture()
+    await manager.upsertProvider(provider)
+    await manager.upsertModel(model)
+    await manager.recordUsage({
+      id: "usage-no-price",
+      requestId: "request-no-price",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      at: 100,
+      inputTokens: 1,
+      outputTokens: 1,
+      costMicros: 0,
+      currency: "USD",
+      status: "estimated",
+    })
+    await expect(manager.settleUsage({ usageId: "usage-no-price", source: "api-token" })).rejects.toThrow()
+    const unavailable = await manager.settleUsage({ usageId: "usage-no-price" })
+    expect(unavailable).toMatchObject({ status: "unavailable", errorCode: "price-unavailable" })
+  })
+  it("checks and consumes provider budgets atomically", async () => {
+    const { manager } = fixture()
+    await manager.upsertProvider(provider)
+    await manager.upsertModel(model)
+    await manager.upsertBudget({
+      id: "budget-provider",
+      providerId: provider.id,
+      scope: "provider",
+      limitMicros: 500,
+      usedMicros: 0,
+      currency: "USD",
+      status: "available",
+      source: "provider-account",
+      revision: 1,
+      updatedAt: 1,
+    })
+    expect(
+      await manager.checkBudget({ providerId: provider.id, modelProfileId: model.id, estimatedCostMicros: 400 }),
+    ).toMatchObject({
+      allowed: true,
+      remainingMicros: 500,
+    })
+    await manager.upsertPricing({
+      id: "price-budget",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      currency: "USD",
+      inputMicrosPerToken: 3,
+      outputMicrosPerToken: 4,
+      effectiveAt: 1,
+      source: "provider-billing",
+      revision: 1,
+      status: "active",
+    })
+    await manager.recordUsage({
+      id: "usage-budget",
+      requestId: "request-budget",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      at: 2,
+      inputTokens: 100,
+      outputTokens: 50,
+      costMicros: 0,
+      currency: "USD",
+      status: "estimated",
+    })
+    const settled = await manager.settleUsage({ usageId: "usage-budget" })
+    expect(settled.status).toBe("settled")
+    expect(
+      await manager.checkBudget({ providerId: provider.id, modelProfileId: model.id, estimatedCostMicros: 1 }),
+    ).toMatchObject({
+      allowed: false,
+      reason: "budget-exhausted",
+    })
+    expect(await manager.listBudgets(provider.id)).toMatchObject([{ usedMicros: 500, status: "exhausted" }])
+  })
+  it("marks unavailable provider settlement without claiming a settled cost", async () => {
+    const { manager } = fixture()
+    await manager.upsertProvider({ ...provider, status: "disabled" })
+    await manager.upsertModel(model)
+    await manager.recordUsage({
+      id: "usage-disabled",
+      requestId: "request-disabled",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      at: 2,
+      inputTokens: 10,
+      outputTokens: 10,
+      costMicros: 10,
+      currency: "USD",
+      status: "settled",
+    })
+    const result = await manager.settleUsage({ usageId: "usage-disabled" })
+    expect(result.status).toBe("unavailable")
+    expect((await manager.listUsage())[0].status).toBe("estimated")
+  })
+  it("validates externally supplied settled costs against the pricing revision", async () => {
+    const { manager } = fixture()
+    await manager.upsertProvider(provider)
+    await manager.upsertModel(model)
+    await manager.upsertPricing({
+      id: "price-external",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      currency: "USD",
+      inputMicrosPerToken: 2,
+      outputMicrosPerToken: 3,
+      effectiveAt: 1,
+      source: "provider-billing",
+      revision: 1,
+      status: "active",
+    })
+    await manager.recordUsage({
+      id: "usage-external",
+      requestId: "request-external",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      at: 2,
+      inputTokens: 2,
+      outputTokens: 3,
+      costMicros: 0,
+      currency: "USD",
+      status: "estimated",
+    })
+    const value: CostSettlement = {
+      id: "settlement-external",
+      requestId: "request-external",
+      usageId: "usage-external",
+      providerId: provider.id,
+      modelProfileId: model.id,
+      inputTokens: 2,
+      outputTokens: 3,
+      pricingId: "price-external",
+      inputCostMicros: 4,
+      outputCostMicros: 9,
+      totalCostMicros: 13,
+      currency: "USD",
+      status: "settled",
+      source: "provider-invoice",
+      settledAt: 3,
+    }
+    await expect(manager.recordSettlement(value)).resolves.toMatchObject({ status: "settled", totalCostMicros: 13 })
+    await expect(manager.recordSettlement({ ...value, id: "settlement-bad", totalCostMicros: 14 })).resolves.toEqual(
+      value,
+    )
   })
 })

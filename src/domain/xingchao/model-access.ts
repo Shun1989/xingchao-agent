@@ -107,6 +107,86 @@ export interface ModelUsageRecord {
   costMicros: number
   currency: string
   status: "estimated" | "settled" | "rejected"
+  /** Whether token counts came from a provider event or are only an estimate. */
+  usageQuality?: "actual" | "estimated" | "unavailable"
+  settlementId?: string
+  source?: string
+}
+
+export const providerPricingStatuses = ["active", "stale", "unavailable"] as const
+export type ProviderPricingStatus = (typeof providerPricingStatuses)[number]
+
+/** A versioned price snapshot. Rates are integer micro-currency units per token. */
+export interface ProviderPricing {
+  id: string
+  providerId: string
+  modelProfileId?: string
+  currency: string
+  inputMicrosPerToken: number
+  outputMicrosPerToken: number
+  effectiveAt: number
+  expiresAt?: number
+  source: string
+  revision: number
+  status: ProviderPricingStatus
+}
+
+export const quotaBudgetScopes = ["provider", "model", "task", "account"] as const
+export type QuotaBudgetScope = (typeof quotaBudgetScopes)[number]
+export const quotaBudgetStatuses = ["available", "exhausted", "unknown"] as const
+export type QuotaBudgetStatus = (typeof quotaBudgetStatuses)[number]
+
+export interface QuotaBudget {
+  id: string
+  providerId?: string
+  modelProfileId?: string
+  taskId?: string
+  scope: QuotaBudgetScope
+  limitMicros?: number
+  usedMicros: number
+  currency: string
+  resetAt?: number
+  status: QuotaBudgetStatus
+  source: string
+  revision: number
+  updatedAt: number
+}
+
+export const costSettlementStatuses = ["estimated", "settled", "unavailable", "rejected"] as const
+export type CostSettlementStatus = (typeof costSettlementStatuses)[number]
+
+export interface CostSettlement {
+  id: string
+  requestId: string
+  usageId: string
+  providerId: string
+  modelProfileId: string
+  inputTokens?: number
+  outputTokens?: number
+  pricingId?: string
+  inputCostMicros?: number
+  outputCostMicros?: number
+  totalCostMicros?: number
+  currency: string
+  status: CostSettlementStatus
+  source: string
+  settledAt?: number
+  errorCode?: string
+  budgetId?: string
+}
+
+export interface QuotaBudgetCheck {
+  allowed: boolean
+  reason: "within-budget" | "budget-exceeded" | "budget-unknown" | "budget-exhausted"
+  remainingMicros?: number
+  budgetId?: string
+}
+
+export interface SettleUsageInput {
+  usageId: string
+  pricingId?: string
+  source?: string
+  at?: number
 }
 
 export interface ProviderHealthEvent {
@@ -141,6 +221,9 @@ export interface ModelAccessState {
   policies: PolicyRule[]
   requests: ModelRequestRecord[]
   usage: ModelUsageRecord[]
+  pricings: ProviderPricing[]
+  budgets: QuotaBudget[]
+  settlements: CostSettlement[]
   healthEvents: ProviderHealthEvent[]
   routes: ModelRouteDecision[]
 }

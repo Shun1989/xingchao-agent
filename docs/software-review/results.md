@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.36 · 软件行为审查
+# 星潮航局 0.1.0-beta.37 · 软件行为审查
 
-测试开始时间为 2027-01-02T00:46:36.877Z。应有 414 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-02T01:10:42.555Z。应有 415 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 739 个问题，覆盖 48 个领域、232 个测试文件。通过 739 项，失败 0 项，未执行或未匹配 0 项。共匹配 745 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 745 个问题，覆盖 54 个领域、233 个测试文件。通过 745 项，失败 0 项，未执行或未匹配 0 项。共匹配 751 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3341 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3350 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `b6a5023f17cd5e9ef24762b1b939bafa52ddd611a62603200aa8f51bc8a23b42`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `d6cedeffdd45d87d51bc44b3e485a77a98bb735f129ac00eb7c71429e9cdd69c`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -58,6 +58,12 @@
 - G1 模型请求账本　1 / 1
 - G1 任务中心模型接入投影　1 / 1
 - G1 路由故障额度成本账本　1 / 1
+- G1 真实 token usage 提取　1 / 1
+- G1 OpenCode usage 解析　1 / 1
+- G1 ACP 上下文占用边界　1 / 1
+- G1 价格版本与整数结算　1 / 1
+- G1 额度预算阻断　1 / 1
+- G1 任务中心成本投影　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -496,8 +502,8 @@
 - **XC397 · 通过**　声明的适配器能力是否与实际处理输入相符？ [测试 L535](../../electron/agent/contract/contract.test.ts#L535)　profile declaration matches the handled input surface
 - **XC398 · 通过**　助手文本是否在记录中只落一次？ [测试 L581](../../electron/agent/contract/contract.test.ts#L581)　assistant text lands in the transcript exactly once
 - **XC399 · 通过**　多次停止适配器是否具有幂等性？ [测试 L722](../../electron/agent/contract/contract.test.ts#L722)　stop is idempotent and terminal
-- **XC400 · 通过**　文本累计量缺失时能否继续发送可用增量？ [测试 L122](../../electron/agent/event-translator.test.ts#L122)　text part.updated forwards streaming delta when cumulative text is unavailable
-- **XC401 · 通过**　工具异常是否被规范为错误结果？ [测试 L491](../../electron/agent/event-translator.test.ts#L491)　tool part with error is normalized to toolCallResult error
+- **XC400 · 通过**　文本累计量缺失时能否继续发送可用增量？ [测试 L159](../../electron/agent/event-translator.test.ts#L159)　text part.updated forwards streaming delta when cumulative text is unavailable
+- **XC401 · 通过**　工具异常是否被规范为错误结果？ [测试 L528](../../electron/agent/event-translator.test.ts#L528)　tool part with error is normalized to toolCallResult error
 - **XC402 · 通过**　历史JSON被截断之后能否保存后续对话？ [测试 L164](../../electron/agent/external/adapter-base-edge.test.ts#L164)　degrades to empty for truncated JSON and still persists a later turn
 - **XC403 · 通过**　单个会话损坏是否与其他会话隔离？ [测试 L244](../../electron/agent/external/adapter-base-edge.test.ts#L244)　a corrupted session never damages other sessions' transcripts
 - **XC404 · 通过**　清除会话能否等待尚在执行的刷盘完成？ [测试 L519](../../electron/agent/external/adapter-base-edge.test.ts#L519)　forgetSession queued behind an in-flight flush still deletes the file
@@ -924,15 +930,15 @@
 
 ## G1 Provider/Model/Agent 合同
 
-- **XC735 · 通过**　能否持久化 Provider、Model 和 Agent Profile 并绑定模型能力？ [测试 L70](../../electron/xingchao/model-access.test.ts#L70)　persists provider, model and agent contracts
+- **XC735 · 通过**　能否持久化 Provider、Model 和 Agent Profile 并绑定模型能力？ [测试 L74](../../electron/xingchao/model-access.test.ts#L74)　persists provider, model and agent contracts
 
 ## G1 统一策略引擎
 
-- **XC736 · 通过**　策略能否按 action/resource 匹配并保留最后匹配规则？ [测试 L77](../../electron/xingchao/model-access.test.ts#L77)　evaluates last matching policy by action and resource
+- **XC736 · 通过**　策略能否按 action/resource 匹配并保留最后匹配规则？ [测试 L81](../../electron/xingchao/model-access.test.ts#L81)　evaluates last matching policy by action and resource
 
 ## G1 模型请求账本
 
-- **XC737 · 通过**　模型请求能否记录状态并拒绝敏感路径和凭证类内容？ [测试 L91](../../electron/xingchao/model-access.test.ts#L91)　records a request ledger and keeps sensitive values out
+- **XC737 · 通过**　模型请求能否记录状态并拒绝敏感路径和凭证类内容？ [测试 L95](../../electron/xingchao/model-access.test.ts#L95)　records a request ledger and keeps sensitive values out
 
 ## G1 任务中心模型接入投影
 
@@ -940,4 +946,28 @@
 
 ## G1 路由故障额度成本账本
 
-- **XC739 · 通过**　路由能否绕过认证、额度和供应商故障，并记录健康与成本使用？ [测试 L156](../../electron/xingchao/model-access.test.ts#L156)　routes around auth, quota and provider failures and records health and usage
+- **XC739 · 通过**　路由能否绕过认证、额度和供应商故障，并记录健康与成本使用？ [测试 L160](../../electron/xingchao/model-access.test.ts#L160)　routes around auth, quota and provider failures and records health and usage
+
+## G1 真实 token usage 提取
+
+- **XC740 · 通过**　OpenCode、Claude、ACP 和外部 Agent 能否只把供应商报告的 input/output token 写入统一账本？ [测试 L56](../../electron/agent/model-usage-ledger.test.ts#L56)　writes measured external usage and keeps the request token fields
+
+## G1 OpenCode usage 解析
+
+- **XC741 · 通过**　OpenCode message.updated 的 token 信息能否转为 usageUpdated 并保留真实计数？ [测试 L71](../../electron/agent/event-translator.test.ts#L71)　message.updated forwards OpenCode provider token usage
+
+## G1 ACP 上下文占用边界
+
+- **XC742 · 通过**　ACP 只报告上下文占用时能否保持 unavailable，不把占用量伪装成计费 token？ [测试 L102](../../electron/agent/model-usage-ledger.test.ts#L102)　does not turn ACP context occupancy into billable token counts
+
+## G1 价格版本与整数结算
+
+- **XC743 · 通过**　能否按生效中的供应商价格版本用整数微单位计算 input/output/total 成本并幂等回放？ [测试 L205](../../electron/xingchao/model-access.test.ts#L205)　selects the effective price version and settles integer token costs
+
+## G1 额度预算阻断
+
+- **XC744 · 通过**　结算是否按供应商预算检查、累计已用额度并在超额后阻断？ [测试 L279](../../electron/xingchao/model-access.test.ts#L279)　checks and consumes provider budgets atomically
+
+## G1 任务中心成本投影
+
+- **XC745 · 通过**　任务中心能否展示 token 质量、价格版本、预算和结算状态且不泄露敏感信息？ [测试 L132](../../src/routes/Tasks/task-lifecycle-model.test.ts#L132)　taskObservation exposes route fallback, quota health and cost summaries

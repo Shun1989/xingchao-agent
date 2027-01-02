@@ -68,6 +68,43 @@ test("message.updated forwards assistant finish metadata", () => {
   ])
 })
 
+test("message.updated forwards OpenCode provider token usage", () => {
+  const out = translateOpencodeEvent({
+    type: "message.updated",
+    properties: {
+      info: {
+        id: "m-usage",
+        sessionID: "s-usage",
+        role: "assistant",
+        tokens: {
+          total: 240,
+          input: 160,
+          output: 80,
+          reasoning: 0,
+          cache: { read: 20, write: 0 },
+        },
+      },
+    },
+  })
+
+  assert.deepEqual(out, [
+    { event: "messageStarted", data: { sessionId: "s-usage", messageId: "m-usage", role: "assistant" } },
+    {
+      event: "usageUpdated",
+      data: {
+        sessionId: "s-usage",
+        tokenUsage: {
+          total: 240,
+          input: 160,
+          output: 80,
+          reasoning: 0,
+          cache: { read: 20, write: 0 },
+        },
+      },
+    },
+  ])
+})
+
 test("message.updated with assistant error emits agentError after messageStarted", () => {
   const out = translateOpencodeEvent({
     type: "message.updated",

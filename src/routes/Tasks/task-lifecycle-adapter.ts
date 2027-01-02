@@ -256,6 +256,42 @@ async function modelAccessObservation(service: ConnectionClientService<ModelAcce
     service.invoke("listHealthEvents"),
     service.invoke("listRoutes", taskId),
   ])
+  const dynamicState = state as unknown as Record<string, unknown>
+  const dynamicRecords = (...keys: string[]): Record<string, unknown>[] => {
+    for (const key of keys) {
+      const value = dynamicState[key]
+      if (Array.isArray(value))
+        return value.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    }
+    return []
+  }
+  const prices = dynamicRecords("pricings", "prices", "pricing", "priceCatalog").map((item) => ({
+    ...item,
+    ...(typeof item.modelProfileId === "string" && item.modelId === undefined ? { modelId: item.modelProfileId } : {}),
+    ...(typeof item.revision === "number" && item.version === undefined ? { version: `r${item.revision}` } : {}),
+    ...(typeof item.inputMicrosPerToken === "number" && item.inputPerMillion === undefined
+      ? { inputPerMillion: item.inputMicrosPerToken }
+      : {}),
+    ...(typeof item.outputMicrosPerToken === "number" && item.outputPerMillion === undefined
+      ? { outputPerMillion: item.outputMicrosPerToken }
+      : {}),
+  }))
+  const budgets = dynamicRecords("budgets", "quotaBudgets", "budgetLedger")
+  const normalizedBudgets = budgets.map((item) => ({
+    ...item,
+    ...(typeof item.limitMicros === "number" && item.limit === undefined ? { limit: item.limitMicros } : {}),
+    ...(typeof item.usedMicros === "number" && item.used === undefined ? { used: item.usedMicros } : {}),
+    ...(typeof item.limitMicros === "number" && typeof item.usedMicros === "number" && item.remaining === undefined
+      ? { remaining: Math.max(0, item.limitMicros - item.usedMicros) }
+      : {}),
+  }))
+  const settlements = dynamicRecords("settlements", "costSettlements", "settlementLedger").map((item) => ({
+    ...item,
+    ...(typeof item.modelProfileId === "string" && item.modelId === undefined ? { modelId: item.modelProfileId } : {}),
+    ...(typeof item.totalCostMicros === "number" && item.amount === undefined
+      ? { amount: item.totalCostMicros / 1_000_000 }
+      : {}),
+  }))
   return {
     providers: state.providers.map((provider) => ({
       id: provider.id,
@@ -325,10 +361,17 @@ async function modelAccessObservation(service: ConnectionClientService<ModelAcce
         providerId: item.providerId,
         modelId: item.modelProfileId,
         units: (item.inputTokens ?? 0) + (item.outputTokens ?? 0),
+        inputTokens: item.inputTokens,
+        outputTokens: item.outputTokens,
         amount: item.costMicros / 1_000_000,
         currency: item.currency,
         period: item.status,
+        settlementStatus: item.status,
+        ...(typeof item.usageQuality === "string" ? { usageQuality: item.usageQuality } : {}),
       })),
+    prices: prices.slice(-8).reverse(),
+    budgets: normalizedBudgets.slice(-8).reverse(),
+    settlements: settlements.slice(-8).reverse(),
   }
 }
 

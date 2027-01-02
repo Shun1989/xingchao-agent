@@ -181,6 +181,48 @@ export interface TaskModelAccessCost {
   amount?: number
   currency?: string
   period?: string
+  inputTokens?: number
+  outputTokens?: number
+  settlementStatus?: string
+  usageQuality?: string
+  priceVersion?: string
+  source?: string
+}
+
+export interface TaskModelAccessPrice {
+  id: string
+  providerId?: string
+  modelId?: string
+  version?: string
+  inputPerMillion?: number
+  outputPerMillion?: number
+  currency?: string
+  status?: string
+  source?: string
+}
+
+export interface TaskModelAccessBudget {
+  id: string
+  providerId?: string
+  limit?: number
+  used?: number
+  remaining?: number
+  currency?: string
+  period?: string
+  status?: string
+  resetAt?: number
+}
+
+export interface TaskModelAccessSettlement {
+  id: string
+  requestId?: string
+  providerId?: string
+  modelId?: string
+  amount?: number
+  currency?: string
+  status: string
+  settledAt?: number
+  reason?: string
 }
 
 export interface TaskModelAccessSnapshot {
@@ -191,6 +233,9 @@ export interface TaskModelAccessSnapshot {
   routes: TaskModelAccessRoute[]
   quotas: TaskModelAccessQuota[]
   costs: TaskModelAccessCost[]
+  prices: TaskModelAccessPrice[]
+  budgets: TaskModelAccessBudget[]
+  settlements: TaskModelAccessSettlement[]
 }
 
 export interface TaskObservationSnapshot {
@@ -508,9 +553,68 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
               ...(observationText(item.modelId) ? { modelId: observationText(item.modelId) } : {}),
               ...(typeof item.units === "number" ? { units: item.units } : {}),
               ...(typeof item.amount === "number" ? { amount: item.amount } : {}),
+              ...(typeof item.inputTokens === "number" ? { inputTokens: item.inputTokens } : {}),
+              ...(typeof item.outputTokens === "number" ? { outputTokens: item.outputTokens } : {}),
               ...(observationText(item.currency) ? { currency: observationText(item.currency) } : {}),
               ...(observationText(item.period) ? { period: observationText(item.period) } : {}),
+              ...(observationText(item.settlementStatus)
+                ? { settlementStatus: observationText(item.settlementStatus) }
+                : {}),
+              ...(observationText(item.usageQuality) ? { usageQuality: observationText(item.usageQuality) } : {}),
+              ...(observationText(item.priceVersion) ? { priceVersion: observationText(item.priceVersion) } : {}),
+              ...(observationText(item.source) ? { source: observationText(item.source) } : {}),
             } satisfies TaskModelAccessCost,
+          ]
+        }),
+        prices: (Array.isArray(modelRaw.prices) ? modelRaw.prices : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `price-${index + 1}`,
+              ...(observationText(item.providerId) ? { providerId: observationText(item.providerId) } : {}),
+              ...(observationText(item.modelId) ? { modelId: observationText(item.modelId) } : {}),
+              ...(observationText(item.version) ? { version: observationText(item.version) } : {}),
+              ...(typeof item.inputPerMillion === "number" ? { inputPerMillion: item.inputPerMillion } : {}),
+              ...(typeof item.outputPerMillion === "number" ? { outputPerMillion: item.outputPerMillion } : {}),
+              ...(observationText(item.currency) ? { currency: observationText(item.currency) } : {}),
+              ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
+              ...(observationText(item.source) ? { source: observationText(item.source) } : {}),
+            } satisfies TaskModelAccessPrice,
+          ]
+        }),
+        budgets: (Array.isArray(modelRaw.budgets) ? modelRaw.budgets : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `budget-${index + 1}`,
+              ...(observationText(item.providerId) ? { providerId: observationText(item.providerId) } : {}),
+              ...(typeof item.limit === "number" ? { limit: item.limit } : {}),
+              ...(typeof item.used === "number" ? { used: item.used } : {}),
+              ...(typeof item.remaining === "number" ? { remaining: item.remaining } : {}),
+              ...(observationText(item.currency) ? { currency: observationText(item.currency) } : {}),
+              ...(observationText(item.period) ? { period: observationText(item.period) } : {}),
+              ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
+              ...(typeof item.resetAt === "number" ? { resetAt: item.resetAt } : {}),
+            } satisfies TaskModelAccessBudget,
+          ]
+        }),
+        settlements: (Array.isArray(modelRaw.settlements) ? modelRaw.settlements : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `settlement-${index + 1}`,
+              ...(observationText(item.requestId) ? { requestId: observationText(item.requestId) } : {}),
+              ...(observationText(item.providerId) ? { providerId: observationText(item.providerId) } : {}),
+              ...(observationText(item.modelId) ? { modelId: observationText(item.modelId) } : {}),
+              ...(typeof item.amount === "number" ? { amount: item.amount } : {}),
+              ...(observationText(item.currency) ? { currency: observationText(item.currency) } : {}),
+              status: observationText(item.status) ?? "unavailable",
+              ...(typeof item.settledAt === "number" ? { settledAt: item.settledAt } : {}),
+              ...(observationText(item.reason) ? { reason: observationText(item.reason) } : {}),
+            } satisfies TaskModelAccessSettlement,
           ]
         }),
       }

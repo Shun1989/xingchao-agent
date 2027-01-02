@@ -738,3 +738,9 @@ XC736	G1 统一策略引擎	策略能否按 action/resource 匹配并保留最�
 XC737	G1 模型请求账本	模型请求能否记录状态并拒绝敏感路径和凭证类内容？	electron/xingchao/model-access.test.ts	records a request ledger and keeps sensitive values out
 XC738	G1 任务中心模型接入投影	任务中心能否显示 Provider、Model、Agent、能力和请求策略摘要？	src/routes/Tasks/task-lifecycle-model.test.ts	taskObservation exposes model access providers, capabilities, agents and request policy
 XC739	G1 路由故障额度成本账本	路由能否绕过认证、额度和供应商故障，并记录健康与成本使用？	electron/xingchao/model-access.test.ts	routes around auth, quota and provider failures and records health and usage
+XC740	G1 真实 token usage 提取	OpenCode、Claude、ACP 和外部 Agent 能否只把供应商报告的 input/output token 写入统一账本？	electron/agent/model-usage-ledger.test.ts	writes measured external usage and keeps the request token fields
+XC741	G1 OpenCode usage 解析	OpenCode message.updated 的 token 信息能否转为 usageUpdated 并保留真实计数？	electron/agent/event-translator.test.ts	message.updated forwards OpenCode provider token usage
+XC742	G1 ACP 上下文占用边界	ACP 只报告上下文占用时能否保持 unavailable，不把占用量伪装成计费 token？	electron/agent/model-usage-ledger.test.ts	does not turn ACP context occupancy into billable token counts
+XC743	G1 价格版本与整数结算	能否按生效中的供应商价格版本用整数微单位计算 input/output/total 成本并幂等回放？	electron/xingchao/model-access.test.ts	selects the effective price version and settles integer token costs
+XC744	G1 额度预算阻断	结算是否按供应商预算检查、累计已用额度并在超额后阻断？	electron/xingchao/model-access.test.ts	checks and consumes provider budgets atomically
+XC745	G1 任务中心成本投影	任务中心能否展示 token 质量、价格版本、预算和结算状态且不泄露敏感信息？	src/routes/Tasks/task-lifecycle-model.test.ts	taskObservation exposes route fallback, quota health and cost summaries

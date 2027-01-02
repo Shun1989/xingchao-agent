@@ -7,6 +7,11 @@ import type {
   ModelRouteCandidate,
   ModelRouteDecision,
   ModelUsageRecord,
+  CostSettlement,
+  ProviderPricing,
+  QuotaBudget,
+  QuotaBudgetCheck,
+  SettleUsageInput,
   ProviderHealthEvent,
   PolicyRule,
   ProviderProfile,
@@ -115,6 +120,56 @@ const usage = z.strictObject({
   costMicros: z.number().int().nonnegative(),
   currency: text(16),
   status: z.enum(["estimated", "settled", "rejected"]),
+  usageQuality: z.enum(["actual", "estimated", "unavailable"]).optional(),
+  settlementId: text(160).optional(),
+  source: text(240).optional(),
+})
+const pricing = z.strictObject({
+  id: text(160),
+  providerId: text(160),
+  modelProfileId: text(160).optional(),
+  currency: text(16),
+  inputMicrosPerToken: z.number().int().nonnegative().safe(),
+  outputMicrosPerToken: z.number().int().nonnegative().safe(),
+  effectiveAt: z.number().int().nonnegative(),
+  expiresAt: z.number().int().nonnegative().optional(),
+  source: text(240),
+  revision: z.number().int().positive(),
+  status: z.enum(["active", "stale", "unavailable"]),
+})
+const budget = z.strictObject({
+  id: text(160),
+  providerId: text(160).optional(),
+  modelProfileId: text(160).optional(),
+  taskId: text(160).optional(),
+  scope: z.enum(["provider", "model", "task", "account"]),
+  limitMicros: z.number().int().nonnegative().safe().optional(),
+  usedMicros: z.number().int().nonnegative().safe(),
+  currency: text(16),
+  resetAt: z.number().int().nonnegative().optional(),
+  status: z.enum(["available", "exhausted", "unknown"]),
+  source: text(240),
+  revision: z.number().int().positive(),
+  updatedAt: z.number().int().nonnegative(),
+})
+const settlement = z.strictObject({
+  id: text(160),
+  requestId: text(160),
+  usageId: text(160),
+  providerId: text(160),
+  modelProfileId: text(160),
+  inputTokens: z.number().int().nonnegative().safe().optional(),
+  outputTokens: z.number().int().nonnegative().safe().optional(),
+  pricingId: text(160).optional(),
+  inputCostMicros: z.number().int().nonnegative().safe().optional(),
+  outputCostMicros: z.number().int().nonnegative().safe().optional(),
+  totalCostMicros: z.number().int().nonnegative().safe().optional(),
+  currency: text(16),
+  status: z.enum(["estimated", "settled", "unavailable", "rejected"]),
+  source: text(240),
+  settledAt: z.number().int().nonnegative().optional(),
+  errorCode: text(240).optional(),
+  budgetId: text(160).optional(),
 })
 const healthEvent = z.strictObject({
   id: text(160),
@@ -150,6 +205,9 @@ const stateSchema = z.strictObject({
   policies: z.array(policy).max(10_000),
   requests: z.array(request).max(100_000),
   usage: z.array(usage).max(200_000).default([]),
+  pricings: z.array(pricing).max(100_000).default([]),
+  budgets: z.array(budget).max(100_000).default([]),
+  settlements: z.array(settlement).max(200_000).default([]),
   healthEvents: z.array(healthEvent).max(100_000).default([]),
   routes: z.array(route).max(100_000).default([]),
 })
@@ -195,6 +253,9 @@ export function modelAccessFiles(profile: string): ModelAccessStore {
             policies: [],
             requests: [],
             usage: [],
+            pricings: [],
+            budgets: [],
+            settlements: [],
             healthEvents: [],
             routes: [],
           }
@@ -217,7 +278,16 @@ export class ModelAccessManager {
     this.#store = store
   }
   async #ensure() {
-    if (!this.#init) this.#init = this.#store.read().then((value) => void (this.#state = value))
+    if (!this.#init)
+      this.#init = this.#store.read().then(
+        (value) =>
+          void (this.#state = {
+            ...value,
+            pricings: value.pricings ?? [],
+            budgets: value.budgets ?? [],
+            settlements: value.settlements ?? [],
+          }),
+      )
     await this.#init
   }
   async #mutate<T>(operation: () => Promise<T>): Promise<T> {
@@ -260,6 +330,38 @@ export class ModelAccessManager {
     await this.#ensure()
     return structuredClone(this.#state!.usage.filter((item) => !taskId || item.taskId === taskId))
   }
+  public async listPricings(providerId?: string, modelProfileId?: string) {
+    await this.#ensure()
+    return structuredClone(
+      this.#state!.pricings.filter(
+        (item) =>
+          (!providerId || item.providerId === providerId) &&
+          (!modelProfileId || item.modelProfileId === modelProfileId),
+      ),
+    )
+  }
+  public async listBudgets(providerId?: string, modelProfileId?: string, taskId?: string) {
+    await this.#ensure()
+    return structuredClone(
+      this.#state!.budgets.filter(
+        (item) =>
+          (!providerId || item.providerId === providerId) &&
+          (!modelProfileId || item.modelProfileId === modelProfileId) &&
+          (!taskId || item.taskId === taskId),
+      ),
+    )
+  }
+  public async listSettlements(taskId?: string, requestId?: string) {
+    await this.#ensure()
+    const usageIds = taskId
+      ? new Set(this.#state!.usage.filter((item) => item.taskId === taskId).map((item) => item.id))
+      : undefined
+    return structuredClone(
+      this.#state!.settlements.filter(
+        (item) => (!requestId || item.requestId === requestId) && (!usageIds || usageIds.has(item.usageId)),
+      ),
+    )
+  }
   public async listHealthEvents(providerId?: string) {
     await this.#ensure()
     return structuredClone(this.#state!.healthEvents.filter((item) => !providerId || item.providerId === providerId))
@@ -280,7 +382,31 @@ export class ModelAccessManager {
   public async upsertPolicy(value: PolicyRule) {
     return this.#upsert("policies", policy.parse(value), value.id)
   }
-  async #upsert<K extends "providers" | "models" | "agents" | "policies">(
+  public async upsertPricing(value: ProviderPricing) {
+    const parsed = pricing.parse(value)
+    for (const item of [parsed.id, parsed.providerId, parsed.modelProfileId, parsed.currency, parsed.source])
+      if (item) safe(item)
+    if (parsed.expiresAt !== undefined && parsed.expiresAt <= parsed.effectiveAt)
+      throw new Error("Pricing expiresAt must be after effectiveAt")
+    return this.#upsert("pricings", parsed, parsed.id)
+  }
+  public async upsertBudget(value: QuotaBudget) {
+    const parsed = budget.parse(value)
+    for (const item of [
+      parsed.id,
+      parsed.providerId,
+      parsed.modelProfileId,
+      parsed.taskId,
+      parsed.currency,
+      parsed.source,
+    ])
+      if (item) safe(item)
+    if (parsed.scope === "provider" && !parsed.providerId) throw new Error("Provider budget requires providerId")
+    if (parsed.scope === "model" && !parsed.modelProfileId) throw new Error("Model budget requires modelProfileId")
+    if (parsed.scope === "task" && !parsed.taskId) throw new Error("Task budget requires taskId")
+    return this.#upsert("budgets", parsed, parsed.id)
+  }
+  async #upsert<K extends "providers" | "models" | "agents" | "policies" | "pricings" | "budgets">(
     key: K,
     value: ModelAccessState[K][number],
     id: string,
@@ -343,17 +469,327 @@ export class ModelAccessManager {
       return structuredClone(existing ? this.#state!.requests[existingIndex] : parsed)
     })
   }
+  #budgetCheck(
+    providerId: string,
+    modelProfileId: string,
+    estimatedCostMicros: number,
+    taskId?: string,
+    currency = "USD",
+  ): QuotaBudgetCheck {
+    const candidates = this.#state!.budgets
+      .filter((item) => {
+        if (item.currency !== currency || item.status === "unknown") return false
+        if (item.scope === "provider") return item.providerId === providerId
+        if (item.scope === "model") return item.modelProfileId === modelProfileId
+        if (item.scope === "task") return item.taskId === taskId
+        return true
+      })
+      .sort((a, b) => {
+        const rank = (value: QuotaBudget) =>
+          value.scope === "task" ? 4 : value.scope === "model" ? 3 : value.scope === "provider" ? 2 : 1
+        return rank(b) - rank(a)
+      })
+    if (!candidates.length) return { allowed: true, reason: "within-budget" }
+    for (const item of candidates) {
+      if (item.resetAt !== undefined && item.resetAt <= Date.now()) continue
+      if (item.status === "exhausted")
+        return { allowed: false, reason: "budget-exhausted", remainingMicros: 0, budgetId: item.id }
+      if (item.limitMicros === undefined) return { allowed: false, reason: "budget-unknown", budgetId: item.id }
+      const remaining = item.limitMicros - item.usedMicros
+      if (remaining < estimatedCostMicros)
+        return { allowed: false, reason: "budget-exceeded", remainingMicros: Math.max(0, remaining), budgetId: item.id }
+      return { allowed: true, reason: "within-budget", remainingMicros: remaining, budgetId: item.id }
+    }
+    return { allowed: true, reason: "within-budget" }
+  }
+  public async checkBudget(input: {
+    providerId: string
+    modelProfileId: string
+    estimatedCostMicros: number
+    taskId?: string
+    currency?: string
+  }): Promise<QuotaBudgetCheck> {
+    await this.#ensure()
+    const parsed = z
+      .strictObject({
+        providerId: text(160),
+        modelProfileId: text(160),
+        estimatedCostMicros: z.number().int().nonnegative().safe(),
+        taskId: text(160).optional(),
+        currency: text(16).optional(),
+      })
+      .parse(input)
+    safe(parsed.providerId)
+    safe(parsed.modelProfileId)
+    if (parsed.taskId) safe(parsed.taskId)
+    return this.#budgetCheck(
+      parsed.providerId,
+      parsed.modelProfileId,
+      parsed.estimatedCostMicros,
+      parsed.taskId,
+      parsed.currency ?? "USD",
+    )
+  }
+  #pricingFor(usageRecord: ModelUsageRecord, pricingId?: string) {
+    const matches = this.#state!.pricings.filter(
+      (item) =>
+        item.providerId === usageRecord.providerId &&
+        (!item.modelProfileId || item.modelProfileId === usageRecord.modelProfileId) &&
+        (!pricingId || item.id === pricingId),
+    )
+    return matches
+      .filter(
+        (item) =>
+          item.status === "active" &&
+          item.effectiveAt <= usageRecord.at &&
+          (item.expiresAt === undefined || item.expiresAt > usageRecord.at),
+      )
+      .sort((a, b) => b.effectiveAt - a.effectiveAt || b.revision - a.revision)[0]
+  }
+  #settlementIdentity(existing: CostSettlement, value: CostSettlement) {
+    if (
+      existing.requestId !== value.requestId ||
+      existing.usageId !== value.usageId ||
+      existing.providerId !== value.providerId ||
+      existing.modelProfileId !== value.modelProfileId
+    )
+      throw new Error("Cost settlement identity changed")
+  }
+  #costMicros(tokens: number, rate: number) {
+    const value = BigInt(tokens) * BigInt(rate)
+    if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Cost settlement exceeds safe integer range")
+    return Number(value)
+  }
+  #persistSettlement(parsed: CostSettlement, usageRecord: ModelUsageRecord) {
+    const byUsage = this.#state!.settlements.find((item) => item.usageId === parsed.usageId)
+    if (byUsage) {
+      this.#settlementIdentity(byUsage, parsed)
+      return byUsage
+    }
+    const byRequest = this.#state!.settlements.find((item) => item.requestId === parsed.requestId)
+    if (byRequest) {
+      this.#settlementIdentity(byRequest, parsed)
+      return byRequest
+    }
+    const byId = this.#state!.settlements.find((item) => item.id === parsed.id)
+    if (byId) {
+      this.#settlementIdentity(byId, parsed)
+      return byId
+    }
+    this.#state!.settlements.push(structuredClone(parsed))
+    const usageIndex = this.#state!.usage.findIndex((item) => item.id === usageRecord.id)
+    if (usageIndex >= 0) {
+      this.#state!.usage[usageIndex] = structuredClone({
+        ...usageRecord,
+        ...(parsed.status === "settled"
+          ? { status: "settled" as const, costMicros: parsed.totalCostMicros ?? usageRecord.costMicros }
+          : {}),
+        settlementId: parsed.id,
+        source: parsed.source,
+      })
+    }
+    return parsed
+  }
+  public async settleUsage(input: SettleUsageInput): Promise<CostSettlement> {
+    return this.#mutate(async () => {
+      await this.#ensure()
+      const parsedInput = z
+        .strictObject({
+          usageId: text(160),
+          pricingId: text(160).optional(),
+          source: text(240).optional(),
+          at: z.number().int().nonnegative().optional(),
+        })
+        .parse(input)
+      safe(parsedInput.usageId)
+      if (parsedInput.pricingId) safe(parsedInput.pricingId)
+      if (parsedInput.source) safe(parsedInput.source)
+      const usageRecord = this.#state!.usage.find((item) => item.id === parsedInput.usageId)
+      if (!usageRecord) throw new Error("Usage record not found")
+      const existing = this.#state!.settlements.find((item) => item.usageId === usageRecord.id)
+      if (existing) return structuredClone(existing)
+      const source = parsedInput.source ?? usageRecord.source ?? "provider-usage"
+      const finish = async (value: CostSettlement) => {
+        const result = this.#persistSettlement(value, usageRecord)
+        await this.#save("settlement", result.id)
+        return structuredClone(result)
+      }
+      const base: CostSettlement = {
+        id: `settlement-${usageRecord.id}`,
+        requestId: usageRecord.requestId,
+        usageId: usageRecord.id,
+        providerId: usageRecord.providerId,
+        modelProfileId: usageRecord.modelProfileId,
+        ...(usageRecord.inputTokens !== undefined ? { inputTokens: usageRecord.inputTokens } : {}),
+        ...(usageRecord.outputTokens !== undefined ? { outputTokens: usageRecord.outputTokens } : {}),
+        currency: usageRecord.currency,
+        status: "unavailable",
+        source,
+        ...(parsedInput.at !== undefined ? { settledAt: parsedInput.at } : {}),
+      }
+      const provider = this.#state!.providers.find((item) => item.id === usageRecord.providerId)
+      const model = this.#state!.models.find((item) => item.id === usageRecord.modelProfileId)
+      if (!provider || !model || provider.status !== "available" || model.status !== "available")
+        return finish({ ...base, errorCode: "provider-or-model-unavailable" })
+      if (usageRecord.inputTokens === undefined || usageRecord.outputTokens === undefined)
+        return finish({ ...base, errorCode: "usage-token-missing" })
+      if (usageRecord.status === "rejected") return finish({ ...base, status: "rejected", errorCode: "usage-rejected" })
+      const selectedPricing = this.#pricingFor(usageRecord, parsedInput.pricingId)
+      if (!selectedPricing) return finish({ ...base, errorCode: "price-unavailable" })
+      if (selectedPricing.currency !== usageRecord.currency)
+        return finish({ ...base, pricingId: selectedPricing.id, errorCode: "currency-mismatch" })
+      const inputCostMicros = this.#costMicros(usageRecord.inputTokens, selectedPricing.inputMicrosPerToken)
+      const outputCostMicros = this.#costMicros(usageRecord.outputTokens, selectedPricing.outputMicrosPerToken)
+      const totalCostMicros = inputCostMicros + outputCostMicros
+      if (!Number.isSafeInteger(totalCostMicros)) throw new Error("Cost settlement exceeds safe integer range")
+      const budget = this.#budgetCheck(
+        usageRecord.providerId,
+        usageRecord.modelProfileId,
+        totalCostMicros,
+        usageRecord.taskId,
+        usageRecord.currency,
+      )
+      if (!budget.allowed) {
+        return finish({
+          ...base,
+          pricingId: selectedPricing.id,
+          inputCostMicros,
+          outputCostMicros,
+          totalCostMicros,
+          status: "rejected",
+          errorCode: budget.reason,
+          ...(budget.budgetId ? { budgetId: budget.budgetId } : {}),
+        })
+      }
+      if (budget.budgetId) {
+        const budgetRecord = this.#state!.budgets.find((item) => item.id === budget.budgetId)
+        if (budgetRecord && budgetRecord.limitMicros !== undefined) {
+          budgetRecord.usedMicros += totalCostMicros
+          if (budgetRecord.usedMicros >= budgetRecord.limitMicros) budgetRecord.status = "exhausted"
+          budgetRecord.updatedAt = parsedInput.at ?? Date.now()
+        }
+      }
+      const settled = {
+        ...base,
+        pricingId: selectedPricing.id,
+        inputCostMicros,
+        outputCostMicros,
+        totalCostMicros,
+        status: "settled" as const,
+        settledAt: parsedInput.at ?? Date.now(),
+        ...(budget.budgetId ? { budgetId: budget.budgetId } : {}),
+      }
+      const result = this.#persistSettlement(settled, usageRecord)
+      await this.#save("settlement", result.id)
+      return structuredClone(result)
+    })
+  }
+  public async recordSettlement(value: CostSettlement) {
+    return this.#mutate(async () => {
+      await this.#ensure()
+      const parsed = settlement.parse(value)
+      for (const item of [
+        parsed.id,
+        parsed.requestId,
+        parsed.usageId,
+        parsed.providerId,
+        parsed.modelProfileId,
+        parsed.pricingId,
+        parsed.source,
+        parsed.errorCode,
+        parsed.budgetId,
+      ])
+        if (item) safe(item)
+      const usageRecord = this.#state!.usage.find((item) => item.id === parsed.usageId)
+      if (!usageRecord) throw new Error("Usage record not found")
+      if (
+        usageRecord.requestId !== parsed.requestId ||
+        usageRecord.providerId !== parsed.providerId ||
+        usageRecord.modelProfileId !== parsed.modelProfileId
+      )
+        throw new Error("Cost settlement does not match usage")
+      const existing = this.#state!.settlements.find(
+        (item) => item.id === parsed.id || item.usageId === parsed.usageId || item.requestId === parsed.requestId,
+      )
+      if (existing) {
+        this.#settlementIdentity(existing, parsed)
+        return structuredClone(existing)
+      }
+      if (parsed.status === "settled") {
+        if (parsed.inputTokens === undefined || parsed.outputTokens === undefined || !parsed.pricingId)
+          throw new Error("Settled cost requires usage tokens and pricingId")
+        if (
+          usageRecord.inputTokens !== parsed.inputTokens ||
+          usageRecord.outputTokens !== parsed.outputTokens ||
+          usageRecord.currency !== parsed.currency
+        )
+          throw new Error("Settlement tokens or currency do not match usage")
+        const provider = this.#state!.providers.find((item) => item.id === parsed.providerId)
+        const model = this.#state!.models.find((item) => item.id === parsed.modelProfileId)
+        if (!provider || !model || provider.status !== "available" || model.status !== "available")
+          throw new Error("Cannot settle unavailable provider or model")
+        const price = this.#state!.pricings.find((item) => item.id === parsed.pricingId)
+        if (
+          !price ||
+          price.providerId !== parsed.providerId ||
+          (price.modelProfileId && price.modelProfileId !== parsed.modelProfileId)
+        )
+          throw new Error("Settlement pricing not found")
+        if (price.currency !== parsed.currency) throw new Error("Settlement currency does not match pricing")
+        const inputCostMicros = this.#costMicros(parsed.inputTokens, price.inputMicrosPerToken)
+        const outputCostMicros = this.#costMicros(parsed.outputTokens, price.outputMicrosPerToken)
+        if (
+          parsed.inputCostMicros !== inputCostMicros ||
+          parsed.outputCostMicros !== outputCostMicros ||
+          parsed.totalCostMicros !== inputCostMicros + outputCostMicros
+        )
+          throw new Error("Settlement cost does not match pricing")
+        const budget = this.#budgetCheck(
+          parsed.providerId,
+          parsed.modelProfileId,
+          parsed.totalCostMicros,
+          usageRecord.taskId,
+          parsed.currency,
+        )
+        if (!budget.allowed) throw new Error(`Settlement rejected by ${budget.reason}`)
+        if (budget.budgetId) {
+          const budgetRecord = this.#state!.budgets.find((item) => item.id === budget.budgetId)
+          if (budgetRecord && budgetRecord.limitMicros !== undefined) {
+            budgetRecord.usedMicros += parsed.totalCostMicros
+            if (budgetRecord.usedMicros >= budgetRecord.limitMicros) budgetRecord.status = "exhausted"
+            budgetRecord.updatedAt = parsed.settledAt ?? Date.now()
+          }
+        }
+      }
+      const result = this.#persistSettlement(parsed, usageRecord)
+      await this.#save("settlement", result.id)
+      return structuredClone(result)
+    })
+  }
   public async recordUsage(value: ModelUsageRecord) {
     return this.#mutate(async () => {
       await this.#ensure()
       const parsed = usage.parse(value)
-      for (const item of [parsed.requestId, parsed.taskId, parsed.providerId, parsed.modelProfileId])
+      for (const item of [
+        parsed.id,
+        parsed.requestId,
+        parsed.taskId,
+        parsed.providerId,
+        parsed.modelProfileId,
+        parsed.settlementId,
+        parsed.source,
+      ])
         if (item) safe(item)
+      const hasSettledSettlement = this.#state!.settlements.some(
+        (item) => item.usageId === parsed.id && item.status === "settled" && item.totalCostMicros !== undefined,
+      )
+      const normalized =
+        parsed.status === "settled" && !hasSettledSettlement ? { ...parsed, status: "estimated" as const } : parsed
       const index = this.#state!.usage.findIndex((item) => item.id === parsed.id)
-      if (index >= 0) this.#state!.usage[index] = structuredClone(parsed)
-      else this.#state!.usage.push(structuredClone(parsed))
+      if (index >= 0) this.#state!.usage[index] = structuredClone(normalized)
+      else this.#state!.usage.push(structuredClone(normalized))
       await this.#save("usage", parsed.id)
-      return structuredClone(parsed)
+      return structuredClone(normalized)
     })
   }
   public async recordHealth(value: ProviderHealthEvent) {
@@ -454,10 +890,17 @@ export class ModelAccessQuery
   public listAgents = () => this.#manager.listAgents()
   public listPolicies = () => this.#manager.listPolicies()
   public listRequests = (taskId?: string) => this.#manager.listRequests(taskId)
+  public listPricings = (providerId?: string, modelProfileId?: string) =>
+    this.#manager.listPricings(providerId, modelProfileId)
+  public listBudgets = (providerId?: string, modelProfileId?: string, taskId?: string) =>
+    this.#manager.listBudgets(providerId, modelProfileId, taskId)
+  public listSettlements = (taskId?: string, requestId?: string) => this.#manager.listSettlements(taskId, requestId)
   public upsertProvider = (value: ProviderProfile) => this.#manager.upsertProvider(value)
   public upsertModel = (value: ModelProfile) => this.#manager.upsertModel(value)
   public upsertAgent = (value: AgentProfile) => this.#manager.upsertAgent(value)
   public upsertPolicy = (value: PolicyRule) => this.#manager.upsertPolicy(value)
+  public upsertPricing = (value: ProviderPricing) => this.#manager.upsertPricing(value)
+  public upsertBudget = (value: QuotaBudget) => this.#manager.upsertBudget(value)
   public evaluate = (action: string, resource: string, agentProfileId?: string) =>
     this.#manager.evaluate(action, resource, agentProfileId)
   public recordRequest = (value: ModelRequestRecord) => this.#manager.recordRequest(value)
@@ -465,6 +908,15 @@ export class ModelAccessQuery
   public listHealthEvents = (providerId?: string) => this.#manager.listHealthEvents(providerId)
   public listRoutes = (taskId?: string) => this.#manager.listRoutes(taskId)
   public recordUsage = (value: ModelUsageRecord) => this.#manager.recordUsage(value)
+  public checkBudget = (input: {
+    providerId: string
+    modelProfileId: string
+    estimatedCostMicros: number
+    taskId?: string
+    currency?: string
+  }) => this.#manager.checkBudget(input)
+  public settleUsage = (input: SettleUsageInput) => this.#manager.settleUsage(input)
+  public recordSettlement = (value: CostSettlement) => this.#manager.recordSettlement(value)
   public recordHealth = (value: ProviderHealthEvent) => this.#manager.recordHealth(value)
   public route = (input: {
     taskId?: string

@@ -879,7 +879,10 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                         </div>
                         {(observation.modelAccess.routes.length > 0 ||
                           observation.modelAccess.quotas.length > 0 ||
-                          observation.modelAccess.costs.length > 0) && (
+                          observation.modelAccess.costs.length > 0 ||
+                          observation.modelAccess.prices.length > 0 ||
+                          observation.modelAccess.budgets.length > 0 ||
+                          observation.modelAccess.settlements.length > 0) && (
                           <div className="mt-2 grid gap-2 sm:grid-cols-3">
                             {observation.modelAccess.routes.length > 0 && (
                               <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
@@ -917,17 +920,78 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                             )}
                             {observation.modelAccess.costs.length > 0 && (
                               <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
-                                <strong>成本摘要</strong>
+                                <strong>Token 用量与成本</strong>
                                 <div className="mt-1 space-y-1 text-muted-foreground">
                                   {observation.modelAccess.costs.slice(0, 4).map((cost) => (
                                     <p key={cost.id} className="flex justify-between gap-2">
-                                      <span>{cost.modelId ?? cost.providerId ?? cost.id}</span>
+                                      <span>
+                                        {cost.modelId ?? cost.providerId ?? cost.id}
+                                        {cost.inputTokens !== undefined || cost.outputTokens !== undefined
+                                          ? ` · in ${cost.inputTokens ?? "?"} / out ${cost.outputTokens ?? "?"}`
+                                          : " · token unavailable"}
+                                        {cost.settlementStatus ? ` · ${cost.settlementStatus}` : " · unavailable"}
+                                        {cost.usageQuality ? ` · ${cost.usageQuality}` : ""}
+                                      </span>
                                       <span>
                                         {cost.amount !== undefined
                                           ? `${cost.amount}${cost.currency ? ` ${cost.currency}` : ""}`
                                           : cost.units !== undefined
                                             ? `${cost.units} units`
                                             : "已记录"}
+                                      </span>
+                                    </p>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            {observation.modelAccess.prices.length > 0 && (
+                              <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                                <strong>价格版本</strong>
+                                <div className="mt-1 space-y-1 text-muted-foreground">
+                                  {observation.modelAccess.prices.slice(0, 4).map((price) => (
+                                    <p key={price.id} className="flex justify-between gap-2">
+                                      <span>{price.modelId ?? price.providerId ?? price.id}</span>
+                                      <span>
+                                        {price.version ?? "unavailable"}
+                                        {price.status ? ` · ${price.status}` : " · unavailable"}
+                                        {price.currency ? ` · ${price.currency}` : ""}
+                                      </span>
+                                    </p>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            {observation.modelAccess.budgets.length > 0 && (
+                              <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                                <strong>额度预算</strong>
+                                <div className="mt-1 space-y-1 text-muted-foreground">
+                                  {observation.modelAccess.budgets.slice(0, 4).map((budget) => (
+                                    <p key={budget.id} className="flex justify-between gap-2">
+                                      <span>{budget.providerId ?? budget.id}</span>
+                                      <span>
+                                        {budget.remaining !== undefined
+                                          ? `${budget.remaining}${budget.limit !== undefined ? `/${budget.limit}` : ""}`
+                                          : (budget.status ?? "unavailable")}
+                                        {budget.currency ? ` ${budget.currency}` : ""}
+                                        {budget.status ? ` · ${budget.status}` : ""}
+                                      </span>
+                                    </p>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            {observation.modelAccess.settlements.length > 0 && (
+                              <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                                <strong>成本结算</strong>
+                                <div className="mt-1 space-y-1 text-muted-foreground">
+                                  {observation.modelAccess.settlements.slice(0, 4).map((settlement) => (
+                                    <p key={settlement.id} className="flex justify-between gap-2">
+                                      <span>{settlement.modelId ?? settlement.providerId ?? settlement.id}</span>
+                                      <span>
+                                        {settlement.amount !== undefined
+                                          ? `${settlement.amount}${settlement.currency ? ` ${settlement.currency}` : ""}`
+                                          : settlement.status}
+                                        {settlement.status ? ` · ${settlement.status}` : ""}
                                       </span>
                                     </p>
                                   ))}

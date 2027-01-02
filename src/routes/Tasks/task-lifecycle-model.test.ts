@@ -140,12 +140,65 @@ test("taskObservation exposes route fallback, quota health and cost summaries", 
           requests: [],
           routes: [{ id: "route-1", status: "selected", fallback: true, reason: "provider-rate-limited" }],
           quotas: [{ id: "health-1", providerId: "p1", status: "rate-limited" }],
-          costs: [{ id: "cost-1", providerId: "p1", units: 120, amount: 0.42, currency: "USD" }],
+          costs: [
+            {
+              id: "cost-1",
+              providerId: "p1",
+              units: 120,
+              inputTokens: 80,
+              outputTokens: 40,
+              amount: 0.42,
+              currency: "USD",
+              settlementStatus: "estimated",
+            },
+          ],
+          prices: [
+            {
+              id: "price-1",
+              providerId: "p1",
+              modelId: "m1",
+              version: "2027-01-14",
+              inputPerMillion: 1.2,
+              outputPerMillion: 4.8,
+              currency: "USD",
+              status: "verified",
+            },
+          ],
+          budgets: [
+            {
+              id: "budget-1",
+              providerId: "p1",
+              limit: 10,
+              remaining: 9.58,
+              currency: "USD",
+              status: "available",
+            },
+          ],
+          settlements: [
+            {
+              id: "settlement-1",
+              requestId: "request-1",
+              providerId: "p1",
+              amount: 0.42,
+              currency: "USD",
+              status: "estimated",
+            },
+          ],
         },
       },
     }),
   )
   expect(observation.modelAccess?.routes[0]).toMatchObject({ fallback: true, reason: "provider-rate-limited" })
   expect(observation.modelAccess?.quotas[0]).toMatchObject({ status: "rate-limited" })
-  expect(observation.modelAccess?.costs[0]).toMatchObject({ amount: 0.42, currency: "USD" })
+  expect(observation.modelAccess?.costs[0]).toMatchObject({
+    amount: 0.42,
+    currency: "USD",
+    inputTokens: 80,
+    outputTokens: 40,
+    settlementStatus: "estimated",
+  })
+  expect(observation.modelAccess?.prices[0]).toMatchObject({ version: "2027-01-14", status: "verified" })
+  expect(observation.modelAccess?.budgets[0]).toMatchObject({ remaining: 9.58, status: "available" })
+  expect(observation.modelAccess?.settlements[0]).toMatchObject({ status: "estimated", amount: 0.42 })
+  expect(JSON.stringify(observation)).not.toMatch(/[A-Z]:\\|bearer|api[_-]?key/iu)
 })

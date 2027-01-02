@@ -6,7 +6,7 @@ import type { ExternalAgentRuntimeStatus } from "./probe.ts"
 
 import { logDiagnostic } from "../../diagnostics-log.ts"
 import { BaseAgentAdapter } from "../contract/adapter.ts"
-import { modelInputDigest, modelRequestId, modelRequestRecord } from "../contract/model-ledger.ts"
+import { modelInputDigest, modelRequestId, modelRequestRecord, modelUsageRecord } from "../contract/model-ledger.ts"
 import { ExternalTranscriptStore } from "./transcript-store.ts"
 import { ExternalTranscriptRecorder } from "./transcript.ts"
 
@@ -30,7 +30,18 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
   private readonly pendingPermissionRequests = new Map<string, ChatPermissionRequest>()
   private readonly transcriptStore: ExternalTranscriptStore | undefined
   protected readonly modelLedger: ModelRequestLedgerSink | undefined
-  private readonly modelRequests = new Map<string, { id: string; startedAt: number; inputDigest: string }>()
+  private readonly modelRequests = new Map<
+    string,
+    {
+      id: string
+      startedAt: number
+      inputDigest: string
+      providerId: string
+      modelProfileId: string
+      inputTokens?: number
+      outputTokens?: number
+    }
+  >()
   /** sessionId -> memoized one-shot hydration of the on-disk transcript. */
   private readonly transcriptHydrations = new Map<string, Promise<void>>()
   /** sessionId -> debounce timer of a scheduled transcript save. */
@@ -91,6 +102,48 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
     }
     this.transcript.record(event)
     if (this.modelLedger && typeof sessionId === "string") {
+      if (event.event === "usageUpdated") {
+        const pending = this.modelRequests.get(sessionId)
+        if (pending) {
+          const inputTokens = event.data.tokenUsage.input > 0 ? event.data.tokenUsage.input : undefined
+          const outputTokens = event.data.tokenUsage.output > 0 ? event.data.tokenUsage.output : undefined
+          if (inputTokens !== undefined) pending.inputTokens = inputTokens
+          if (outputTokens !== undefined) pending.outputTokens = outputTokens
+          // ACP's usage_update currently reports context occupancy only. It
+          // deliberately maps input/output to zero, which is not billable
+          // token usage. Leave the usage ledger untouched until a provider
+          // supplies real input/output counts.
+          if (this.modelLedger.recordUsage && (inputTokens !== undefined || outputTokens !== undefined)) {
+            void this.modelLedger
+              .recordUsage(
+                modelUsageRecord(
+                  {
+                    id: pending.id,
+                    providerId: pending.providerId,
+                    modelProfileId: pending.modelProfileId,
+                  },
+                  event.data.tokenUsage,
+                ),
+              )
+              .catch(() => undefined)
+          }
+          void this.modelLedger
+            .recordRequest(
+              modelRequestRecord(pending.id, {
+                agentProfileId: this.kind,
+                providerId: pending.providerId,
+                modelProfileId: pending.modelProfileId,
+                sessionId,
+                status: "running",
+                requestedAt: pending.startedAt,
+                inputDigest: pending.inputDigest,
+                ...(pending.inputTokens !== undefined ? { inputTokens: pending.inputTokens } : {}),
+                ...(pending.outputTokens !== undefined ? { outputTokens: pending.outputTokens } : {}),
+              }),
+            )
+            .catch(() => undefined)
+        }
+      }
       if (event.event === "messageCompleted" || event.event === "agentError") {
         const pending = this.modelRequests.get(sessionId)
         if (pending) {
@@ -99,8 +152,8 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
             .recordRequest(
               modelRequestRecord(`${pending.id}:terminal`, {
                 agentProfileId: this.kind,
-                providerId: `external:${this.kind}`,
-                modelProfileId: "native",
+                providerId: pending.providerId,
+                modelProfileId: pending.modelProfileId,
                 sessionId,
                 parentRequestId: pending.id,
                 status: event.event === "agentError" ? "failed" : "completed",
@@ -137,13 +190,15 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
       const startedAt = Date.now()
       const id = modelRequestId()
       const inputDigest = modelInputDigest(input.text)
-      this.modelRequests.set(input.sessionId, { id, startedAt, inputDigest })
+      const providerId = `external:${this.kind}`
+      const modelProfileId = input.agentModelId ?? "native"
+      this.modelRequests.set(input.sessionId, { id, startedAt, inputDigest, providerId, modelProfileId })
       void this.modelLedger
         .recordRequest(
           modelRequestRecord(id, {
             agentProfileId: this.kind,
-            providerId: `external:${this.kind}`,
-            modelProfileId: input.agentModelId ?? "native",
+            providerId,
+            modelProfileId,
             sessionId: input.sessionId,
             status: "running",
             requestedAt: startedAt,
@@ -160,8 +215,8 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
           .recordRequest(
             modelRequestRecord(`${pending.id}:cancelled`, {
               agentProfileId: this.kind,
-              providerId: `external:${this.kind}`,
-              modelProfileId: "native",
+              providerId: pending.providerId,
+              modelProfileId: pending.modelProfileId,
               sessionId: input.sessionId,
               parentRequestId: pending.id,
               status: "cancelled",

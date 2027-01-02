@@ -11,7 +11,13 @@ import type { ModelRequestLedgerSink } from "./contract/model-ledger.ts"
 import type { AgentManager, GeneratedSessionTitle, PlanningSkillsSnapshot } from "./manager.ts"
 
 import { BaseAgentAdapter } from "./contract/adapter.ts"
-import { modelFailureCode, modelInputDigest, modelRequestId, modelRequestRecord } from "./contract/model-ledger.ts"
+import {
+  modelFailureCode,
+  modelInputDigest,
+  modelRequestId,
+  modelRequestRecord,
+  modelUsageRecord,
+} from "./contract/model-ledger.ts"
 import { AGENT_PROFILES } from "./contract/profile.ts"
 import { translateOpencodeEvent } from "./event-translator.ts"
 
@@ -30,7 +36,18 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
 
   private readonly manager: AgentManager
   private readonly modelLedger?: ModelRequestLedgerSink
-  private readonly modelRequests = new Map<string, { id: string; startedAt: number; inputDigest: string }>()
+  private readonly modelRequests = new Map<
+    string,
+    {
+      id: string
+      startedAt: number
+      inputDigest: string
+      providerId: string
+      modelProfileId: string
+      inputTokens?: number
+      outputTokens?: number
+    }
+  >()
   private detachManagerEvents: (() => void) | null = null
 
   public constructor(manager: AgentManager, modelLedger?: ModelRequestLedgerSink) {
@@ -48,6 +65,45 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
         for (const translated of translateOpencodeEvent(event)) {
           const sessionId = "sessionId" in translated.data ? translated.data.sessionId : undefined
           if (this.modelLedger && typeof sessionId === "string") {
+            if (translated.event === "usageUpdated") {
+              const pending = this.modelRequests.get(sessionId)
+              if (pending) {
+                const inputTokens = translated.data.tokenUsage.input > 0 ? translated.data.tokenUsage.input : undefined
+                const outputTokens =
+                  translated.data.tokenUsage.output > 0 ? translated.data.tokenUsage.output : undefined
+                if (inputTokens !== undefined) pending.inputTokens = inputTokens
+                if (outputTokens !== undefined) pending.outputTokens = outputTokens
+                if (this.modelLedger.recordUsage) {
+                  void this.modelLedger
+                    .recordUsage(
+                      modelUsageRecord(
+                        {
+                          id: pending.id,
+                          providerId: pending.providerId,
+                          modelProfileId: pending.modelProfileId,
+                        },
+                        translated.data.tokenUsage,
+                      ),
+                    )
+                    .catch(() => undefined)
+                }
+                void this.modelLedger
+                  .recordRequest(
+                    modelRequestRecord(pending.id, {
+                      agentProfileId: "opencode",
+                      providerId: pending.providerId,
+                      modelProfileId: pending.modelProfileId,
+                      sessionId,
+                      status: "running",
+                      requestedAt: pending.startedAt,
+                      inputDigest: pending.inputDigest,
+                      ...(pending.inputTokens !== undefined ? { inputTokens: pending.inputTokens } : {}),
+                      ...(pending.outputTokens !== undefined ? { outputTokens: pending.outputTokens } : {}),
+                    }),
+                  )
+                  .catch(() => undefined)
+              }
+            }
             if (translated.event === "messageCompleted" || translated.event === "agentError") {
               const pending = this.modelRequests.get(sessionId)
               if (pending) {
@@ -56,8 +112,8 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
                   .recordRequest(
                     modelRequestRecord(`${pending.id}:terminal`, {
                       agentProfileId: "opencode",
-                      providerId: "opencode",
-                      modelProfileId: "runtime",
+                      providerId: pending.providerId,
+                      modelProfileId: pending.modelProfileId,
                       sessionId,
                       parentRequestId: pending.id,
                       status: translated.event === "agentError" ? "failed" : "completed",
@@ -91,13 +147,15 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
     const requestId = modelRequestId()
     const inputDigest = modelInputDigest(input.text)
     if (this.modelLedger) {
-      this.modelRequests.set(input.sessionId, { id: requestId, startedAt, inputDigest })
+      const providerId = "opencode"
+      const modelProfileId = input.agentModelId ?? "runtime"
+      this.modelRequests.set(input.sessionId, { id: requestId, startedAt, inputDigest, providerId, modelProfileId })
       void this.modelLedger
         .recordRequest(
           modelRequestRecord(requestId, {
             agentProfileId: "opencode",
-            providerId: "opencode",
-            modelProfileId: input.agentModelId ?? "runtime",
+            providerId,
+            modelProfileId,
             sessionId: input.sessionId,
             status: "running",
             requestedAt: startedAt,
