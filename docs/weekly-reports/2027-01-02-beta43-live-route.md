@@ -39,3 +39,5 @@
 ## 用户报告恢复后的再次核验
 
 用户报告已恢复登录态和本地服务后，使用当前 `wanta` profile 再次启动隔离 TeamRun，并从隔离配置补入本地候选。结果仍为同一组阻断。一个重复模型密文在当前 profile 中无法解密，选中的 DeepSeek 配置仍可读出但真实请求继续返回 `authentication_failed`，配置的本地端口仍拒绝连接。路由顺序、预算阻断和人工接管事件再次写入账本，仍没有 usage 或 settlement，因此没有创建 beta.43 发布物。
+
+16:55 的主机复核没有发现 Ollama、llama.cpp、LM Studio、vLLM 或其他本地模型进程。11434 和 8080 由 Windows `iphlpsvc` 占用，不能作为模型服务使用。16:57 的再次 TeamRun 回放仍得到 `provider_unavailable`、`authentication_failed` 和 `budget-exhausted`，工程评审包 smoke 继续通过。
