@@ -407,7 +407,7 @@ export class EngineeringService {
       throw new Error("stale")
     })
   }
-  async archive(id: string, review?: TeamRun, dvpReview?: string) {
+  async archive(id: string, review?: TeamRun, dvpReview?: string, modelEvidence?: string) {
     const data = await this.#load(id)
     const zip = new JSZip()
     for (const [name, bytes] of data.contents) zip.file(name, bytes)
@@ -420,6 +420,7 @@ export class EngineeringService {
       zip.file("05-team-review.md", teamMarkdown(review, !current || review.stale))
     }
     if (dvpReview) zip.file("06-dvp-team-evidence.md", Buffer.from(dvpReview, "utf8"))
+    if (modelEvidence) zip.file("07-model-routing-budget.md", Buffer.from(modelEvidence, "utf8"))
     const note = [
       data.receipt.demo ? "演练资料" : "工程登记",
       current ? "导出时源文件摘要一致，装配状态以采集时为准。" : "历史快照，源文件已变更或无法访问。请重新采集。",
@@ -432,6 +433,9 @@ export class EngineeringService {
       dvpReview
         ? "随附同一 TeamRun 绑定的 DVP&R 证据快照，见 06-dvp-team-evidence.md。"
         : "未附 DVP&R TeamRun 证据快照。",
+      modelEvidence
+        ? "随附同一任务和 TeamRun 版本的模型路由、额度和人工接管证据，见 07-model-routing-budget.md。"
+        : "未附模型路由、额度和人工接管证据。",
       "只检查所选配置的静态实体干涉。工作点由操作者输入，未验证其与装配的物理对应关系。",
       "零件文件基名不是受控物料号。不得将本包作为实物试验或制造放行的替代。",
       "包摘要 " + data.receipt.digest,

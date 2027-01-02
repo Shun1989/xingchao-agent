@@ -21,7 +21,7 @@ const id = z
 const digest = z.string().regex(/^[0-9a-f]{64}$/)
 const clock = z.number().int().nonnegative().max(8_640_000_000_000_000)
 const role = z.enum([...specialists, "chief"])
-const failure = z.enum(["interrupted", "cancelled", "model", "invalid", "timeout", "stale"])
+const failure = z.enum(["interrupted", "cancelled", "model", "invalid", "timeout", "stale", "budget"])
 const safeLine = z
   .string()
   .trim()

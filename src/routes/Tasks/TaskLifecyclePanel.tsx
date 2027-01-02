@@ -553,7 +553,8 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                   observation.approvals.length > 0 ||
                   observation.workspace ||
                   observation.idleRelease ||
-                  observation.blocker) && (
+                  observation.blocker ||
+                  observation.controlState) && (
                   <section className="mt-4 rounded-lg border border-border/70 bg-muted/10 p-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <h4 className="mr-auto text-sm font-semibold">统一任务观测</h4>
@@ -567,7 +568,10 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                           type="button"
                           size="sm"
                           variant="outline"
-                          disabled={loading}
+                          disabled={
+                            loading ||
+                            ["paused", "awaiting-user", "stopped", "completed"].includes(observation.controlState ?? "")
+                          }
                           onClick={() => void runObservationAction(() => actions.pauseTask!(selected.id))}
                         >
                           暂停
@@ -578,17 +582,20 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                           type="button"
                           size="sm"
                           variant="outline"
-                          disabled={loading}
+                          disabled={
+                            loading ||
+                            ["awaiting-user", "stopped", "completed"].includes(observation.controlState ?? "")
+                          }
                           onClick={() => void runObservationAction(() => actions.takeoverTask!(selected.id))}
                         >
-                          接管
+                          {observation.controlState === "awaiting-user" ? "已接管" : "接管"}
                         </Button>
                       )}
                       {actions.resumeTask && (
                         <Button
                           type="button"
                           size="sm"
-                          disabled={loading}
+                          disabled={loading || !["paused", "awaiting-user"].includes(observation.controlState ?? "")}
                           onClick={() => void runObservationAction(() => actions.resumeTask!(selected.id))}
                         >
                           恢复
@@ -599,13 +606,18 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                           type="button"
                           size="sm"
                           variant="destructive"
-                          disabled={loading}
+                          disabled={loading || ["stopped", "completed"].includes(observation.controlState ?? "")}
                           onClick={() => void runObservationAction(() => actions.stopTask!(selected.id))}
                         >
                           停止
                         </Button>
                       )}
                     </div>
+                    {observation.controlState === "awaiting-user" && (
+                      <p className="mt-2 rounded-md border border-primary/30 bg-primary/5 px-2 py-1 text-xs text-primary">
+                        当前处于人工接管状态，关联 TeamRun 已暂停。完成人工步骤后可点击“恢复”继续执行。
+                      </p>
+                    )}
                     {observation.blocker && (
                       <p className="mt-2 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1 text-xs text-destructive">
                         阻断 · {observation.blocker}
@@ -895,11 +907,39 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                                     .slice(-4)
                                     .reverse()
                                     .map((route) => (
-                                      <p key={route.id}>
-                                        {route.status}
-                                        {route.fallback ? " · fallback" : ""}
-                                        {route.reason ? ` · ${route.reason}` : ""}
-                                      </p>
+                                      <div
+                                        key={route.id}
+                                        className="space-y-1 border-b border-border/40 pb-1 last:border-0"
+                                      >
+                                        <p className="flex flex-wrap justify-between gap-2">
+                                          <span>
+                                            {route.status}
+                                            {route.fallback ? " · fallback" : ""}
+                                            {route.revision !== undefined ? ` · v${route.revision}` : ""}
+                                          </span>
+                                          <span>{route.at ? dateTime(route.at) : "时间不可用"}</span>
+                                        </p>
+                                        {(route.requestedModelId || route.selectedModelId) && (
+                                          <p>
+                                            模型 · {route.requestedModelId ?? "?"} → {route.selectedModelId ?? "未选择"}
+                                          </p>
+                                        )}
+                                        {route.attempts.length > 0 && (
+                                          <div className="ml-2 space-y-0.5 border-l border-border/50 pl-2">
+                                            {route.attempts.slice(0, 5).map((attempt, index) => (
+                                              <p key={`${route.id}-attempt-${index}`}>
+                                                尝试 {index + 1} · {attempt.status}
+                                                {attempt.providerId ? ` · ${attempt.providerId}` : ""}
+                                                {attempt.reason ? ` · ${attempt.reason}` : ""}
+                                              </p>
+                                            ))}
+                                          </div>
+                                        )}
+                                        {route.budgetBlockReason && (
+                                          <p className="text-destructive">预算门禁 · {route.budgetBlockReason}</p>
+                                        )}
+                                        {route.reason && <p>路由原因 · {route.reason}</p>}
+                                      </div>
                                     ))}
                                 </div>
                               </div>

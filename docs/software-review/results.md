@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.40 · 软件行为审查
+# 星潮航局 0.1.0-beta.41 · 软件行为审查
 
-测试开始时间为 2027-01-02T02:49:47.330Z。应有 418 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-02T03:38:52.627Z。应有 419 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 754 个问题，覆盖 63 个领域、235 个测试文件。通过 754 项，失败 0 项，未执行或未匹配 0 项。共匹配 760 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 758 个问题，覆盖 67 个领域、235 个测试文件。通过 758 项，失败 0 项，未执行或未匹配 0 项。共匹配 764 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3362 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3368 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `d42b38a6c2c35bfa4a2a070eae96160b295034ba4e557d8fc52a3e0abd78d076`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `5ec311ab4583acedc95bac024fd68e2f3398abc9c586dfd5395d20cc63c17c18`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -73,6 +73,10 @@
 - G1 OOMOL Insight 真实回放　1 / 1
 - G1 OOMOL 会话缺失阻断　1 / 1
 - G1 多供应商与本地模型回放　1 / 1
+- G1 真实 TeamRun 路由执行　1 / 1
+- G1 TeamRun 预算门禁　1 / 1
+- G1 TeamRun 故障接管　1 / 1
+- G1 工程评审包路由证据　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -842,10 +846,10 @@
 - **XC692 · 通过**　能否阻止修改工程包、替换交付文件和伪造验收来源？ [测试 L306](../../electron/xingchao/engineering-service.test.ts#L306)　rejects edited engineering packets, swapped raw files and forged ordinary team requests
 - **XC693 · 通过**　确认后、模型调用前能否发现打开的装配已经切换配置？ [测试 L320](../../electron/xingchao/engineering-service.test.ts#L320)　checks the current SOLIDWORKS configuration again after consent and before any request
 - **XC694 · 通过**　六份工作稿、互审与终审能否绑定同一工程包并从目标剔除零件名？ [测试 L330](../../electron/xingchao/engineering-service.test.ts#L330)　binds six authors, peers and the lead to one packet while excluding private names from the goal
-- **XC695 · 通过**　终审模型返回通过但零件文件已修改时能否拒收入账？ [测试 L371](../../electron/xingchao/engineering-service.test.ts#L371)　does not accept a changed part even if the final model returned an approval
-- **XC696 · 通过**　终审回复后解析模型设置期间切换 CAD 配置能否阻止验收？ [测试 L389](../../electron/xingchao/engineering-service.test.ts#L389)　rechecks the running CAD configuration after the lead replies and the model is resolved
-- **XC697 · 通过**　损坏的一份工程快照是否会阻塞其他完好项目和新建检查？ [测试 L404](../../electron/xingchao/engineering-service.test.ts#L404)　isolates corrupted snapshots without preventing further checks or verified exports
-- **XC698 · 通过**　同样数据以不同字段顺序写入后能否得到一致的文件与摘要？ [测试 L416](../../electron/xingchao/engineering-service.test.ts#L416)　normalizes input object key order before hashing both the model snapshot and BOM
+- **XC695 · 通过**　终审模型返回通过但零件文件已修改时能否拒收入账？ [测试 L387](../../electron/xingchao/engineering-service.test.ts#L387)　does not accept a changed part even if the final model returned an approval
+- **XC696 · 通过**　终审回复后解析模型设置期间切换 CAD 配置能否阻止验收？ [测试 L405](../../electron/xingchao/engineering-service.test.ts#L405)　rechecks the running CAD configuration after the lead replies and the model is resolved
+- **XC697 · 通过**　损坏的一份工程快照是否会阻塞其他完好项目和新建检查？ [测试 L420](../../electron/xingchao/engineering-service.test.ts#L420)　isolates corrupted snapshots without preventing further checks or verified exports
+- **XC698 · 通过**　同样数据以不同字段顺序写入后能否得到一致的文件与摘要？ [测试 L432](../../electron/xingchao/engineering-service.test.ts#L432)　normalizes input object key order before hashing both the model snapshot and BOM
 - **XC699 · 通过**　能否按选择路径保留重复零件的不同实例以及小体积正干涉？ [测试 L19](../../electron/xingchao/solidworks-bridge.test.ts#L19)　keeps repeated component instances and the full precision of positive overlap volumes from the selected path
 - **XC700 · 通过**　路径不一致、配置不合法或存在歧义时能否拒绝结果并保护文件名？ [测试 L23](../../electron/xingchao/solidworks-bridge.test.ts#L23)　rejects incomplete, out-of-scope or ambiguous selections without leaking the file name
 - **XC701 · 通过**　无法对应实例、零体积或无效干涉项能否避免误报为无干涉？ [测试 L45](../../electron/xingchao/solidworks-bridge.test.ts#L45)　does not treat a malformed, unmatched, or zero-volume clash as a clean inspection
@@ -979,7 +983,7 @@
 
 ## G1 任务中心成本投影
 
-- **XC745 · 通过**　任务中心能否展示 token 质量、价格版本、预算和结算状态且不泄露敏感信息？ [测试 L132](../../src/routes/Tasks/task-lifecycle-model.test.ts#L132)　taskObservation exposes route fallback, quota health and cost summaries
+- **XC745 · 通过**　任务中心能否展示 token 质量、价格版本、预算和结算状态且不泄露敏感信息？ [测试 L134](../../src/routes/Tasks/task-lifecycle-model.test.ts#L134)　taskObservation exposes route fallback, quota health and cost summaries
 
 ## G1 billing source 快照规范化
 
@@ -1015,4 +1019,20 @@
 
 ## G1 多供应商与本地模型回放
 
-- **XC754 · 通过**　同一任务能否在两个远程供应商和一个本地模型间故障转移，并保留 usage、健康和结算证据？ [测试 L68](../../electron/xingchao/model-route-replay.test.ts#L68)　falls back across two remote providers and a local model with settled evidence
+- **XC754 · 通过**　同一任务能否在两个远程供应商和一个本地模型间故障转移，并保留 usage、健康和结算证据？ [测试 L71](../../electron/xingchao/model-route-replay.test.ts#L71)　falls back across two remote providers and a local model with settled evidence
+
+## G1 真实 TeamRun 路由执行
+
+- **XC755 · 通过**　真实 TeamRun executor 能否执行路由候选并回写 route、health、usage、settlement 事件？ [测试 L134](../../electron/xingchao/model-route-replay.test.ts#L134)　executes through the injected TeamRun service and projects attempt, health and settlement events
+
+## G1 TeamRun 预算门禁
+
+- **XC756 · 通过**　预算耗尽时能否在 TeamRun executor 前阻断并保留 budget-exceeded 路由记录？ [测试 L174](../../electron/xingchao/model-route-replay.test.ts#L174)　blocks TeamRun route replay before execution when the estimated budget is exhausted
+
+## G1 TeamRun 故障接管
+
+- **XC757 · 通过**　真实 TeamRun executor 失败后能否记录供应商健康状态并提供恢复候选？ [测试 L211](../../electron/xingchao/model-route-replay.test.ts#L211)　projects provider health after a real TeamRun executor failure
+
+## G1 工程评审包路由证据
+
+- **XC758 · 通过**　工程 ZIP 能否包含同一 TeamRun 版本的路由、额度和人工接管证据？ [测试 L378](../../electron/xingchao/engineering-service.test.ts#L378)　adds model routing and takeover evidence to the engineering ZIP

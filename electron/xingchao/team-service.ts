@@ -3,6 +3,7 @@ import type { RuntimeFleetSnapshot } from "../../src/domain/xingchao/runtime-fle
 import type { ActuatorKnowledgeBundle } from "./actuator-knowledge.ts"
 import type { EngineeringService } from "./engineering-service.ts"
 import type { MissionRunSummary } from "./mission-common.ts"
+import type { ModelAccessManager } from "./model-access.ts"
 import type { TeamTarget } from "./team-model.ts"
 
 import { createHash, randomUUID } from "node:crypto"
@@ -62,6 +63,7 @@ export interface TeamDependencies {
   target(): Promise<(TeamTarget & { id: string }) | undefined>
   confirm(details: TeamConfirmation): Promise<boolean>
   request?: typeof requestTeamOutput
+  modelAccess?: Pick<ModelAccessManager, "state" | "route" | "recordRequest">
 }
 const hash = (data: unknown) => createHash("sha256").update(JSON.stringify(data)).digest("hex")
 function projectBinding(runs: MissionRunSummary[], id: string) {
@@ -411,13 +413,85 @@ export class ActuatorTeamService {
   async #dispatch(active: Active, snapshot: TeamRun, task: TeamTask, env: Binding) {
     const signal = active.controller.signal
     if (this.#disposed || signal.aborted || this.#active !== active) return
+    const requestId = `team-${snapshot.id}-${task.id}`
+    const requestedAt = Date.now()
+    let modelProfileId: string | undefined
+    let providerId: string | undefined
     try {
+      if (this.#deps.modelAccess) {
+        const state = await this.#deps.modelAccess.state()
+        const model = state.models.find(
+          (item) =>
+            item.modelId === env.target.modelName || item.id === env.target.id || item.id === `custom/${env.target.id}`,
+        )
+        if (model) {
+          modelProfileId = model.id
+          providerId = model.providerId
+          const price = state.pricings
+            .filter(
+              (item) =>
+                item.providerId === model.providerId &&
+                (!item.modelProfileId || item.modelProfileId === model.id) &&
+                item.status === "active",
+            )
+            .sort((left, right) => right.effectiveAt - left.effectiveAt)[0]
+          const estimatedCostMicros = price
+            ? (env.target.maxOutputTokens ?? 4_096) * price.outputMicrosPerToken
+            : undefined
+          const route = await this.#deps.modelAccess.route({
+            taskId: snapshot.id,
+            agentProfileId: `team:${task.role}`,
+            requestedModelProfileId: model.id,
+            candidates: [{ providerId: model.providerId, modelProfileId: model.id }],
+            ...(estimatedCostMicros !== undefined ? { estimatedCostMicros, currency: price?.currency } : {}),
+          })
+          if (!route.selected) {
+            const blocked = route.attempts.find((attempt) => attempt.status !== "selected")
+            throw new Error(
+              blocked?.reason === "budget-exceeded" || blocked?.reason === "budget-unknown"
+                ? "budget"
+                : "model_route_unavailable",
+            )
+          }
+        }
+        if (modelProfileId && providerId)
+          await this.#deps.modelAccess.recordRequest({
+            id: requestId,
+            taskId: snapshot.id,
+            teamRunId: snapshot.id,
+            sessionId: snapshot.id,
+            agentProfileId: `team:${task.role}`,
+            providerId,
+            modelProfileId,
+            policyRevision: 0,
+            status: "running",
+            requestedAt,
+            inputDigest: task.inputDigest ?? createHash("sha256").update(task.id).digest("hex"),
+            toolCount: 0,
+          })
+      }
       const request = this.#deps.request ?? requestTeamOutput
       const output = validateTeamOutput(
         task,
         await request(env.target, structuredClone(snapshot), { ...task }, env.knowledge, signal),
       )
       if (signal.aborted || this.#active !== active) return
+      if (this.#deps.modelAccess && modelProfileId && providerId)
+        await this.#deps.modelAccess.recordRequest({
+          id: requestId,
+          taskId: snapshot.id,
+          teamRunId: snapshot.id,
+          sessionId: snapshot.id,
+          agentProfileId: `team:${task.role}`,
+          providerId,
+          modelProfileId,
+          policyRevision: 0,
+          status: "completed",
+          requestedAt,
+          completedAt: Date.now(),
+          inputDigest: task.inputDigest ?? createHash("sha256").update(task.id).digest("hex"),
+          toolCount: 0,
+        })
       if (task.kind === "chief") {
         const latest = await this.#bound(snapshot).catch(() => null)
         if (!latest || latest.target.apiKey !== env.target.apiKey) throw new Error("stale")
@@ -461,9 +535,32 @@ export class ActuatorTeamService {
       })
     } catch (error) {
       const reason = error instanceof Error ? error.message : ""
+      if (this.#deps.modelAccess && modelProfileId && providerId)
+        await this.#deps.modelAccess
+          .recordRequest({
+            id: requestId,
+            taskId: snapshot.id,
+            teamRunId: snapshot.id,
+            sessionId: snapshot.id,
+            agentProfileId: `team:${task.role}`,
+            providerId,
+            modelProfileId,
+            policyRevision: 0,
+            status: "failed",
+            requestedAt,
+            completedAt: Date.now(),
+            inputDigest: task.inputDigest ?? createHash("sha256").update(task.id).digest("hex"),
+            toolCount: 0,
+            errorCode: reason === "budget" ? "budget_exceeded" : reason || "team_model_failed",
+          })
+          .catch(() => undefined)
       await this.#halt(
         active,
-        reason === "timeout" || reason === "invalid" || reason === "stale" ? reason : "model",
+        reason === "budget"
+          ? "budget"
+          : reason === "timeout" || reason === "invalid" || reason === "stale"
+            ? reason
+            : "model",
         task.id,
       )
     }

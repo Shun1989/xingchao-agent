@@ -162,6 +162,14 @@ export interface TaskModelAccessRoute {
   reason?: string
   fallback?: boolean
   at?: number
+  revision?: string | number
+  budgetBlockReason?: string
+  attempts: Array<{
+    providerId?: string
+    modelId?: string
+    status: string
+    reason?: string
+  }>
 }
 
 export interface TaskModelAccessQuota {
@@ -564,6 +572,26 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
               ...(observationText(item.reason) ? { reason: observationText(item.reason) } : {}),
               ...(typeof item.fallback === "boolean" ? { fallback: item.fallback } : {}),
               ...(typeof item.at === "number" ? { at: item.at } : {}),
+              ...(typeof item.revision === "number" || typeof item.revision === "string"
+                ? { revision: item.revision }
+                : {}),
+              ...(observationText(item.budgetBlockReason)
+                ? { budgetBlockReason: observationText(item.budgetBlockReason) }
+                : {}),
+              attempts: Array.isArray(item.attempts)
+                ? item.attempts.flatMap((attempt, attemptIndex) => {
+                    const entry = recordObject(attempt)
+                    if (!entry) return []
+                    return [
+                      {
+                        ...(observationText(entry.providerId) ? { providerId: observationText(entry.providerId) } : {}),
+                        ...(observationText(entry.modelId) ? { modelId: observationText(entry.modelId) } : {}),
+                        status: observationText(entry.status) ?? `attempt-${attemptIndex + 1}`,
+                        ...(observationText(entry.reason) ? { reason: observationText(entry.reason) } : {}),
+                      },
+                    ]
+                  })
+                : [],
             } satisfies TaskModelAccessRoute,
           ]
         }),

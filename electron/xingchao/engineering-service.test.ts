@@ -360,13 +360,29 @@ it("writes the DVP&R TeamRun review package into the engineering ZIP", async () 
   const { eng, file } = await fixture()
   const receipt = await eng.collect(input, file)
   const zip = await JSZip.loadAsync(
-    await eng.archive(receipt.id, undefined, "# DVP&R 快照\nTeamTask work-1\n复验通过"),
+    await eng.archive(
+      receipt.id,
+      undefined,
+      "# DVP&R 快照\nTeamTask work-1\n复验通过",
+      "# 模型路由、额度与人工接管证据\nTeamRun team-1 v3\nroute-1\n人工接管",
+    ),
     {
       checkCRC32: true,
     },
   )
   expect(await zip.file("06-dvp-team-evidence.md")!.async("string")).toContain("TeamTask work-1")
+  expect(await zip.file("07-model-routing-budget.md")!.async("string")).toContain("route-1")
   expect(await zip.file("README.txt")!.async("string")).toContain("06-dvp-team-evidence.md")
+  expect(await zip.file("README.txt")!.async("string")).toContain("07-model-routing-budget.md")
+})
+it("adds model routing and takeover evidence to the engineering ZIP", async () => {
+  const { eng, file } = await fixture()
+  const receipt = await eng.collect(input, file)
+  const zip = await JSZip.loadAsync(
+    await eng.archive(receipt.id, undefined, undefined, "# 模型路由证据\nTeamRun team-1\n预算门禁\n人工接管"),
+    { checkCRC32: true },
+  )
+  expect(await zip.file("07-model-routing-budget.md")!.async("string")).toContain("预算门禁")
 })
 it("does not accept a changed part even if the final model returned an approval", async () => {
   const { eng, ipc, file, part, calls, terminal } = await fixture()

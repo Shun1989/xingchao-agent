@@ -39,6 +39,7 @@ const reasons: Record<NonNullable<TeamRun["reason"]>, string> = {
   invalid: "回复未通过格式或内容检查。",
   timeout: "请求超时，请检查模型服务。",
   limit: "已到调用或整改上限，请核对未决项后另起任务。",
+  budget: "模型预算门禁阻断，请核对额度或切换供应商。",
   stale: "项目、编队、知识或模型已变更，请按当前资料重新发起。",
 }
 const stamp = (time: number) => new Date(time).toLocaleString("zh-CN", { hour12: false })

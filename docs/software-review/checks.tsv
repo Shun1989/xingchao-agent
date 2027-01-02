@@ -753,3 +753,7 @@ XC751	G1 billing 对账	账单对账记录能否按来源绑定、保留差异�
 XC752	G1 OOMOL Insight 真实回放	已配置的 OOMOL Insight billing endpoint 能否回放余额和 billing totals，并保留逐模型价格缺失？	electron/xingchao/billing-source.test.ts	replays balance and billing totals and blocks missing per-model pricing
 XC753	G1 OOMOL 会话缺失阻断	缺少 OOMOL runtime session 时能否阻断真实 billing replay？	electron/xingchao/billing-source.test.ts	blocks the OOMOL replay when the configured session is missing
 XC754	G1 多供应商与本地模型回放	同一任务能否在两个远程供应商和一个本地模型间故障转移，并保留 usage、健康和结算证据？	electron/xingchao/model-route-replay.test.ts	falls back across two remote providers and a local model with settled evidence
+XC755	G1 真实 TeamRun 路由执行	真实 TeamRun executor 能否执行路由候选并回写 route、health、usage、settlement 事件？	electron/xingchao/model-route-replay.test.ts	executes through the injected TeamRun service and projects attempt, health and settlement events
+XC756	G1 TeamRun 预算门禁	预算耗尽时能否在 TeamRun executor 前阻断并保留 budget-exceeded 路由记录？	electron/xingchao/model-route-replay.test.ts	blocks TeamRun route replay before execution when the estimated budget is exhausted
+XC757	G1 TeamRun 故障接管	真实 TeamRun executor 失败后能否记录供应商健康状态并提供恢复候选？	electron/xingchao/model-route-replay.test.ts	projects provider health after a real TeamRun executor failure
+XC758	G1 工程评审包路由证据	工程 ZIP 能否包含同一 TeamRun 版本的路由、额度和人工接管证据？	electron/xingchao/engineering-service.test.ts	adds model routing and takeover evidence to the engineering ZIP

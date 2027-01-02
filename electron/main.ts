@@ -1,9 +1,16 @@
-import type { AgentProfile, ModelProfile, PolicyRule, ProviderProfile } from "../src/domain/xingchao/model-access.ts"
+import type {
+  AgentProfile,
+  ModelProfile,
+  ModelRouteEventInput,
+  PolicyRule,
+  ProviderProfile,
+} from "../src/domain/xingchao/model-access.ts"
 import type { AppCommand } from "./app-command.ts"
 import type { AppLocale } from "./app-locale.ts"
 import type { AuthRuntimeAccount } from "./auth/store.ts"
 import type { BrowserControlConnection } from "./browser/control-server.ts"
 import type { AppUpdateState } from "./update/common.ts"
+import type { ModelEngineeringEvidenceProvider } from "./xingchao/mission-service.ts"
 import type { MessageBoxOptions, OpenDialogOptions } from "electron"
 
 import {
@@ -46,6 +53,7 @@ import {
   resolveDevDingTalkCliBin,
   resolveDevOpencodeBin,
 } from "./agent/binaries.ts"
+import { modelEngineeringEvidenceMarkdown } from "./agent/contract/model-engineering-evidence.ts"
 import { createExternalAgents } from "./agent/external/create.ts"
 import { externalAgentKindForSessionId } from "./agent/external/session-id.ts"
 import { AgentManager } from "./agent/manager.ts"
@@ -199,6 +207,7 @@ const attentionStore = new AttentionStore(app.getPath("userData"))
 const modelCredentialStore = new ModelCredentialStore(app.getPath("userData"), safeStorage)
 const modelsStore = new ModelsStore(app.getPath("userData"), modelCredentialStore)
 let billingSessionToken: () => Promise<string | undefined> = async () => undefined
+let appendModelRouteEvent: (input: ModelRouteEventInput) => Promise<unknown> = async () => undefined
 const httpBillingSourceAdapter = createHttpBillingSourceAdapter({
   getCredential: async (credentialRef) => {
     try {
@@ -219,7 +228,10 @@ const billingSourceAdapter = async (
   source.id === "oomol-insight"
     ? oomolInsightBillingSourceAdapter(source, request)
     : httpBillingSourceAdapter(source, request)
-const modelAccess = new ModelAccessManager(modelAccessFiles(app.getPath("userData")), { billingSourceAdapter })
+const modelAccess = new ModelAccessManager(modelAccessFiles(app.getPath("userData")), {
+  billingSourceAdapter,
+  routeEventSink: { append: (input) => appendModelRouteEvent(input) },
+})
 const wikiGraphStateDir = path.join(app.getPath("userData"), "wikigraph-state")
 const wikiGraphLibraryDir = path.join(wikiGraphStateDir, "library")
 const wikiGraphCliPath = path.join(dirname, "wanta-wg.js")
@@ -331,7 +343,9 @@ const actuatorTeam = new ActuatorTeamService({
     if (models.selected.kind !== "custom" || isQuitting) return
     return models.customModels.find((m) => m.id === models.selected.id)
   },
+  modelAccess,
 })
+let modelEngineeringEvidenceProvider: ModelEngineeringEvidenceProvider = async () => undefined
 const teamEvidenceDvpManager = new TeamEvidenceDvpManager(teamEvidenceDvpFiles(app.getPath("userData")))
 const missionRunService = new MissionRunQueryService(
   missionRuns,
@@ -339,6 +353,7 @@ const missionRunService = new MissionRunQueryService(
   actuatorTeam,
   engineering,
   teamEvidenceDvpManager,
+  modelEngineeringEvidenceProvider,
 )
 const memoryManager = new MemoryServiceImpl(new MemoryStore(app.getPath("userData")))
 const memoryService = new MemoryServiceQuery(memoryManager)
@@ -364,6 +379,47 @@ const taskCenterManager = new TaskCenterServiceImpl(
   },
 )
 const taskObservability = new TaskObservabilityManager(taskObservabilityFiles(app.getPath("userData")))
+appendModelRouteEvent = async (input) => {
+  const task = (await taskCenterManager.list()).find(
+    (item) => item.id === input.taskId || item.teamRunId === input.taskId,
+  )
+  return taskObservability.append({ ...input, taskId: task?.id ?? input.taskId })
+}
+modelEngineeringEvidenceProvider = async (run) => {
+  const task = (await taskCenterManager.list()).find((item) => item.teamRunId === run.id)
+  if (!task) return undefined
+  const state = await modelAccess.state()
+  const routes = state.routes.filter((item) => item.taskId === run.id || item.taskId === task.id)
+  const routeModels = new Set(
+    routes.flatMap((item) => item.attempts.map((attempt) => attempt.candidate.modelProfileId)),
+  )
+  const routeProviders = new Set(routes.flatMap((item) => item.attempts.map((attempt) => attempt.candidate.providerId)))
+  const budgets = state.budgets.filter(
+    (item) =>
+      item.taskId === task.id ||
+      item.taskId === run.id ||
+      (item.providerId !== undefined && routeProviders.has(item.providerId)) ||
+      (item.modelProfileId !== undefined && routeModels.has(item.modelProfileId)),
+  )
+  const controls = (await taskObservability.list(task.id))
+    .filter((item) => item.kind === "control")
+    .map((item) => ({
+      id: item.id,
+      at: item.at,
+      status: item.status,
+      actor: item.actor,
+      ...(item.blockReason ? { reason: item.blockReason } : {}),
+      ...(item.recoverAction ? { recoverAction: item.recoverAction } : {}),
+    }))
+  return modelEngineeringEvidenceMarkdown({
+    taskId: task.id,
+    teamRunId: run.id,
+    teamRunVersion: String(run.updatedAt),
+    routes,
+    budgets,
+    controls,
+  })
+}
 const taskExecution = new TaskExecutionManager(taskExecutionFiles(app.getPath("userData")), {
   observability: taskObservability,
 })

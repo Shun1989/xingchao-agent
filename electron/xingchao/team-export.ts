@@ -26,6 +26,7 @@ const reasons: Record<NonNullable<TeamRun["reason"]>, string> = {
   timeout: "请求超时",
   stale: "任务依据或配置已变化",
   limit: "达到请求或稿次上限",
+  budget: "模型预算门禁阻断",
 }
 
 // Keep all caller-supplied fields inert, including GFM links, bidi overrides and new table rows.

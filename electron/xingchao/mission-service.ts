@@ -783,6 +783,8 @@ export interface MissionFileDialogs {
   saveTestFile?(contents: string, template: boolean, purpose?: "impact" | "brief" | "team"): Promise<MissionFileResult>
 }
 
+export type ModelEngineeringEvidenceProvider = (run: TeamRun) => Promise<string | undefined>
+
 export class MissionRunQueryService
   extends ConnectionService<MissionRunService>
   implements IConnectionService<MissionRunService>
@@ -794,6 +796,7 @@ export class MissionRunQueryService
   readonly #teams?: ActuatorTeamService
   readonly #engineering?: EngineeringService
   readonly #dvpEvidence?: TeamEvidenceDvpManager
+  readonly #modelEngineeringEvidence?: ModelEngineeringEvidenceProvider
   readonly #offTeam?: () => void
   public constructor(
     manager: MissionRunServiceImpl,
@@ -801,6 +804,7 @@ export class MissionRunQueryService
     teams?: ActuatorTeamService,
     engineering?: EngineeringService,
     dvpEvidence?: TeamEvidenceDvpManager,
+    modelEngineeringEvidence?: ModelEngineeringEvidenceProvider,
   ) {
     super(MissionRunServiceName)
     this.#manager = manager
@@ -808,6 +812,7 @@ export class MissionRunQueryService
     this.#teams = teams
     this.#engineering = engineering
     this.#dvpEvidence = dvpEvidence
+    this.#modelEngineeringEvidence = modelEngineeringEvidence
     this.#offTeam = teams?.changed.on((event) => {
       void this.send("teamsChanged", event).catch(() => undefined)
     })
@@ -885,7 +890,8 @@ export class MissionRunQueryService
         ? ((await this.#dvpEvidence?.list()) ?? []).filter((snapshot) => snapshot.teamRunId === review.id).at(-1)
         : undefined
       const dvpMarkdown = dvp ? await this.#dvpEvidence!.exportMarkdown(dvp.id) : undefined
-      return await this.#files.saveEngineering(await this.#engineering.archive(id, review, dvpMarkdown))
+      const modelEvidence = review ? await this.#modelEngineeringEvidence?.(review) : undefined
+      return await this.#files.saveEngineering(await this.#engineering.archive(id, review, dvpMarkdown, modelEvidence))
     } catch {
       return "storage"
     } finally {

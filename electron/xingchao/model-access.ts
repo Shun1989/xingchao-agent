@@ -13,6 +13,7 @@ import type {
   BillingReconciliationRecord,
   BillingRefreshInput,
   BillingSourceAdapter,
+  ModelRouteEventSink,
   BillingSourceProfile,
   BillingSyncResult,
   CostSettlement,
@@ -96,6 +97,7 @@ const policy = z.strictObject({
 const request = z.strictObject({
   id: text(160),
   taskId: text(160).optional(),
+  teamRunId: text(160).optional(),
   sessionId: text(240).optional(),
   parentRequestId: text(160).optional(),
   agentProfileId: text(160),
@@ -320,11 +322,27 @@ const route = z.strictObject({
     .array(
       z.strictObject({
         candidate: routeCandidate,
-        status: z.enum(["selected", "capability-mismatch", "needs-auth", "quota-exhausted", "provider-down"]),
+        status: z.enum([
+          "selected",
+          "capability-mismatch",
+          "needs-auth",
+          "quota-exhausted",
+          "provider-down",
+          "budget-exceeded",
+          "budget-unknown",
+        ]),
         reason: text(240).optional(),
       }),
     )
     .max(200),
+  budget: z
+    .strictObject({
+      allowed: z.boolean(),
+      reason: z.enum(["within-budget", "budget-exceeded", "budget-unknown", "budget-exhausted"]),
+      remainingMicros: z.number().int().nonnegative().safe().optional(),
+      budgetId: text(160).optional(),
+    })
+    .optional(),
   at: z.number().int().nonnegative(),
 })
 const stateSchema = z.strictObject({
@@ -417,9 +435,14 @@ export class ModelAccessManager {
   #queue: Promise<unknown> = Promise.resolve()
   readonly #store: ModelAccessStore
   readonly #billingSourceAdapter?: BillingSourceAdapter
-  public constructor(store: ModelAccessStore, options: { billingSourceAdapter?: BillingSourceAdapter } = {}) {
+  readonly #routeEventSink?: ModelRouteEventSink
+  public constructor(
+    store: ModelAccessStore,
+    options: { billingSourceAdapter?: BillingSourceAdapter; routeEventSink?: ModelRouteEventSink } = {},
+  ) {
     this.#store = store
     this.#billingSourceAdapter = options.billingSourceAdapter
+    this.#routeEventSink = options.routeEventSink
   }
   async #ensure() {
     if (!this.#init)
@@ -584,7 +607,8 @@ export class ModelAccessManager {
       const endpoint = new URL(parsed.endpoint)
       if (endpoint.protocol !== "https:" && endpoint.protocol !== "http:")
         throw new Error("Billing source endpoint protocol is invalid")
-      if (endpoint.username || endpoint.password) throw new Error("Billing source endpoint must not contain credentials")
+      if (endpoint.username || endpoint.password)
+        throw new Error("Billing source endpoint must not contain credentials")
     }
     return this.#upsert("billingSources", parsed, parsed.id)
   }
@@ -912,6 +936,7 @@ export class ModelAccessManager {
       const parsed = request.parse(value)
       for (const item of [
         parsed.taskId,
+        parsed.teamRunId,
         parsed.sessionId,
         parsed.agentProfileId,
         parsed.providerId,
@@ -926,6 +951,7 @@ export class ModelAccessManager {
           throw new Error(`Invalid model request transition ${existing.status} -> ${parsed.status}`)
         if (
           existing.taskId !== parsed.taskId ||
+          existing.teamRunId !== parsed.teamRunId ||
           existing.sessionId !== parsed.sessionId ||
           existing.agentProfileId !== parsed.agentProfileId ||
           existing.providerId !== parsed.providerId ||
@@ -1282,9 +1308,20 @@ export class ModelAccessManager {
     agentProfileId?: string
     requestedModelProfileId?: string
     candidates?: ModelRouteCandidate[]
+    estimatedCostMicros?: number
+    currency?: string
   }): Promise<ModelRouteDecision> {
     return this.#mutate(async () => {
       await this.#ensure()
+      if (input.taskId) safe(input.taskId)
+      if (input.agentProfileId) safe(input.agentProfileId)
+      if (input.requestedModelProfileId) safe(input.requestedModelProfileId)
+      if (input.currency) safe(input.currency)
+      if (
+        input.estimatedCostMicros !== undefined &&
+        (!Number.isSafeInteger(input.estimatedCostMicros) || input.estimatedCostMicros < 0)
+      )
+        throw new Error("Route estimated cost must be a non-negative integer")
       const candidates = input.candidates?.length
         ? input.candidates
         : input.requestedModelProfileId
@@ -1300,7 +1337,10 @@ export class ModelAccessManager {
               .map((item) => ({ modelProfileId: item.id, providerId: item.providerId }))
       const attempts: ModelRouteDecision["attempts"] = []
       let selected: ModelRouteCandidate | undefined
+      let selectedBudget: QuotaBudgetCheck | undefined
       for (const candidate of candidates) {
+        safe(candidate.providerId)
+        safe(candidate.modelProfileId)
         const model = this.#state!.models.find((item) => item.id === candidate.modelProfileId)
         const provider = this.#state!.providers.find((item) => item.id === candidate.providerId)
         if (!model || !provider) {
@@ -1323,6 +1363,22 @@ export class ModelAccessManager {
           attempts.push({ candidate, status: "capability-mismatch", reason: "model-unavailable" })
           continue
         }
+        if (input.estimatedCostMicros !== undefined) {
+          const checked = this.#budgetCheck(
+            candidate.providerId,
+            candidate.modelProfileId,
+            input.estimatedCostMicros,
+            input.taskId,
+            input.currency ?? "USD",
+          )
+          if (!checked.allowed) {
+            const blockedStatus =
+              checked.reason === "budget-unknown" ? ("budget-unknown" as const) : ("budget-exceeded" as const)
+            attempts.push({ candidate, status: blockedStatus, reason: checked.reason })
+            continue
+          }
+          selectedBudget = checked
+        }
         selected = candidate
         attempts.push({ candidate, status: "selected" })
         break
@@ -1335,10 +1391,24 @@ export class ModelAccessManager {
         ...(selected ? { selected } : {}),
         status: selected ? "selected" : "unavailable",
         attempts,
+        ...(selectedBudget ? { budget: selectedBudget } : {}),
         at: Date.now(),
       }
       this.#state!.routes.push(decision)
       await this.#save("route", decision.id)
+      if (this.#routeEventSink && input.taskId)
+        for (const attempt of attempts)
+          await this.#routeEventSink.append({
+            taskId: input.taskId,
+            kind: "team-run",
+            actor: "模型路由",
+            status: attempt.status,
+            ...(attempt.reason ? { blockReason: attempt.reason } : {}),
+            ...(attempt.status === "budget-exceeded" || attempt.status === "budget-unknown"
+              ? { recoverAction: "检查额度或切换供应商" }
+              : {}),
+            summary: `路由候选 ${attempt.candidate.providerId}/${attempt.candidate.modelProfileId} · ${attempt.status}`,
+          })
       return structuredClone(decision)
     })
   }
@@ -1410,6 +1480,8 @@ export class ModelAccessQuery
     agentProfileId?: string
     requestedModelProfileId?: string
     candidates?: ModelRouteCandidate[]
+    estimatedCostMicros?: number
+    currency?: string
   }) => this.#manager.route(input)
   public get changed() {
     return this.#manager.changed

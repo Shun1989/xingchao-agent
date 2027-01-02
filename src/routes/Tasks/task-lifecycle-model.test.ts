@@ -103,6 +103,7 @@ test("taskObservation exposes model access providers, capabilities, agents and r
   const observation = taskObservation(
     task({
       observability: {
+        control: { state: "awaiting-user" },
         modelAccess: {
           providers: [{ id: "open-code", label: "OpenCode", status: "ready", modelCount: 2 }],
           models: [
@@ -127,6 +128,7 @@ test("taskObservation exposes model access providers, capabilities, agents and r
   expect(observation.modelAccess?.models[0]).toMatchObject({ capabilities: ["tools", "vision"], contextWindow: 128000 })
   expect(observation.modelAccess?.agents[0]).toMatchObject({ mode: "readonly", permissions: ["read"] })
   expect(observation.modelAccess?.requests[0]).toMatchObject({ policyDecision: "allow" })
+  expect(observation.controlState).toBe("awaiting-user")
 })
 
 test("taskObservation exposes route fallback, quota health and cost summaries", () => {
@@ -138,7 +140,20 @@ test("taskObservation exposes route fallback, quota health and cost summaries", 
           models: [],
           agents: [],
           requests: [],
-          routes: [{ id: "route-1", status: "selected", fallback: true, reason: "provider-rate-limited" }],
+          routes: [
+            {
+              id: "route-1",
+              status: "selected",
+              fallback: true,
+              reason: "provider-rate-limited",
+              budgetBlockReason: "budget-exhausted",
+              revision: "r7",
+              attempts: [
+                { providerId: "p1", modelId: "m1", status: "quota-exhausted", reason: "budget-exhausted" },
+                { providerId: "p2", modelId: "m2", status: "selected" },
+              ],
+            },
+          ],
           quotas: [{ id: "health-1", providerId: "p1", status: "rate-limited" }],
           costs: [
             {
@@ -217,6 +232,11 @@ test("taskObservation exposes route fallback, quota health and cost summaries", 
     }),
   )
   expect(observation.modelAccess?.routes[0]).toMatchObject({ fallback: true, reason: "provider-rate-limited" })
+  expect(observation.modelAccess?.routes[0]?.attempts).toMatchObject([
+    { providerId: "p1", status: "quota-exhausted", reason: "budget-exhausted" },
+    { providerId: "p2", status: "selected" },
+  ])
+  expect(observation.modelAccess?.routes[0]).toMatchObject({ budgetBlockReason: "budget-exhausted", revision: "r7" })
   expect(observation.modelAccess?.quotas[0]).toMatchObject({ status: "rate-limited" })
   expect(observation.modelAccess?.costs[0]).toMatchObject({
     amount: 0.42,

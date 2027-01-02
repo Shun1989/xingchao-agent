@@ -517,15 +517,34 @@ async function modelAccessObservation(service: ConnectionClientService<ModelAcce
     routes: routes
       .slice(-8)
       .reverse()
-      .map((route) => ({
-        id: route.id,
-        requestedModelId: route.requestedModelProfileId,
-        selectedModelId: route.selected?.modelProfileId,
-        status: route.status,
-        fallback: route.attempts.some((attempt) => attempt.status !== "selected"),
-        reason: route.attempts.find((attempt) => attempt.status !== "selected")?.reason,
-        at: route.at,
-      })),
+      .map((route) => {
+        const routeRaw = route as unknown as Record<string, unknown>
+        const attempts = route.attempts.map((attempt) => ({
+          providerId: attempt.candidate.providerId,
+          modelId: attempt.candidate.modelProfileId,
+          status: attempt.status,
+          ...(attempt.reason ? { reason: attempt.reason } : {}),
+        }))
+        const blockedAttempt = route.attempts.find(
+          (attempt) => attempt.status === "quota-exhausted" || /budget|quota/iu.test(attempt.reason ?? ""),
+        )
+        return {
+          id: route.id,
+          requestedModelId: route.requestedModelProfileId,
+          selectedModelId: route.selected?.modelProfileId,
+          status: route.status,
+          fallback: route.attempts.some((attempt) => attempt.status !== "selected"),
+          reason: route.attempts.find((attempt) => attempt.status !== "selected")?.reason,
+          at: route.at,
+          attempts,
+          ...(typeof routeRaw.revision === "number" || typeof routeRaw.revision === "string"
+            ? { revision: routeRaw.revision }
+            : typeof routeRaw.sourceRevision === "number"
+              ? { revision: routeRaw.sourceRevision }
+              : {}),
+          ...(blockedAttempt?.reason ? { budgetBlockReason: blockedAttempt.reason } : {}),
+        }
+      }),
     quotas: health
       .slice(-8)
       .reverse()

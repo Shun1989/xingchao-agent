@@ -49,7 +49,7 @@ export interface TeamTask {
   startedAt: number
   endedAt?: number
   output?: TeamOutput
-  error?: "interrupted" | "cancelled" | "model" | "invalid" | "timeout" | "stale"
+  error?: "interrupted" | "cancelled" | "model" | "invalid" | "timeout" | "stale" | "budget"
 }
 
 export interface TeamRun {
@@ -67,7 +67,7 @@ export interface TeamRun {
   createdAt: number
   updatedAt: number
   status: "running" | "paused" | "accepted" | "blocked"
-  reason?: "cancelled" | "interrupted" | "invalid" | "model" | "timeout" | "limit" | "stale"
+  reason?: "cancelled" | "interrupted" | "invalid" | "model" | "timeout" | "limit" | "stale" | "budget"
   tasks: TeamTask[]
 }
 export type TeamResult =

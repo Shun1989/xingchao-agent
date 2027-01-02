@@ -75,6 +75,8 @@ export const ModelAccessService = defineService<{
       agentProfileId?: string
       requestedModelProfileId?: string
       candidates?: ModelRouteCandidate[]
+      estimatedCostMicros?: number
+      currency?: string
     }): Promise<ModelRouteDecision>
   }
 }>(serviceName("model-access-service"), {

@@ -34,7 +34,7 @@ const model = (id: string, providerId: string): ModelProfile => ({
   updatedAt: 1,
 })
 
-function fixture() {
+function fixture(options: ConstructorParameters<typeof ModelAccessManager>[1] = {}) {
   let state: ModelAccessState = {
     version: 1,
     providers: [],
@@ -56,10 +56,13 @@ function fixture() {
     routes: [],
   }
   return {
-    manager: new ModelAccessManager({
-      read: async () => structuredClone(state),
-      write: async (next) => void (state = structuredClone(next)),
-    }),
+    manager: new ModelAccessManager(
+      {
+        read: async () => structuredClone(state),
+        write: async (next) => void (state = structuredClone(next)),
+      },
+      options,
+    ),
     read: () => state,
   }
 }
@@ -127,5 +130,105 @@ describe("model route replay", () => {
     expect(read().requests).toHaveLength(4)
     expect(read().settlements.filter((item) => item.status === "settled")).toHaveLength(2)
     expect(read().healthEvents.some((item) => item.providerId === "supplier-a" && item.status === "down")).toBe(true)
+  })
+  it("executes through the injected TeamRun service and projects attempt, health and settlement events", async () => {
+    const events: Array<{ status: string; summary: string }> = []
+    const calls: Array<{ teamRunId: string; requestId: string }> = []
+    const { manager, read } = fixture()
+    await manager.upsertProvider(provider("team-provider", "openai-compatible", "remote"))
+    await manager.upsertModel(model("team-provider/model", "team-provider"))
+    await manager.upsertPricing({
+      id: "team-price",
+      providerId: "team-provider",
+      modelProfileId: "team-provider/model",
+      currency: "USD",
+      inputMicrosPerToken: 1,
+      outputMicrosPerToken: 2,
+      effectiveAt: 1,
+      source: "team-billing",
+      revision: 1,
+      status: "active",
+    })
+    const result = await replayModelRoute(manager, {
+      taskId: "task-team-run",
+      teamRunId: "team-run-1",
+      sessionId: "session-team-run",
+      agentProfileId: "build",
+      candidates: [{ providerId: "team-provider", modelProfileId: "team-provider/model" }],
+      input: "run team route",
+      teamRunExecutor: {
+        execute: async (request) => {
+          calls.push({ teamRunId: request.teamRunId, requestId: request.requestId })
+          return { inputTokens: 10, outputTokens: 5 }
+        },
+      },
+      eventSink: { append: async (event) => void events.push({ status: event.status, summary: event.summary }) },
+    })
+    expect(result.status).toBe("completed")
+    expect(calls[0]).toMatchObject({ teamRunId: "team-run-1" })
+    expect(read().requests[0]).toMatchObject({ teamRunId: "team-run-1" })
+    expect(events.map((item) => item.status)).toContain("executing")
+    expect(events.map((item) => item.status)).toContain("settled")
+    expect(read().settlements[0]).toMatchObject({ status: "settled", source: "route-replay" })
+  })
+  it("blocks TeamRun route replay before execution when the estimated budget is exhausted", async () => {
+    const { manager, read } = fixture()
+    await manager.upsertProvider(provider("budget-provider", "openai-compatible", "remote"))
+    await manager.upsertModel(model("budget-provider/model", "budget-provider"))
+    await manager.upsertBudget({
+      id: "team-budget",
+      providerId: "budget-provider",
+      scope: "provider",
+      limitMicros: 1,
+      usedMicros: 1,
+      currency: "USD",
+      status: "exhausted",
+      source: "team-billing",
+      revision: 1,
+      updatedAt: 1,
+    })
+    let executed = false
+    const result = await replayModelRoute(manager, {
+      taskId: "task-budget-block",
+      teamRunId: "team-run-budget",
+      sessionId: "session-budget",
+      agentProfileId: "build",
+      candidates: [{ providerId: "budget-provider", modelProfileId: "budget-provider/model" }],
+      input: "blocked route",
+      estimatedCostMicros: 1,
+      teamRunExecutor: {
+        execute: async () => {
+          executed = true
+          return { inputTokens: 1, outputTokens: 1 }
+        },
+      },
+    })
+    expect(executed).toBe(false)
+    expect(result).toMatchObject({ status: "failed", attempts: [{ status: "blocked", errorCode: "budget-exhausted" }] })
+    expect(read().routes[0]?.attempts[0]).toMatchObject({ status: "budget-exceeded", reason: "budget-exhausted" })
+    expect(read().requests).toHaveLength(0)
+  })
+  it("projects provider health after a real TeamRun executor failure", async () => {
+    const events: string[] = []
+    const { manager, read } = fixture()
+    await manager.upsertProvider(provider("failing-provider", "openai-compatible", "remote"))
+    await manager.upsertModel(model("failing-provider/model", "failing-provider"))
+    const result = await replayModelRoute(manager, {
+      taskId: "task-health",
+      teamRunId: "team-run-health",
+      sessionId: "session-health",
+      agentProfileId: "build",
+      candidates: [{ providerId: "failing-provider", modelProfileId: "failing-provider/model" }],
+      input: "health failure",
+      teamRunExecutor: {
+        execute: async () => {
+          throw new Error("provider unavailable")
+        },
+      },
+      eventSink: { append: async (event) => void events.push(event.status) },
+    })
+    expect(result.status).toBe("failed")
+    expect(read().healthEvents[0]).toMatchObject({ providerId: "failing-provider", status: "down" })
+    expect(events).toContain("health")
   })
 })
