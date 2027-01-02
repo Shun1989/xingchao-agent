@@ -84,6 +84,9 @@ export interface ModelRequestRecord {
   teamRunId?: string
   sessionId?: string
   parentRequestId?: string
+  adapterId?: string
+  routingGroupId?: string
+  routingGroupRevision?: number
   agentProfileId: string
   providerId: string
   modelProfileId: string

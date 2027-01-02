@@ -146,6 +146,19 @@ describe("ModelAccessManager", () => {
     })
     expect(await manager.listRoutingGroups()).toHaveLength(1)
     expect(await manager.listAdapters()).toHaveLength(1)
+    const ledger = await manager.recordRequest({
+      id: "ledger-group",
+      agentProfileId: "chat",
+      adapterId: adapter.id,
+      providerId: "strong",
+      modelProfileId: "strong/coder",
+      policyRevision: 1,
+      status: "running",
+      requestedAt: 11,
+      inputDigest: "a".repeat(64),
+      toolCount: 0,
+    })
+    expect(ledger).toMatchObject({ adapterId: adapter.id, routingGroupId: group.id, routingGroupRevision: 3 })
   })
   it("evaluates last matching policy by action and resource", async () => {
     const { manager } = fixture()

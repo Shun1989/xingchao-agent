@@ -130,6 +130,7 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
           void this.modelLedger
             .recordRequest(
               modelRequestRecord(pending.id, {
+                adapterId: this.kind,
                 agentProfileId: this.kind,
                 providerId: pending.providerId,
                 modelProfileId: pending.modelProfileId,
@@ -151,6 +152,7 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
           void this.modelLedger
             .recordRequest(
               modelRequestRecord(`${pending.id}:terminal`, {
+                adapterId: this.kind,
                 agentProfileId: this.kind,
                 providerId: pending.providerId,
                 modelProfileId: pending.modelProfileId,
@@ -196,6 +198,7 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
       void this.modelLedger
         .recordRequest(
           modelRequestRecord(id, {
+            adapterId: this.kind,
             agentProfileId: this.kind,
             providerId,
             modelProfileId,
@@ -214,6 +217,7 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
         void this.modelLedger
           .recordRequest(
             modelRequestRecord(`${pending.id}:cancelled`, {
+              adapterId: this.kind,
               agentProfileId: this.kind,
               providerId: pending.providerId,
               modelProfileId: pending.modelProfileId,

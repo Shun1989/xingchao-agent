@@ -78,6 +78,9 @@ export function modelRequestRecord(
     sessionId?: string
     taskId?: string
     parentRequestId?: string
+    adapterId?: string
+    routingGroupId?: string
+    routingGroupRevision?: number
     status: ModelRequestRecord["status"]
     requestedAt: number
     completedAt?: number

@@ -441,6 +441,7 @@ export class ActuatorTeamService {
           const route = await this.#deps.modelAccess.route({
             taskId: snapshot.id,
             agentProfileId: `team:${task.role}`,
+            adapterId: "teamrun",
             requestedModelProfileId: model.id,
             candidates: [{ providerId: model.providerId, modelProfileId: model.id }],
             ...(estimatedCostMicros !== undefined ? { estimatedCostMicros, currency: price?.currency } : {}),
@@ -461,6 +462,7 @@ export class ActuatorTeamService {
             teamRunId: snapshot.id,
             sessionId: snapshot.id,
             agentProfileId: `team:${task.role}`,
+            adapterId: "teamrun",
             providerId,
             modelProfileId,
             policyRevision: 0,
@@ -483,6 +485,7 @@ export class ActuatorTeamService {
           teamRunId: snapshot.id,
           sessionId: snapshot.id,
           agentProfileId: `team:${task.role}`,
+          adapterId: "teamrun",
           providerId,
           modelProfileId,
           policyRevision: 0,

@@ -2,8 +2,10 @@ import type {
   AgentProfile,
   ModelProfile,
   ModelRouteEventInput,
+  ModelAdapterProfile,
   PolicyRule,
   ProviderProfile,
+  RoutingGroup,
 } from "../src/domain/xingchao/model-access.ts"
 import type { AppCommand } from "./app-command.ts"
 import type { AppLocale } from "./app-locale.ts"
@@ -873,6 +875,89 @@ async function syncModelAccessCatalog(): Promise<void> {
     })
   }
   for (const profile of profiles) await modelAccess.upsertModel(profile)
+  if (profiles.length) {
+    const routingGroup: RoutingGroup = {
+      id: "default",
+      displayName: "Default model routing",
+      candidates: profiles.map((profile) => ({ providerId: profile.providerId, modelProfileId: profile.id })),
+      requirements: { streaming: true },
+      timeoutMs: 120_000,
+      maxRetries: 1,
+      fallbackPolicy: "ordered",
+      revision: 1,
+      updatedAt: now,
+    }
+    await modelAccess.upsertRoutingGroup(routingGroup)
+    const adapters: ModelAdapterProfile[] = [
+      {
+        id: "chat",
+        displayName: "ChatService",
+        kind: "chat",
+        protocol: "openai-compatible",
+        runtimeVersion: "native",
+        routingGroupId: routingGroup.id,
+        status: "available",
+        revision: 1,
+        updatedAt: now,
+      },
+      {
+        id: "opencode",
+        displayName: "OpenCode sidecar",
+        kind: "opencode",
+        protocol: "opencode",
+        runtimeVersion: "native",
+        routingGroupId: routingGroup.id,
+        status: "available",
+        revision: 1,
+        updatedAt: now,
+      },
+      {
+        id: "acp",
+        displayName: "ACP adapter",
+        kind: "acp",
+        protocol: "opencode",
+        runtimeVersion: "native",
+        routingGroupId: routingGroup.id,
+        status: "available",
+        revision: 1,
+        updatedAt: now,
+      },
+      {
+        id: "external",
+        displayName: "External Agent",
+        kind: "external",
+        protocol: "opencode",
+        runtimeVersion: "native",
+        routingGroupId: routingGroup.id,
+        status: "available",
+        revision: 1,
+        updatedAt: now,
+      },
+      {
+        id: "local",
+        displayName: "Local runtime",
+        kind: "local",
+        protocol: "local",
+        runtimeVersion: "native",
+        routingGroupId: routingGroup.id,
+        status: "available",
+        revision: 1,
+        updatedAt: now,
+      },
+      {
+        id: "teamrun",
+        displayName: "Actuator TeamRun",
+        kind: "external",
+        protocol: "opencode",
+        runtimeVersion: "native",
+        routingGroupId: routingGroup.id,
+        status: "available",
+        revision: 1,
+        updatedAt: now,
+      },
+    ]
+    for (const adapter of adapters) await modelAccess.upsertAdapter(adapter)
+  }
   const state = await modelAccess.state()
   const defaultModel = profiles[0]?.id
   if (defaultModel && state.agents.length === 0) {

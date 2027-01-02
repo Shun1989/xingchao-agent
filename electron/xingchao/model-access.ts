@@ -102,6 +102,9 @@ const request = z.strictObject({
   teamRunId: text(160).optional(),
   sessionId: text(240).optional(),
   parentRequestId: text(160).optional(),
+  adapterId: text(160).optional(),
+  routingGroupId: text(160).optional(),
+  routingGroupRevision: z.number().int().positive().optional(),
   agentProfileId: text(160),
   providerId: text(160),
   modelProfileId: text(160),
@@ -1012,37 +1015,57 @@ export class ModelAccessManager {
     return this.#mutate(async () => {
       await this.#ensure()
       const parsed = request.parse(value)
+      const adapter = parsed.adapterId
+        ? this.#state!.adapters.find((item) => item.id === parsed.adapterId)
+        : this.#state!.adapters.find((item) => item.id === parsed.agentProfileId)
+      const group = parsed.routingGroupId
+        ? this.#state!.routingGroups.find((item) => item.id === parsed.routingGroupId)
+        : adapter?.routingGroupId
+          ? this.#state!.routingGroups.find((item) => item.id === adapter.routingGroupId)
+          : this.#state!.routingGroups.find((item) =>
+              item.candidates.some(
+                (candidate) =>
+                  candidate.providerId === parsed.providerId && candidate.modelProfileId === parsed.modelProfileId,
+              ),
+            )
+      const normalized: ModelRequestRecord = {
+        ...parsed,
+        ...(adapter ? { adapterId: adapter.id } : {}),
+        ...(group ? { routingGroupId: group.id, routingGroupRevision: group.revision } : {}),
+      }
       for (const item of [
-        parsed.taskId,
-        parsed.teamRunId,
-        parsed.sessionId,
-        parsed.agentProfileId,
-        parsed.providerId,
-        parsed.modelProfileId,
-        parsed.errorCode,
+        normalized.taskId,
+        normalized.teamRunId,
+        normalized.sessionId,
+        normalized.agentProfileId,
+        normalized.providerId,
+        normalized.modelProfileId,
+        normalized.adapterId,
+        normalized.routingGroupId,
+        normalized.errorCode,
       ])
         if (item) safe(item)
-      const existingIndex = this.#state!.requests.findIndex((item) => item.id === parsed.id)
+      const existingIndex = this.#state!.requests.findIndex((item) => item.id === normalized.id)
       const existing = existingIndex >= 0 ? this.#state!.requests[existingIndex] : undefined
       if (existing) {
-        if (!requestTransitions[existing.status].includes(parsed.status))
-          throw new Error(`Invalid model request transition ${existing.status} -> ${parsed.status}`)
+        if (!requestTransitions[existing.status].includes(normalized.status))
+          throw new Error(`Invalid model request transition ${existing.status} -> ${normalized.status}`)
         if (
-          existing.taskId !== parsed.taskId ||
-          existing.teamRunId !== parsed.teamRunId ||
-          existing.sessionId !== parsed.sessionId ||
-          existing.agentProfileId !== parsed.agentProfileId ||
-          existing.providerId !== parsed.providerId ||
-          existing.modelProfileId !== parsed.modelProfileId ||
-          existing.inputDigest !== parsed.inputDigest
+          existing.taskId !== normalized.taskId ||
+          existing.teamRunId !== normalized.teamRunId ||
+          existing.sessionId !== normalized.sessionId ||
+          existing.agentProfileId !== normalized.agentProfileId ||
+          existing.providerId !== normalized.providerId ||
+          existing.modelProfileId !== normalized.modelProfileId ||
+          existing.inputDigest !== normalized.inputDigest
         )
           throw new Error("Model request identity changed")
-        this.#state!.requests[existingIndex] = structuredClone({ ...existing, ...parsed })
-      } else this.#state!.requests.push(structuredClone(parsed))
+        this.#state!.requests[existingIndex] = structuredClone({ ...existing, ...normalized })
+      } else this.#state!.requests.push(structuredClone(normalized))
       if (this.#state!.requests.length > 100_000)
         this.#state!.requests.splice(0, this.#state!.requests.length - 100_000)
-      await this.#save("request", parsed.id)
-      return structuredClone(existing ? this.#state!.requests[existingIndex] : parsed)
+      await this.#save("request", normalized.id)
+      return structuredClone(existing ? this.#state!.requests[existingIndex] : normalized)
     })
   }
   #budgetCheck(

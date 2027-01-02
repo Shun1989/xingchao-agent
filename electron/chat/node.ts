@@ -1332,6 +1332,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       id: `chat-${generation.id}`,
       ...(missionRunId ? { taskId: missionRunId } : {}),
       sessionId: req.sessionId,
+      adapterId: "chat",
       agentProfileId: agent?.id ?? "legacy-chat",
       providerId,
       modelProfileId: model?.id ?? requestedModelId ?? "unknown-model",

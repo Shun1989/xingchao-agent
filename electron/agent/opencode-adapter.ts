@@ -90,6 +90,7 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
                 void this.modelLedger
                   .recordRequest(
                     modelRequestRecord(pending.id, {
+                      adapterId: "opencode",
                       agentProfileId: "opencode",
                       providerId: pending.providerId,
                       modelProfileId: pending.modelProfileId,
@@ -111,6 +112,7 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
                 void this.modelLedger
                   .recordRequest(
                     modelRequestRecord(`${pending.id}:terminal`, {
+                      adapterId: "opencode",
                       agentProfileId: "opencode",
                       providerId: pending.providerId,
                       modelProfileId: pending.modelProfileId,
@@ -153,6 +155,7 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
       void this.modelLedger
         .recordRequest(
           modelRequestRecord(requestId, {
+            adapterId: "opencode",
             agentProfileId: "opencode",
             providerId,
             modelProfileId,

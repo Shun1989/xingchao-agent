@@ -74,7 +74,7 @@ XC688 至 XC712 检查[原生装配与工程文件验收](../actuator-engineerin
 
 本版验证桌面任务创建、六岗协作、DVP&R 绑定、样件复验门禁和工程 ZIP 导出链路，任务中心直接显示阻断原因和整改入口。
 
-## beta.43 OpenCode/Magpie 模型网关合同
+## beta.44 请求账本适配器接线\n\n本版把 RoutingGroup 与 ModelAdapterProfile 写入 ChatService、OpenCode、ACP、外部 Agent 和 TeamRun 的真实请求账本。每条记录保留 adapterId、routingGroupId 和组 revision。\n\n## beta.43 OpenCode/Magpie 模型网关合同
 
 本版增加版本化 `RoutingGroup`、跨 harness `ModelAdapterProfile`、能力门槛和路由组版本回放。OpenCode、ACP、外部 Agent、Chat 和本地运行时可以登记为适配器，路由结果保留候选顺序、组 revision 和适配器来源。新增 XC759–XC762。离线接入层验收不代表供应商在线或第三方模型实时成功。
 
