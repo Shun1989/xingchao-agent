@@ -109,6 +109,14 @@ const safe = (value: string): void => {
     throw new Error("Model access contains sensitive material")
 }
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex")
+const requestTransitions: Record<ModelRequestRecord["status"], readonly ModelRequestRecord["status"][]> = {
+  pending: ["pending", "running", "blocked", "failed", "cancelled", "completed"],
+  running: ["running", "completed", "failed", "cancelled"],
+  completed: ["completed"],
+  failed: ["failed"],
+  cancelled: ["cancelled"],
+  blocked: ["blocked", "running", "failed", "cancelled"],
+}
 const glob = (pattern: string, value: string) => {
   const escaped = pattern.replace(/[.+^${}()|[\]\\]/gu, "\\$&").replaceAll("*", ".*")
   return new RegExp(`^${escaped}$`, "u").test(value)
@@ -230,21 +238,36 @@ export class ModelAccessManager {
   public async recordRequest(value: ModelRequestRecord) {
     return this.#mutate(async () => {
       await this.#ensure()
-      request.parse(value)
+      const parsed = request.parse(value)
       for (const item of [
-        value.taskId,
-        value.sessionId,
-        value.agentProfileId,
-        value.providerId,
-        value.modelProfileId,
-        value.errorCode,
+        parsed.taskId,
+        parsed.sessionId,
+        parsed.agentProfileId,
+        parsed.providerId,
+        parsed.modelProfileId,
+        parsed.errorCode,
       ])
         if (item) safe(item)
-      this.#state!.requests.push(structuredClone(value))
+      const existingIndex = this.#state!.requests.findIndex((item) => item.id === parsed.id)
+      const existing = existingIndex >= 0 ? this.#state!.requests[existingIndex] : undefined
+      if (existing) {
+        if (!requestTransitions[existing.status].includes(parsed.status))
+          throw new Error(`Invalid model request transition ${existing.status} -> ${parsed.status}`)
+        if (
+          existing.taskId !== parsed.taskId ||
+          existing.sessionId !== parsed.sessionId ||
+          existing.agentProfileId !== parsed.agentProfileId ||
+          existing.providerId !== parsed.providerId ||
+          existing.modelProfileId !== parsed.modelProfileId ||
+          existing.inputDigest !== parsed.inputDigest
+        )
+          throw new Error("Model request identity changed")
+        this.#state!.requests[existingIndex] = structuredClone({ ...existing, ...parsed })
+      } else this.#state!.requests.push(structuredClone(parsed))
       if (this.#state!.requests.length > 100_000)
         this.#state!.requests.splice(0, this.#state!.requests.length - 100_000)
-      await this.#save("request", value.id)
-      return structuredClone(value)
+      await this.#save("request", parsed.id)
+      return structuredClone(existing ? this.#state!.requests[existingIndex] : parsed)
     })
   }
   public inputDigest(value: unknown) {

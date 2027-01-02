@@ -1,10 +1,12 @@
 import type { AgentPermissionMode, ChatMessage, ChatPermissionRequest, ChatQuestionRequest } from "../../chat/common.ts"
 import type { AgentEvent } from "../contract/event.ts"
 import type { AgentInput, AgentSendOptions } from "../contract/input.ts"
+import type { ModelRequestLedgerSink } from "../contract/model-ledger.ts"
 import type { ExternalAgentRuntimeStatus } from "./probe.ts"
 
 import { logDiagnostic } from "../../diagnostics-log.ts"
 import { BaseAgentAdapter } from "../contract/adapter.ts"
+import { modelInputDigest, modelRequestId, modelRequestRecord } from "../contract/model-ledger.ts"
 import { ExternalTranscriptStore } from "./transcript-store.ts"
 import { ExternalTranscriptRecorder } from "./transcript.ts"
 
@@ -20,12 +22,15 @@ const TRANSCRIPT_SAVE_DEBOUNCE_MS = 500
 export interface ExternalAgentAdapterOptions {
   /** Directory for per-session transcript JSON files; omitted = in-memory only. */
   transcriptDir?: string
+  modelLedger?: ModelRequestLedgerSink
 }
 
 export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
   private readonly transcript = new ExternalTranscriptRecorder()
   private readonly pendingPermissionRequests = new Map<string, ChatPermissionRequest>()
   private readonly transcriptStore: ExternalTranscriptStore | undefined
+  protected readonly modelLedger: ModelRequestLedgerSink | undefined
+  private readonly modelRequests = new Map<string, { id: string; startedAt: number; inputDigest: string }>()
   /** sessionId -> memoized one-shot hydration of the on-disk transcript. */
   private readonly transcriptHydrations = new Map<string, Promise<void>>()
   /** sessionId -> debounce timer of a scheduled transcript save. */
@@ -49,6 +54,7 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
   protected constructor(options: ExternalAgentAdapterOptions = {}) {
     super()
     this.transcriptStore = options.transcriptDir ? new ExternalTranscriptStore(options.transcriptDir) : undefined
+    this.modelLedger = options.modelLedger
   }
 
   /**
@@ -84,6 +90,30 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
       return
     }
     this.transcript.record(event)
+    if (this.modelLedger && typeof sessionId === "string") {
+      if (event.event === "messageCompleted" || event.event === "agentError") {
+        const pending = this.modelRequests.get(sessionId)
+        if (pending) {
+          this.modelRequests.delete(sessionId)
+          void this.modelLedger
+            .recordRequest(
+              modelRequestRecord(`${pending.id}:terminal`, {
+                agentProfileId: this.kind,
+                providerId: `external:${this.kind}`,
+                modelProfileId: "native",
+                sessionId,
+                parentRequestId: pending.id,
+                status: event.event === "agentError" ? "failed" : "completed",
+                requestedAt: pending.startedAt,
+                completedAt: Date.now(),
+                inputDigest: pending.inputDigest,
+                ...(event.event === "agentError" ? { errorCode: "agent_error" } : {}),
+              }),
+            )
+            .catch(() => undefined)
+        }
+      }
+    }
     if (event.event === "permissionAsked") {
       this.pendingPermissionRequests.set(event.data.request.id, event.data.request)
     } else if (event.event === "permissionReplied") {
@@ -102,6 +132,46 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
       // or the next save would overwrite the on-disk history with only the new
       // turn. getMessages() hydrates the viewing path; this covers sending.
       await this.hydrateTranscript(input.sessionId)
+    }
+    if (this.modelLedger && input.type === "prompt") {
+      const startedAt = Date.now()
+      const id = modelRequestId()
+      const inputDigest = modelInputDigest(input.text)
+      this.modelRequests.set(input.sessionId, { id, startedAt, inputDigest })
+      void this.modelLedger
+        .recordRequest(
+          modelRequestRecord(id, {
+            agentProfileId: this.kind,
+            providerId: `external:${this.kind}`,
+            modelProfileId: input.agentModelId ?? "native",
+            sessionId: input.sessionId,
+            status: "running",
+            requestedAt: startedAt,
+            inputDigest,
+          }),
+        )
+        .catch(() => undefined)
+    }
+    if (this.modelLedger && input.type === "cancel") {
+      const pending = this.modelRequests.get(input.sessionId)
+      if (pending) {
+        this.modelRequests.delete(input.sessionId)
+        void this.modelLedger
+          .recordRequest(
+            modelRequestRecord(`${pending.id}:cancelled`, {
+              agentProfileId: this.kind,
+              providerId: `external:${this.kind}`,
+              modelProfileId: "native",
+              sessionId: input.sessionId,
+              parentRequestId: pending.id,
+              status: "cancelled",
+              requestedAt: pending.startedAt,
+              completedAt: Date.now(),
+              inputDigest: pending.inputDigest,
+            }),
+          )
+          .catch(() => undefined)
+      }
     }
     return super.send(input, options)
   }

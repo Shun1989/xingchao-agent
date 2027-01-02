@@ -38,6 +38,10 @@ XC688 至 XC712 检查[原生装配与工程文件验收](../actuator-engineerin
 
 本版建立 ProviderProfile、ModelProfile、ModelCapability、AgentProfile、PolicyRule 和 ModelRequestRecord 的本地原子合同，提供按 action/resource 的 allow、ask、deny 策略评估和脱敏请求账本。现有模型目录投影到 Provider/Model，任务中心显示模型接入、Agent 能力和请求策略摘要。新增 XC735 至 XC738。当前仍需后续版本把真实 ChatService、ACP、OpenCode sidecar 和外部 Agent 的每次请求统一写入账本，本版不把合同和接口接线描述成完整运行时网关。
 
+## beta.34 G1 真实模型请求账本
+
+本版把 ChatService generation、OpenCode sidecar、ACP、Claude 和外部 Agent 的真实 prompt 生命周期接入 ModelRequestLedger。运行中、完成、失败和取消均保留摘要哈希、会话、Agent、Provider、Model 和父请求关系，不保存原始 prompt、凭证、绝对路径或 CAD 内容。现有 738 项审查清单继续复用，真实适配器回归与账本状态转换测试作为发布附加证据。多供应商路由、故障转移和完整成本账本仍属于后续 G1 工作。
+
 
 
 本版验证桌面任务创建、六岗协作、DVP&R 绑定、样件复验门禁和工程 ZIP 导出链路，任务中心直接显示阻断原因和整改入口。

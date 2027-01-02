@@ -7,6 +7,7 @@ import type {
   SetEffortAgentInput,
   SetModelAgentInput,
 } from "../contract/input.ts"
+import type { ModelRequestLedgerSink } from "../contract/model-ledger.ts"
 import type { ExternalAgentRuntimeStatus } from "../external/probe.ts"
 import type { ExternalAgentCatalog } from "../external/status.ts"
 import type {
@@ -53,6 +54,7 @@ export interface ClaudeCodeAdapterOptions {
   commandPath?: () => Promise<string>
   /** Test seam: the SDK query function. Defaults to the real `query` from @anthropic-ai/claude-agent-sdk. */
   queryFn?: typeof query
+  modelLedger?: ModelRequestLedgerSink
 }
 
 /**
@@ -237,7 +239,10 @@ export class ClaudeCodeAgentAdapter extends ExternalAgentAdapter {
   private probeInFlight: Promise<ExternalAgentRuntimeStatus> | undefined
 
   public constructor(options: ClaudeCodeAdapterOptions) {
-    super(options.transcriptDir ? { transcriptDir: options.transcriptDir } : {})
+    super({
+      ...(options.transcriptDir ? { transcriptDir: options.transcriptDir } : {}),
+      modelLedger: options.modelLedger,
+    })
     this.probe = options.probe
     this.scratchRootDir = options.scratchRootDir
     this.commandPath = options.commandPath ?? (() => resolveUserCommandPath())

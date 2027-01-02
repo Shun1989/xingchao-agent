@@ -7,6 +7,7 @@ import type {
   SetEffortAgentInput,
   SetModelAgentInput,
 } from "../contract/input.ts"
+import type { ModelRequestLedgerSink } from "../contract/model-ledger.ts"
 import type { AgentProfile } from "../contract/profile.ts"
 import type { ExternalAgentRuntimeStatus } from "../external/probe.ts"
 import type { ExternalAgentCatalog, ExternalAgentCatalogOption } from "../external/status.ts"
@@ -79,6 +80,7 @@ export interface AcpAdapterOptions {
    * spawns the probed binary with registration.acpArgs over stdio.
    */
   connect?: () => Promise<AcpTransport>
+  modelLedger?: ModelRequestLedgerSink
 }
 
 interface AcpConnectionHandle {
@@ -324,7 +326,10 @@ export class AcpAgentAdapter extends ExternalAgentAdapter {
   private probeCache: { at: number; promise: Promise<ExternalAgentRuntimeStatus> } | undefined
 
   constructor(options: AcpAdapterOptions) {
-    super(options.transcriptDir ? { transcriptDir: options.transcriptDir } : {})
+    super({
+      ...(options.transcriptDir ? { transcriptDir: options.transcriptDir } : {}),
+      modelLedger: options.modelLedger,
+    })
     this.options = options
   }
 

@@ -108,4 +108,39 @@ describe("ModelAccessManager", () => {
       }),
     ).rejects.toThrow()
   })
+  it("updates a request idempotently and rejects terminal regressions or identity changes", async () => {
+    const { manager } = fixture()
+    const base = {
+      id: "r-transition",
+      taskId: "task-1",
+      sessionId: "session-1",
+      agentProfileId: "explore",
+      providerId: "local",
+      modelProfileId: "local/coder",
+      policyRevision: 1,
+      requestedAt: 1,
+      inputDigest: "b".repeat(64),
+      toolCount: 0,
+    } as const
+    await manager.recordRequest({ ...base, status: "pending" })
+    await manager.recordRequest({ ...base, status: "running", toolCount: 1 })
+    await manager.recordRequest({ ...base, status: "running", toolCount: 1 })
+    await expect(manager.recordRequest({ ...base, status: "pending" })).rejects.toThrow(
+      "Invalid model request transition",
+    )
+    await manager.recordRequest({
+      ...base,
+      status: "completed",
+      completedAt: 2,
+      durationMs: 1,
+      outputDigest: "c".repeat(64),
+    })
+    await expect(manager.recordRequest({ ...base, status: "failed" })).rejects.toThrow(
+      "Invalid model request transition",
+    )
+    await expect(manager.recordRequest({ ...base, sessionId: "other", status: "completed" })).rejects.toThrow(
+      "Model request identity changed",
+    )
+    expect(await manager.listRequests("task-1")).toHaveLength(1)
+  })
 })

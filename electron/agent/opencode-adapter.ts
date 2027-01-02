@@ -7,9 +7,11 @@ import type {
   PromptAgentInput,
   QuestionResponseAgentInput,
 } from "./contract/input.ts"
+import type { ModelRequestLedgerSink } from "./contract/model-ledger.ts"
 import type { AgentManager, GeneratedSessionTitle, PlanningSkillsSnapshot } from "./manager.ts"
 
 import { BaseAgentAdapter } from "./contract/adapter.ts"
+import { modelInputDigest, modelRequestId, modelRequestRecord } from "./contract/model-ledger.ts"
 import { AGENT_PROFILES } from "./contract/profile.ts"
 import { translateOpencodeEvent } from "./event-translator.ts"
 
@@ -27,11 +29,14 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
   public readonly profile = AGENT_PROFILES.opencode
 
   private readonly manager: AgentManager
+  private readonly modelLedger?: ModelRequestLedgerSink
+  private readonly modelRequests = new Map<string, { id: string; startedAt: number; inputDigest: string }>()
   private detachManagerEvents: (() => void) | null = null
 
-  public constructor(manager: AgentManager) {
+  public constructor(manager: AgentManager, modelLedger?: ModelRequestLedgerSink) {
     super()
     this.manager = manager
+    this.modelLedger = modelLedger
   }
 
   protected async handleStart(): Promise<void> {
@@ -41,6 +46,31 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
     this.detachManagerEvents = this.manager.subscribe(
       (event) => {
         for (const translated of translateOpencodeEvent(event)) {
+          const sessionId = "sessionId" in translated.data ? translated.data.sessionId : undefined
+          if (this.modelLedger && typeof sessionId === "string") {
+            if (translated.event === "messageCompleted" || translated.event === "agentError") {
+              const pending = this.modelRequests.get(sessionId)
+              if (pending) {
+                this.modelRequests.delete(sessionId)
+                void this.modelLedger
+                  .recordRequest(
+                    modelRequestRecord(`${pending.id}:terminal`, {
+                      agentProfileId: "opencode",
+                      providerId: "opencode",
+                      modelProfileId: "runtime",
+                      sessionId,
+                      parentRequestId: pending.id,
+                      status: translated.event === "agentError" ? "failed" : "completed",
+                      requestedAt: pending.startedAt,
+                      completedAt: Date.now(),
+                      inputDigest: pending.inputDigest,
+                      ...(translated.event === "agentError" ? { errorCode: "agent_error" } : {}),
+                    }),
+                  )
+                  .catch(() => undefined)
+              }
+            }
+          }
           this.emit(translated)
         }
       },
@@ -57,6 +87,25 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
   }
 
   protected async handlePrompt(input: PromptAgentInput, options?: AgentSendOptions): Promise<void> {
+    const startedAt = Date.now()
+    const requestId = modelRequestId()
+    const inputDigest = modelInputDigest(input.text)
+    if (this.modelLedger) {
+      this.modelRequests.set(input.sessionId, { id: requestId, startedAt, inputDigest })
+      void this.modelLedger
+        .recordRequest(
+          modelRequestRecord(requestId, {
+            agentProfileId: "opencode",
+            providerId: "opencode",
+            modelProfileId: input.agentModelId ?? "runtime",
+            sessionId: input.sessionId,
+            status: "running",
+            requestedAt: startedAt,
+            inputDigest,
+          }),
+        )
+        .catch(() => undefined)
+    }
     await this.manager.promptStreaming(input.sessionId, input.text, {
       attachments: input.attachments,
       mode: input.mode,

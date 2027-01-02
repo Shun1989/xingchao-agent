@@ -1,3 +1,4 @@
+import type { ModelRequestLedgerSink } from "../contract/model-ledger.ts"
 import type { ExternalAgentKind } from "../contract/profile.ts"
 import type { ExternalAgentAdapter } from "./adapter-base.ts"
 
@@ -18,6 +19,7 @@ export interface CreateExternalAgentsOptions {
   resourcesPath?: string
   /** Private root for per-session scratch working directories. */
   scratchRootDir: string
+  modelLedger?: ModelRequestLedgerSink
 }
 
 export function createExternalAgents(
@@ -35,6 +37,7 @@ export function createExternalAgents(
       probe: () => probeExternalAgent("claude-code", probeOptions),
       scratchRootDir: path.join(options.scratchRootDir, "claude-code"),
       transcriptDir: path.join(options.scratchRootDir, "claude-code", "transcripts"),
+      modelLedger: options.modelLedger,
     }),
   )
   for (const kind of ACP_AGENT_KINDS) {
@@ -46,6 +49,7 @@ export function createExternalAgents(
         probe: () => probeExternalAgent(kind, probeOptions),
         scratchRootDir: path.join(options.scratchRootDir, kind),
         transcriptDir: path.join(options.scratchRootDir, kind, "transcripts"),
+        modelLedger: options.modelLedger,
       }),
     )
   }

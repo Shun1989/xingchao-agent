@@ -1,3 +1,4 @@
+import type { ModelRequestRecord } from "../../src/domain/xingchao/model-access.ts"
 import type { AgentConnectionStatus } from "../agent/contract/event.ts"
 import type { ExternalAgentKind } from "../agent/contract/profile.ts"
 import type { ChatEmit } from "../agent/event-translator.ts"
@@ -10,6 +11,7 @@ import type { ActiveLinkRuntime } from "../link-runtime/common.ts"
 import type { RuntimeCapabilities } from "../runtime/common.ts"
 import type { SessionProjectStore } from "../session/project-store.ts"
 import type { PlanningSkillDocument } from "../skills/planning-document.ts"
+import type { ModelAccessManager } from "../xingchao/model-access.ts"
 import type { ArtifactBundleStore, ArtifactBundles } from "./artifact-bundles.ts"
 import type { AuthorizationOverlayStore } from "./authorization.ts"
 import type {
@@ -248,6 +250,7 @@ function taskChildSessionId(data: ToolCallStartedEvent | ToolCallResultEvent): s
 }
 
 interface ChatServiceDeps {
+  modelAccess?: ModelAccessManager
   missionRuns?: import("../xingchao/mission-service.ts").MissionRunServiceImpl
   resolvePlanningSkill?: (id: string) => Promise<PlanningSkillDocument>
   browserAvailable?: () => boolean
@@ -306,6 +309,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
   private readonly userStops = new UserStopTracker()
   private emittedMessageErrors = new Map<string, Set<string>>()
   private readonly generations = new GenerationRegistry()
+  private readonly modelLedgerRecords = new Map<string, ModelRequestRecord>()
   private readonly activeRuns = new ActiveRunRegistry(({ ended, run, sessionId }) => {
     this.sendBestEffort(this.send.bind(this) as (event: string, data: unknown) => Promise<void>, "activeRunUpdated", {
       ...ended,
@@ -1308,6 +1312,61 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
     return generation
   }
 
+  private async recordModelRequestStart(
+    req: SendMessageRequest,
+    generation: SessionGeneration,
+    missionRunId?: string,
+  ): Promise<void> {
+    const access = this.deps.modelAccess
+    if (!access) return
+    const state = await access.state()
+    const requestedModelId = req.model ? `${req.model.kind}/${req.model.id}` : undefined
+    const model =
+      (requestedModelId ? state.models.find((item) => item.id === requestedModelId) : undefined) ?? state.models[0]
+    const providerId = model?.providerId ?? requestedModelId?.split("/")[0] ?? "unknown"
+    const agentId = req.mode === "plan" ? "plan" : req.mode === "build" ? "build" : "explore"
+    const agent = state.agents.find((item) => item.id === agentId) ?? state.agents[0]
+    const now = Date.now()
+    const record: ModelRequestRecord = {
+      id: `chat-${generation.id}`,
+      ...(missionRunId ? { taskId: missionRunId } : {}),
+      sessionId: req.sessionId,
+      agentProfileId: agent?.id ?? "legacy-chat",
+      providerId,
+      modelProfileId: model?.id ?? requestedModelId ?? "unknown-model",
+      policyRevision: state.policies.reduce((max, item) => Math.max(max, item.revision), 0),
+      status: "running",
+      requestedAt: now,
+      inputDigest: access.inputDigest({
+        text: req.text,
+        attachments: req.attachments?.map((item) => ({ mime: item.mime, size: item.size })) ?? [],
+      }),
+      toolCount: 0,
+    }
+    await access.recordRequest(record)
+    this.modelLedgerRecords.set(generation.id, record)
+  }
+
+  private async recordModelRequestEnd(
+    generationId: string,
+    status: ModelRequestRecord["status"],
+    errorCode?: string,
+  ): Promise<void> {
+    const access = this.deps.modelAccess
+    const current = this.modelLedgerRecords.get(generationId)
+    if (!access || !current) return
+    const completedAt = Date.now()
+    const record: ModelRequestRecord = {
+      ...current,
+      status,
+      completedAt,
+      durationMs: Math.max(0, completedAt - current.requestedAt),
+      ...(errorCode ? { errorCode: errorCode.slice(0, 200) } : {}),
+    }
+    await access.recordRequest(record).catch(() => undefined)
+    this.modelLedgerRecords.delete(generationId)
+  }
+
   /** session.idle 不带 message/generation id；用本轮用户消息核对历史，避免旧 idle 结束刚重试的新轮次。 */
   private async completeSessionGeneration(
     emit: (event: string, data: unknown) => Promise<void>,
@@ -1344,6 +1403,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       })
       if (!this.isCurrentGeneration(sessionId, generation.id)) return
       await this.#settleMission(sessionId, generation.id, "completed", "message_completed")
+      await this.recordModelRequestEnd(generation.id, "completed")
       if (!this.isCurrentGeneration(sessionId, generation.id)) return
       this.clearSessionGeneration(sessionId, generation.id)
       this.activeAssistantMessages.delete(sessionId)
@@ -1680,6 +1740,11 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       options.reason === "user" ? "cancelled" : "failed",
       options.reason === "user" ? "user_stopped" : "system_interrupted",
     )
+    await this.recordModelRequestEnd(
+      generation?.id ?? "",
+      options.reason === "user" ? "cancelled" : "failed",
+      options.reason === "user" ? "user_stopped" : "system_interrupted",
+    )
     this.clearSessionGeneration(sessionId, generation?.id)
     this.turnOutputs.clearPending(sessionId)
     this.turnOutputs.delete(sessionId, generation?.id)
@@ -1863,6 +1928,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       if (this.generations.has(req.sessionId)) throw new Error("A generation is already active for this session.")
       this.#assertPlanningRuntime(verifiedSkill)
       generation = this.beginSessionGeneration(req.sessionId, userMessageId, bugReport ? "build" : req.mode)
+      await this.recordModelRequestStart(req, generation, missionRunId)
       if (missionRunId) this.#missionGenerationIds.add(generation.id)
       this.createActiveRun(req, generation)
       const activeGeneration = generation
@@ -2039,11 +2105,13 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
             !this.isCurrentGeneration(req.sessionId, promptGeneration.id) ||
             promptGeneration.controller.signal.aborted
           ) {
+            await this.recordModelRequestEnd(promptGeneration.id, "cancelled", "aborted")
             this.clearSessionGeneration(req.sessionId, promptGeneration.id)
             return
           }
           const messageId = this.activeAssistantMessages.get(req.sessionId)
           await this.#settleMission(req.sessionId, promptGeneration.id, "failed", "agent_error")
+          await this.recordModelRequestEnd(promptGeneration.id, "failed", "agent_error")
           this.clearSessionGeneration(req.sessionId, promptGeneration.id)
           this.activeAssistantMessages.delete(req.sessionId)
           this.activeToolParts.delete(req.sessionId)
@@ -2057,6 +2125,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
     } catch (error) {
       if (generation) {
         await this.#settleMission(req.sessionId, generation.id, "failed", "agent_error")
+        await this.recordModelRequestEnd(generation.id, "failed", "agent_error")
         this.turnOutputs.removePending(req.sessionId, artifactDir, processDir)
         this.turnOutputs.delete(req.sessionId, generation.id)
         this.clearSessionGeneration(req.sessionId, generation.id)
@@ -2107,6 +2176,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
     )
     const userMessageId = createOpencodeMessageId()
     const generation = this.beginSessionGeneration(req.sessionId, userMessageId)
+    await this.recordModelRequestStart(req, generation, missionRunId)
     if (missionRunId) this.#missionGenerationIds.add(generation.id)
     this.createActiveRun(req, generation)
     this.userStops.delete(req.sessionId)
@@ -2170,11 +2240,13 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
             void this.rollbackUnsubmittedUserAttachments(req.sessionId, userMessageId, req.attachments)
           }
           if (!this.isCurrentGeneration(req.sessionId, generation.id) || generation.controller.signal.aborted) {
+            await this.recordModelRequestEnd(generation.id, "cancelled", "aborted")
             this.clearSessionGeneration(req.sessionId, generation.id)
             return
           }
           const messageId = this.activeAssistantMessages.get(req.sessionId)
           await this.#settleMission(req.sessionId, generation.id, "failed", "agent_error")
+          await this.recordModelRequestEnd(generation.id, "failed", "agent_error")
           this.clearSessionGeneration(req.sessionId, generation.id)
           this.activeAssistantMessages.delete(req.sessionId)
           this.activeToolParts.delete(req.sessionId)
@@ -2187,6 +2259,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
         })
     } catch (error) {
       await this.#settleMission(req.sessionId, generation.id, "failed", "agent_error")
+      await this.recordModelRequestEnd(generation.id, "failed", "agent_error")
       this.clearSessionGeneration(req.sessionId, generation.id)
       throw error
     }

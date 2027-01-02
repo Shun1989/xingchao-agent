@@ -251,6 +251,7 @@ const externalAgents = createExternalAgents({
   isPackaged: app.isPackaged,
   resourcesPath: process.resourcesPath,
   scratchRootDir: path.join(app.getPath("userData"), "agent-external"),
+  modelLedger: modelAccess,
 })
 const sessionProjectStore = new SessionProjectStore(app.getPath("userData"))
 const artifactBundleStore = new ArtifactBundleStore(app.getPath("userData"))
@@ -481,6 +482,7 @@ const taskContinuityService = new TaskContinuityQuery(taskContinuity)
 const modelAccessService = new ModelAccessQuery(modelAccess)
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
+  modelAccess,
   resolvePlanningSkill: (id) => skillService.resolvePlanningSkill(id),
   browserAvailable: () => settingsStore.read().browserEnabled !== false,
   bugReportRuntime: {
@@ -1257,6 +1259,7 @@ async function applyAuthAccountNow(account: AuthRuntimeAccount | null): Promise<
       rootDir: path.join(app.getPath("userData"), "agent"),
       customModels: runtimeModels.customModels,
     }),
+    modelAccess,
   )
   agent = nextAgent
   chatService.setAgent(nextAgent)
