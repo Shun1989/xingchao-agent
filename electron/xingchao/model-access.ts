@@ -4,6 +4,10 @@ import type {
   ModelAccessState,
   ModelProfile,
   ModelRequestRecord,
+  ModelRouteCandidate,
+  ModelRouteDecision,
+  ModelUsageRecord,
+  ProviderHealthEvent,
   PolicyRule,
   ProviderProfile,
 } from "../../src/domain/xingchao/model-access.ts"
@@ -37,6 +41,9 @@ const provider = z.strictObject({
   baseUrl: text(2_000).optional(),
   credentialRef: text(240).optional(),
   status: z.enum(["available", "needs-auth", "unknown", "disabled"]),
+  health: z.enum(["healthy", "degraded", "down", "rate-limited"]).optional(),
+  priority: z.number().int().nonnegative().optional(),
+  fallbackProviderIds: z.array(text(160)).max(100).optional(),
   revision: z.number().int().positive(),
   updatedAt: z.number().int().nonnegative(),
 })
@@ -93,6 +100,47 @@ const request = z.strictObject({
   outputTokens: z.number().int().nonnegative().optional(),
   errorCode: text(240).optional(),
   blockedByPolicyId: text(160).optional(),
+  routeId: text(160).optional(),
+  attempt: z.number().int().positive().optional(),
+})
+const usage = z.strictObject({
+  id: text(160),
+  requestId: text(160),
+  taskId: text(160).optional(),
+  providerId: text(160),
+  modelProfileId: text(160),
+  at: z.number().int().nonnegative(),
+  inputTokens: z.number().int().nonnegative().optional(),
+  outputTokens: z.number().int().nonnegative().optional(),
+  costMicros: z.number().int().nonnegative(),
+  currency: text(16),
+  status: z.enum(["estimated", "settled", "rejected"]),
+})
+const healthEvent = z.strictObject({
+  id: text(160),
+  providerId: text(160),
+  at: z.number().int().nonnegative(),
+  status: z.enum(["healthy", "degraded", "down", "rate-limited"]),
+  reason: text(240).optional(),
+})
+const routeCandidate = z.strictObject({ modelProfileId: text(160), providerId: text(160) })
+const route = z.strictObject({
+  id: text(160),
+  taskId: text(160).optional(),
+  agentProfileId: text(160).optional(),
+  requestedModelProfileId: text(160).optional(),
+  selected: routeCandidate.optional(),
+  status: z.enum(["selected", "unavailable"]),
+  attempts: z
+    .array(
+      z.strictObject({
+        candidate: routeCandidate,
+        status: z.enum(["selected", "capability-mismatch", "needs-auth", "quota-exhausted", "provider-down"]),
+        reason: text(240).optional(),
+      }),
+    )
+    .max(200),
+  at: z.number().int().nonnegative(),
 })
 const stateSchema = z.strictObject({
   version: z.literal(1),
@@ -101,6 +149,9 @@ const stateSchema = z.strictObject({
   agents: z.array(agent).max(2_000),
   policies: z.array(policy).max(10_000),
   requests: z.array(request).max(100_000),
+  usage: z.array(usage).max(200_000).default([]),
+  healthEvents: z.array(healthEvent).max(100_000).default([]),
+  routes: z.array(route).max(100_000).default([]),
 })
 const unsafe =
   /(?:password|passwd|token|secret|bearer|api[_-]?key|credential|[a-z]:[\\/]|(?:^|[\\/])Users[\\/]|(?:^|[\\/])home[\\/])/iu
@@ -136,7 +187,17 @@ export function modelAccessFiles(profile: string): ModelAccessStore {
         return stateSchema.parse(JSON.parse(await readFile(file, "utf8")))
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT")
-          return { version: 1, providers: [], models: [], agents: [], policies: [], requests: [] }
+          return {
+            version: 1,
+            providers: [],
+            models: [],
+            agents: [],
+            policies: [],
+            requests: [],
+            usage: [],
+            healthEvents: [],
+            routes: [],
+          }
         throw new Error("storage")
       }
     },
@@ -194,6 +255,18 @@ export class ModelAccessManager {
   public async listRequests(taskId?: string) {
     await this.#ensure()
     return structuredClone(this.#state!.requests.filter((item) => !taskId || item.taskId === taskId))
+  }
+  public async listUsage(taskId?: string) {
+    await this.#ensure()
+    return structuredClone(this.#state!.usage.filter((item) => !taskId || item.taskId === taskId))
+  }
+  public async listHealthEvents(providerId?: string) {
+    await this.#ensure()
+    return structuredClone(this.#state!.healthEvents.filter((item) => !providerId || item.providerId === providerId))
+  }
+  public async listRoutes(taskId?: string) {
+    await this.#ensure()
+    return structuredClone(this.#state!.routes.filter((item) => !taskId || item.taskId === taskId))
   }
   public async upsertProvider(value: ProviderProfile) {
     return this.#upsert("providers", provider.parse(value), value.id)
@@ -270,6 +343,97 @@ export class ModelAccessManager {
       return structuredClone(existing ? this.#state!.requests[existingIndex] : parsed)
     })
   }
+  public async recordUsage(value: ModelUsageRecord) {
+    return this.#mutate(async () => {
+      await this.#ensure()
+      const parsed = usage.parse(value)
+      for (const item of [parsed.requestId, parsed.taskId, parsed.providerId, parsed.modelProfileId])
+        if (item) safe(item)
+      const index = this.#state!.usage.findIndex((item) => item.id === parsed.id)
+      if (index >= 0) this.#state!.usage[index] = structuredClone(parsed)
+      else this.#state!.usage.push(structuredClone(parsed))
+      await this.#save("usage", parsed.id)
+      return structuredClone(parsed)
+    })
+  }
+  public async recordHealth(value: ProviderHealthEvent) {
+    return this.#mutate(async () => {
+      await this.#ensure()
+      const parsed = healthEvent.parse(value)
+      safe(parsed.providerId)
+      if (parsed.reason) safe(parsed.reason)
+      this.#state!.healthEvents.push(structuredClone(parsed))
+      const provider = this.#state!.providers.find((item) => item.id === parsed.providerId)
+      if (provider) provider.health = parsed.status
+      await this.#save("health", parsed.providerId)
+      return structuredClone(parsed)
+    })
+  }
+  public async route(input: {
+    taskId?: string
+    agentProfileId?: string
+    requestedModelProfileId?: string
+    candidates?: ModelRouteCandidate[]
+  }): Promise<ModelRouteDecision> {
+    return this.#mutate(async () => {
+      await this.#ensure()
+      const candidates = input.candidates?.length
+        ? input.candidates
+        : input.requestedModelProfileId
+          ? this.#state!.models
+              .filter((item) => item.id === input.requestedModelProfileId)
+              .map((item) => ({ modelProfileId: item.id, providerId: item.providerId }))
+          : [...this.#state!.models]
+              .sort(
+                (a, b) =>
+                  (this.#state!.providers.find((p) => p.id === a.providerId)?.priority ?? 0) -
+                  (this.#state!.providers.find((p) => p.id === b.providerId)?.priority ?? 0),
+              )
+              .map((item) => ({ modelProfileId: item.id, providerId: item.providerId }))
+      const attempts: ModelRouteDecision["attempts"] = []
+      let selected: ModelRouteCandidate | undefined
+      for (const candidate of candidates) {
+        const model = this.#state!.models.find((item) => item.id === candidate.modelProfileId)
+        const provider = this.#state!.providers.find((item) => item.id === candidate.providerId)
+        if (!model || !provider) {
+          attempts.push({ candidate, status: "capability-mismatch", reason: "model-or-provider-not-found" })
+          continue
+        }
+        if (provider.status === "needs-auth" || model.status === "needs-auth") {
+          attempts.push({ candidate, status: "needs-auth", reason: "authentication-required" })
+          continue
+        }
+        if (provider.health === "down") {
+          attempts.push({ candidate, status: "provider-down", reason: "provider-down" })
+          continue
+        }
+        if (provider.health === "rate-limited") {
+          attempts.push({ candidate, status: "quota-exhausted", reason: "provider-rate-limited" })
+          continue
+        }
+        if (provider.status !== "available" || model.status !== "available") {
+          attempts.push({ candidate, status: "capability-mismatch", reason: "model-unavailable" })
+          continue
+        }
+        selected = candidate
+        attempts.push({ candidate, status: "selected" })
+        break
+      }
+      const decision: ModelRouteDecision = {
+        id: `route-${hash({ at: Date.now(), input }).slice(0, 24)}`,
+        ...(input.taskId ? { taskId: input.taskId } : {}),
+        ...(input.agentProfileId ? { agentProfileId: input.agentProfileId } : {}),
+        ...(input.requestedModelProfileId ? { requestedModelProfileId: input.requestedModelProfileId } : {}),
+        ...(selected ? { selected } : {}),
+        status: selected ? "selected" : "unavailable",
+        attempts,
+        at: Date.now(),
+      }
+      this.#state!.routes.push(decision)
+      await this.#save("route", decision.id)
+      return structuredClone(decision)
+    })
+  }
   public inputDigest(value: unknown) {
     return hash(value)
   }
@@ -297,6 +461,17 @@ export class ModelAccessQuery
   public evaluate = (action: string, resource: string, agentProfileId?: string) =>
     this.#manager.evaluate(action, resource, agentProfileId)
   public recordRequest = (value: ModelRequestRecord) => this.#manager.recordRequest(value)
+  public listUsage = (taskId?: string) => this.#manager.listUsage(taskId)
+  public listHealthEvents = (providerId?: string) => this.#manager.listHealthEvents(providerId)
+  public listRoutes = (taskId?: string) => this.#manager.listRoutes(taskId)
+  public recordUsage = (value: ModelUsageRecord) => this.#manager.recordUsage(value)
+  public recordHealth = (value: ProviderHealthEvent) => this.#manager.recordHealth(value)
+  public route = (input: {
+    taskId?: string
+    agentProfileId?: string
+    requestedModelProfileId?: string
+    candidates?: ModelRouteCandidate[]
+  }) => this.#manager.route(input)
   public get changed() {
     return this.#manager.changed
   }

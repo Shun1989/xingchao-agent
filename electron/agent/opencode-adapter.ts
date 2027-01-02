@@ -11,7 +11,7 @@ import type { ModelRequestLedgerSink } from "./contract/model-ledger.ts"
 import type { AgentManager, GeneratedSessionTitle, PlanningSkillsSnapshot } from "./manager.ts"
 
 import { BaseAgentAdapter } from "./contract/adapter.ts"
-import { modelInputDigest, modelRequestId, modelRequestRecord } from "./contract/model-ledger.ts"
+import { modelFailureCode, modelInputDigest, modelRequestId, modelRequestRecord } from "./contract/model-ledger.ts"
 import { AGENT_PROFILES } from "./contract/profile.ts"
 import { translateOpencodeEvent } from "./event-translator.ts"
 
@@ -64,7 +64,7 @@ export class OpencodeAgentAdapter extends BaseAgentAdapter {
                       requestedAt: pending.startedAt,
                       completedAt: Date.now(),
                       inputDigest: pending.inputDigest,
-                      ...(translated.event === "agentError" ? { errorCode: "agent_error" } : {}),
+                      ...(translated.event === "agentError" ? { errorCode: modelFailureCode("agent error") } : {}),
                     }),
                   )
                   .catch(() => undefined)

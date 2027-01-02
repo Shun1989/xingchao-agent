@@ -107,7 +107,7 @@ export abstract class ExternalAgentAdapter extends BaseAgentAdapter {
                 requestedAt: pending.startedAt,
                 completedAt: Date.now(),
                 inputDigest: pending.inputDigest,
-                ...(event.event === "agentError" ? { errorCode: "agent_error" } : {}),
+                ...(event.event === "agentError" ? { errorCode: "provider_error" } : {}),
               }),
             )
             .catch(() => undefined)

@@ -249,7 +249,13 @@ async function continuityObservation(
 }
 
 async function modelAccessObservation(service: ConnectionClientService<ModelAccessService>, taskId: string) {
-  const [state, requests] = await Promise.all([service.invoke("state"), service.invoke("listRequests", taskId)])
+  const [state, requests, usage, health, routes] = await Promise.all([
+    service.invoke("state"),
+    service.invoke("listRequests", taskId),
+    service.invoke("listUsage", taskId),
+    service.invoke("listHealthEvents"),
+    service.invoke("listRoutes", taskId),
+  ])
   return {
     providers: state.providers.map((provider) => ({
       id: provider.id,
@@ -289,6 +295,39 @@ async function modelAccessObservation(service: ConnectionClientService<ModelAcce
         agentId: request.agentProfileId,
         policyDecision: request.blockedByPolicyId ? "deny" : undefined,
         at: request.requestedAt,
+      })),
+    routes: routes
+      .slice(-8)
+      .reverse()
+      .map((route) => ({
+        id: route.id,
+        requestedModelId: route.requestedModelProfileId,
+        selectedModelId: route.selected?.modelProfileId,
+        status: route.status,
+        fallback: route.attempts.some((attempt) => attempt.status !== "selected"),
+        reason: route.attempts.find((attempt) => attempt.status !== "selected")?.reason,
+        at: route.at,
+      })),
+    quotas: health
+      .slice(-8)
+      .reverse()
+      .map((event) => ({
+        id: event.id,
+        providerId: event.providerId,
+        status: event.status,
+        reason: event.reason,
+      })),
+    costs: usage
+      .slice(-8)
+      .reverse()
+      .map((item) => ({
+        id: item.id,
+        providerId: item.providerId,
+        modelId: item.modelProfileId,
+        units: (item.inputTokens ?? 0) + (item.outputTokens ?? 0),
+        amount: item.costMicros / 1_000_000,
+        currency: item.currency,
+        period: item.status,
       })),
   }
 }

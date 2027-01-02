@@ -46,6 +46,10 @@ XC688 至 XC712 检查[原生装配与工程文件验收](../actuator-engineerin
 
 本版延续真实模型请求账本能力，发布基线切换到 beta.35。供应商自动路由、故障转移、额度和成本账本尚未在本版实现，后续将基于 ModelRequestLedger 增加可解释的 route decision、quota/cost ledger 和失败分类事件。
 
+## beta.36 G1 路由、故障转移与额度成本账本
+
+本版增加 provider health、候选路由决策、fallback 尝试、quota/cost ledger，并把认证失效、额度耗尽、能力不足和供应商故障分类写入模型接入状态。真实请求仍保留原始失败和切换原因，不进行未知错误的盲目 fallback。新增 XC739，发布验收仍不代表供应商 SLA、成本结算或客户工程签核。
+
 
 
 本版验证桌面任务创建、六岗协作、DVP&R 绑定、样件复验门禁和工程 ZIP 导出链路，任务中心直接显示阻断原因和整改入口。

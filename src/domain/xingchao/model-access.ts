@@ -6,6 +6,9 @@ export const policyEffects = ["allow", "ask", "deny"] as const
 export type PolicyEffect = (typeof policyEffects)[number]
 export const modelRequestStatuses = ["pending", "running", "completed", "failed", "cancelled", "blocked"] as const
 export type ModelRequestStatus = (typeof modelRequestStatuses)[number]
+export const providerHealthStatuses = ["healthy", "degraded", "down", "rate-limited"] as const
+export type ProviderHealthStatus = (typeof providerHealthStatuses)[number]
+export type ModelRouteStatus = "selected" | "capability-mismatch" | "needs-auth" | "quota-exhausted" | "provider-down"
 
 export interface ModelCapability {
   contextWindow?: number
@@ -25,6 +28,9 @@ export interface ProviderProfile {
   baseUrl?: string
   credentialRef?: string
   status: ModelAccessStatus
+  health?: ProviderHealthStatus
+  priority?: number
+  fallbackProviderIds?: string[]
   revision: number
   updatedAt: number
 }
@@ -85,6 +91,46 @@ export interface ModelRequestRecord {
   outputTokens?: number
   errorCode?: string
   blockedByPolicyId?: string
+  routeId?: string
+  attempt?: number
+}
+
+export interface ModelUsageRecord {
+  id: string
+  requestId: string
+  taskId?: string
+  providerId: string
+  modelProfileId: string
+  at: number
+  inputTokens?: number
+  outputTokens?: number
+  costMicros: number
+  currency: string
+  status: "estimated" | "settled" | "rejected"
+}
+
+export interface ProviderHealthEvent {
+  id: string
+  providerId: string
+  at: number
+  status: ProviderHealthStatus
+  reason?: string
+}
+
+export interface ModelRouteCandidate {
+  modelProfileId: string
+  providerId: string
+}
+
+export interface ModelRouteDecision {
+  id: string
+  taskId?: string
+  agentProfileId?: string
+  requestedModelProfileId?: string
+  selected?: ModelRouteCandidate
+  status: "selected" | "unavailable"
+  attempts: Array<{ candidate: ModelRouteCandidate; status: ModelRouteStatus; reason?: string }>
+  at: number
 }
 
 export interface ModelAccessState {
@@ -94,6 +140,9 @@ export interface ModelAccessState {
   agents: AgentProfile[]
   policies: PolicyRule[]
   requests: ModelRequestRecord[]
+  usage: ModelUsageRecord[]
+  healthEvents: ProviderHealthEvent[]
+  routes: ModelRouteDecision[]
 }
 
 export interface ModelAccessDecision {

@@ -49,7 +49,17 @@ const agent: AgentProfile = {
   updatedAt: 1,
 }
 function fixture() {
-  let state: ModelAccessState = { version: 1, providers: [], models: [], agents: [], policies: [], requests: [] }
+  let state: ModelAccessState = {
+    version: 1,
+    providers: [],
+    models: [],
+    agents: [],
+    policies: [],
+    requests: [],
+    usage: [],
+    healthEvents: [],
+    routes: [],
+  }
   const manager = new ModelAccessManager({
     read: async () => structuredClone(state),
     write: async (value) => void (state = structuredClone(value)),
@@ -142,5 +152,35 @@ describe("ModelAccessManager", () => {
       "Model request identity changed",
     )
     expect(await manager.listRequests("task-1")).toHaveLength(1)
+  })
+  it("routes around auth, quota and provider failures and records health and usage", async () => {
+    const { manager } = fixture()
+    await manager.upsertProvider({ ...provider, id: "down", health: "down", priority: 1 })
+    await manager.upsertProvider({ ...provider, id: "ready", priority: 2 })
+    await manager.upsertModel({ ...model, id: "down/model", providerId: "down" })
+    await manager.upsertModel({ ...model, id: "ready/model", providerId: "ready" })
+    const decision = await manager.route({
+      taskId: "task-route",
+      candidates: [
+        { providerId: "down", modelProfileId: "down/model" },
+        { providerId: "ready", modelProfileId: "ready/model" },
+      ],
+    })
+    expect(decision).toMatchObject({ status: "selected", selected: { modelProfileId: "ready/model" } })
+    expect(decision.attempts[0]).toMatchObject({ status: "provider-down" })
+    await manager.recordHealth({ id: "health-1", providerId: "ready", at: 2, status: "rate-limited", reason: "quota" })
+    await manager.recordUsage({
+      id: "usage-1",
+      requestId: "r1",
+      taskId: "task-route",
+      providerId: "ready",
+      modelProfileId: "ready/model",
+      at: 3,
+      costMicros: 125,
+      currency: "USD",
+      status: "settled",
+    })
+    expect(await manager.listHealthEvents("ready")).toHaveLength(1)
+    expect(await manager.listUsage("task-route")).toMatchObject([{ costMicros: 125, currency: "USD" }])
   })
 })

@@ -74,6 +74,7 @@ import os from "node:os"
 import path from "node:path"
 import { isManagedSeatGoal } from "../../src/domain/xingchao/seat-dvp.ts"
 import { ActivityMetrics } from "../activity-metrics.ts"
+import { modelFailureCode } from "../agent/contract/model-ledger.ts"
 import { externalAgentKindForSessionId } from "../agent/external/session-id.ts"
 import { createOpencodeMessageId } from "../agent/opencode-id.ts"
 import { logDiagnostic } from "../diagnostics-log.ts"
@@ -1363,6 +1364,25 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       durationMs: Math.max(0, completedAt - current.requestedAt),
       ...(errorCode ? { errorCode: errorCode.slice(0, 200) } : {}),
     }
+    if (status === "failed" && errorCode && current.providerId) {
+      const healthStatus =
+        errorCode === "authentication_failed"
+          ? "degraded"
+          : errorCode === "quota_exhausted"
+            ? "rate-limited"
+            : errorCode === "provider_unavailable" || errorCode === "provider_timeout"
+              ? "down"
+              : "degraded"
+      await access
+        .recordHealth({
+          id: `health-${generationId}-${completedAt}`,
+          providerId: current.providerId,
+          at: completedAt,
+          status: healthStatus,
+          reason: errorCode,
+        })
+        .catch(() => undefined)
+    }
     await access.recordRequest(record).catch(() => undefined)
     this.modelLedgerRecords.delete(generationId)
   }
@@ -1890,6 +1910,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
     if (!this.agent) {
       throw new Error("Agent not configured (sign in first)")
     }
+    req = await this.routeModelRequest(req, missionRunId)
     if (this.generations.has(req.sessionId)) {
       throw new Error("A generation is already active for this session.")
     }
@@ -2111,7 +2132,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
           }
           const messageId = this.activeAssistantMessages.get(req.sessionId)
           await this.#settleMission(req.sessionId, promptGeneration.id, "failed", "agent_error")
-          await this.recordModelRequestEnd(promptGeneration.id, "failed", "agent_error")
+          await this.recordModelRequestEnd(promptGeneration.id, "failed", modelFailureCode(error))
           this.clearSessionGeneration(req.sessionId, promptGeneration.id)
           this.activeAssistantMessages.delete(req.sessionId)
           this.activeToolParts.delete(req.sessionId)
@@ -2125,7 +2146,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
     } catch (error) {
       if (generation) {
         await this.#settleMission(req.sessionId, generation.id, "failed", "agent_error")
-        await this.recordModelRequestEnd(generation.id, "failed", "agent_error")
+        await this.recordModelRequestEnd(generation.id, "failed", modelFailureCode(error))
         this.turnOutputs.removePending(req.sessionId, artifactDir, processDir)
         this.turnOutputs.delete(req.sessionId, generation.id)
         this.clearSessionGeneration(req.sessionId, generation.id)
@@ -2136,6 +2157,23 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
       }
       throw error
     }
+  }
+
+  private async routeModelRequest(req: SendMessageRequest, taskId?: string): Promise<SendMessageRequest> {
+    const access = this.deps.modelAccess
+    if (!access) return req
+    const requestedModelProfileId = req.model ? `${req.model.kind}/${req.model.id}` : undefined
+    const decision = await access.route({ taskId, requestedModelProfileId })
+    if (!decision.selected) {
+      const reason = decision.attempts.at(-1)?.reason ?? "no_available_model"
+      throw new Error(`model_route_unavailable:${reason}`)
+    }
+    const selected = decision.selected.modelProfileId
+    if (selected.startsWith("custom/"))
+      return { ...req, model: { kind: "custom", id: selected.slice("custom/".length) } }
+    if (selected.startsWith("builtin/"))
+      return { ...req, model: { kind: "builtin", id: selected.slice("builtin/".length) as never } }
+    return req
   }
 
   /**
@@ -2246,7 +2284,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
           }
           const messageId = this.activeAssistantMessages.get(req.sessionId)
           await this.#settleMission(req.sessionId, generation.id, "failed", "agent_error")
-          await this.recordModelRequestEnd(generation.id, "failed", "agent_error")
+          await this.recordModelRequestEnd(generation.id, "failed", modelFailureCode(error))
           this.clearSessionGeneration(req.sessionId, generation.id)
           this.activeAssistantMessages.delete(req.sessionId)
           this.activeToolParts.delete(req.sessionId)
@@ -2259,7 +2297,7 @@ export class ChatServiceImpl extends ConnectionService<ChatService> implements I
         })
     } catch (error) {
       await this.#settleMission(req.sessionId, generation.id, "failed", "agent_error")
-      await this.recordModelRequestEnd(generation.id, "failed", "agent_error")
+      await this.recordModelRequestEnd(generation.id, "failed", modelFailureCode(error))
       this.clearSessionGeneration(req.sessionId, generation.id)
       throw error
     }

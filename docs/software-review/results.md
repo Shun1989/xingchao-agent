@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.35 · 软件行为审查
+# 星潮航局 0.1.0-beta.36 · 软件行为审查
 
-测试开始时间为 2027-01-02T00:29:58.598Z。应有 414 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-02T00:46:36.877Z。应有 414 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 738 个问题，覆盖 47 个领域、232 个测试文件。通过 738 项，失败 0 项，未执行或未匹配 0 项。共匹配 744 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 739 个问题，覆盖 48 个领域、232 个测试文件。通过 739 项，失败 0 项，未执行或未匹配 0 项。共匹配 745 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3339 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3341 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `3da9d335d78774a0cee63db157ed4cd6536f9021f047bec126cb5d08609758b4`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `b6a5023f17cd5e9ef24762b1b939bafa52ddd611a62603200aa8f51bc8a23b42`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -57,6 +57,7 @@
 - G1 统一策略引擎　1 / 1
 - G1 模型请求账本　1 / 1
 - G1 任务中心模型接入投影　1 / 1
+- G1 路由故障额度成本账本　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -923,16 +924,20 @@
 
 ## G1 Provider/Model/Agent 合同
 
-- **XC735 · 通过**　能否持久化 Provider、Model 和 Agent Profile 并绑定模型能力？ [测试 L60](../../electron/xingchao/model-access.test.ts#L60)　persists provider, model and agent contracts
+- **XC735 · 通过**　能否持久化 Provider、Model 和 Agent Profile 并绑定模型能力？ [测试 L70](../../electron/xingchao/model-access.test.ts#L70)　persists provider, model and agent contracts
 
 ## G1 统一策略引擎
 
-- **XC736 · 通过**　策略能否按 action/resource 匹配并保留最后匹配规则？ [测试 L67](../../electron/xingchao/model-access.test.ts#L67)　evaluates last matching policy by action and resource
+- **XC736 · 通过**　策略能否按 action/resource 匹配并保留最后匹配规则？ [测试 L77](../../electron/xingchao/model-access.test.ts#L77)　evaluates last matching policy by action and resource
 
 ## G1 模型请求账本
 
-- **XC737 · 通过**　模型请求能否记录状态并拒绝敏感路径和凭证类内容？ [测试 L81](../../electron/xingchao/model-access.test.ts#L81)　records a request ledger and keeps sensitive values out
+- **XC737 · 通过**　模型请求能否记录状态并拒绝敏感路径和凭证类内容？ [测试 L91](../../electron/xingchao/model-access.test.ts#L91)　records a request ledger and keeps sensitive values out
 
 ## G1 任务中心模型接入投影
 
 - **XC738 · 通过**　任务中心能否显示 Provider、Model、Agent、能力和请求策略摘要？ [测试 L102](../../src/routes/Tasks/task-lifecycle-model.test.ts#L102)　taskObservation exposes model access providers, capabilities, agents and request policy
+
+## G1 路由故障额度成本账本
+
+- **XC739 · 通过**　路由能否绕过认证、额度和供应商故障，并记录健康与成本使用？ [测试 L156](../../electron/xingchao/model-access.test.ts#L156)　routes around auth, quota and provider failures and records health and usage

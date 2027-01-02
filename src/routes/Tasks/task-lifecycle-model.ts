@@ -114,6 +114,10 @@ export interface TaskModelAccessProvider {
   label: string
   status?: string
   modelCount?: number
+  failureReason?: string
+  quotaRemaining?: number
+  quotaLimit?: number
+  costUnits?: number
 }
 
 export interface TaskModelAccessModel {
@@ -123,6 +127,7 @@ export interface TaskModelAccessModel {
   status?: string
   capabilities: string[]
   contextWindow?: number
+  failureReason?: string
 }
 
 export interface TaskModelAccessAgent {
@@ -143,6 +148,39 @@ export interface TaskModelAccessRequest {
   agentId?: string
   summary?: string
   at?: number
+  routeDecision?: string
+  fallbackFrom?: string
+  errorCode?: string
+  costUnits?: number
+}
+
+export interface TaskModelAccessRoute {
+  id: string
+  requestedModelId?: string
+  selectedModelId?: string
+  status: string
+  reason?: string
+  fallback?: boolean
+  at?: number
+}
+
+export interface TaskModelAccessQuota {
+  id: string
+  providerId?: string
+  status: string
+  remaining?: number
+  limit?: number
+  resetAt?: number
+}
+
+export interface TaskModelAccessCost {
+  id: string
+  providerId?: string
+  modelId?: string
+  units?: number
+  amount?: number
+  currency?: string
+  period?: string
 }
 
 export interface TaskModelAccessSnapshot {
@@ -150,6 +188,9 @@ export interface TaskModelAccessSnapshot {
   models: TaskModelAccessModel[]
   agents: TaskModelAccessAgent[]
   requests: TaskModelAccessRequest[]
+  routes: TaskModelAccessRoute[]
+  quotas: TaskModelAccessQuota[]
+  costs: TaskModelAccessCost[]
 }
 
 export interface TaskObservationSnapshot {
@@ -360,6 +401,12 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
               label: observationText(item.label ?? item.name) ?? "模型供应商",
               ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
               ...(typeof item.modelCount === "number" ? { modelCount: item.modelCount } : {}),
+              ...(observationText(item.failureReason ?? item.reason)
+                ? { failureReason: observationText(item.failureReason ?? item.reason) }
+                : {}),
+              ...(typeof item.quotaRemaining === "number" ? { quotaRemaining: item.quotaRemaining } : {}),
+              ...(typeof item.quotaLimit === "number" ? { quotaLimit: item.quotaLimit } : {}),
+              ...(typeof item.costUnits === "number" ? { costUnits: item.costUnits } : {}),
             } satisfies TaskModelAccessProvider,
           ]
         }),
@@ -376,6 +423,9 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
                 ? item.capabilities.filter((value): value is string => typeof value === "string").slice(0, 12)
                 : [],
               ...(typeof item.contextWindow === "number" ? { contextWindow: item.contextWindow } : {}),
+              ...(observationText(item.failureReason ?? item.reason)
+                ? { failureReason: observationText(item.failureReason ?? item.reason) }
+                : {}),
             } satisfies TaskModelAccessModel,
           ]
         }),
@@ -408,7 +458,59 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
               ...(observationText(item.agentId) ? { agentId: observationText(item.agentId) } : {}),
               ...(observationText(item.summary) ? { summary: observationText(item.summary) } : {}),
               ...(typeof item.at === "number" ? { at: item.at } : {}),
+              ...(observationText(item.routeDecision) ? { routeDecision: observationText(item.routeDecision) } : {}),
+              ...(observationText(item.fallbackFrom) ? { fallbackFrom: observationText(item.fallbackFrom) } : {}),
+              ...(observationText(item.errorCode) ? { errorCode: observationText(item.errorCode) } : {}),
+              ...(typeof item.costUnits === "number" ? { costUnits: item.costUnits } : {}),
             } satisfies TaskModelAccessRequest,
+          ]
+        }),
+        routes: (Array.isArray(modelRaw.routes) ? modelRaw.routes : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `route-${index + 1}`,
+              ...(observationText(item.requestedModelId)
+                ? { requestedModelId: observationText(item.requestedModelId) }
+                : {}),
+              ...(observationText(item.selectedModelId)
+                ? { selectedModelId: observationText(item.selectedModelId) }
+                : {}),
+              status: observationText(item.status) ?? "unknown",
+              ...(observationText(item.reason) ? { reason: observationText(item.reason) } : {}),
+              ...(typeof item.fallback === "boolean" ? { fallback: item.fallback } : {}),
+              ...(typeof item.at === "number" ? { at: item.at } : {}),
+            } satisfies TaskModelAccessRoute,
+          ]
+        }),
+        quotas: (Array.isArray(modelRaw.quotas) ? modelRaw.quotas : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `quota-${index + 1}`,
+              ...(observationText(item.providerId) ? { providerId: observationText(item.providerId) } : {}),
+              status: observationText(item.status) ?? "unknown",
+              ...(typeof item.remaining === "number" ? { remaining: item.remaining } : {}),
+              ...(typeof item.limit === "number" ? { limit: item.limit } : {}),
+              ...(typeof item.resetAt === "number" ? { resetAt: item.resetAt } : {}),
+            } satisfies TaskModelAccessQuota,
+          ]
+        }),
+        costs: (Array.isArray(modelRaw.costs) ? modelRaw.costs : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `cost-${index + 1}`,
+              ...(observationText(item.providerId) ? { providerId: observationText(item.providerId) } : {}),
+              ...(observationText(item.modelId) ? { modelId: observationText(item.modelId) } : {}),
+              ...(typeof item.units === "number" ? { units: item.units } : {}),
+              ...(typeof item.amount === "number" ? { amount: item.amount } : {}),
+              ...(observationText(item.currency) ? { currency: observationText(item.currency) } : {}),
+              ...(observationText(item.period) ? { period: observationText(item.period) } : {}),
+            } satisfies TaskModelAccessCost,
           ]
         }),
       }

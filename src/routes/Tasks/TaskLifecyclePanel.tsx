@@ -877,6 +877,65 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                             </div>
                           </div>
                         </div>
+                        {(observation.modelAccess.routes.length > 0 ||
+                          observation.modelAccess.quotas.length > 0 ||
+                          observation.modelAccess.costs.length > 0) && (
+                          <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                            {observation.modelAccess.routes.length > 0 && (
+                              <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                                <strong>路由与故障转移</strong>
+                                <div className="mt-1 space-y-1 text-muted-foreground">
+                                  {observation.modelAccess.routes
+                                    .slice(-4)
+                                    .reverse()
+                                    .map((route) => (
+                                      <p key={route.id}>
+                                        {route.status}
+                                        {route.fallback ? " · fallback" : ""}
+                                        {route.reason ? ` · ${route.reason}` : ""}
+                                      </p>
+                                    ))}
+                                </div>
+                              </div>
+                            )}
+                            {observation.modelAccess.quotas.length > 0 && (
+                              <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                                <strong>额度状态</strong>
+                                <div className="mt-1 space-y-1 text-muted-foreground">
+                                  {observation.modelAccess.quotas.slice(0, 4).map((quota) => (
+                                    <p key={quota.id} className="flex justify-between gap-2">
+                                      <span>{quota.providerId ?? quota.id}</span>
+                                      <span>
+                                        {quota.remaining !== undefined && quota.limit !== undefined
+                                          ? `${quota.remaining}/${quota.limit}`
+                                          : quota.status}
+                                      </span>
+                                    </p>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            {observation.modelAccess.costs.length > 0 && (
+                              <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                                <strong>成本摘要</strong>
+                                <div className="mt-1 space-y-1 text-muted-foreground">
+                                  {observation.modelAccess.costs.slice(0, 4).map((cost) => (
+                                    <p key={cost.id} className="flex justify-between gap-2">
+                                      <span>{cost.modelId ?? cost.providerId ?? cost.id}</span>
+                                      <span>
+                                        {cost.amount !== undefined
+                                          ? `${cost.amount}${cost.currency ? ` ${cost.currency}` : ""}`
+                                          : cost.units !== undefined
+                                            ? `${cost.units} units`
+                                            : "已记录"}
+                                      </span>
+                                    </p>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
                     {observation.memoryExplanations.length > 0 && (

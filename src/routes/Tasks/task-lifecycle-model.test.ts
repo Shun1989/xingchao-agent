@@ -128,3 +128,24 @@ test("taskObservation exposes model access providers, capabilities, agents and r
   expect(observation.modelAccess?.agents[0]).toMatchObject({ mode: "readonly", permissions: ["read"] })
   expect(observation.modelAccess?.requests[0]).toMatchObject({ policyDecision: "allow" })
 })
+
+test("taskObservation exposes route fallback, quota health and cost summaries", () => {
+  const observation = taskObservation(
+    task({
+      observability: {
+        modelAccess: {
+          providers: [{ id: "p1", label: "Provider", status: "degraded", quotaRemaining: 2, quotaLimit: 10 }],
+          models: [],
+          agents: [],
+          requests: [],
+          routes: [{ id: "route-1", status: "selected", fallback: true, reason: "provider-rate-limited" }],
+          quotas: [{ id: "health-1", providerId: "p1", status: "rate-limited" }],
+          costs: [{ id: "cost-1", providerId: "p1", units: 120, amount: 0.42, currency: "USD" }],
+        },
+      },
+    }),
+  )
+  expect(observation.modelAccess?.routes[0]).toMatchObject({ fallback: true, reason: "provider-rate-limited" })
+  expect(observation.modelAccess?.quotas[0]).toMatchObject({ status: "rate-limited" })
+  expect(observation.modelAccess?.costs[0]).toMatchObject({ amount: 0.42, currency: "USD" })
+})
