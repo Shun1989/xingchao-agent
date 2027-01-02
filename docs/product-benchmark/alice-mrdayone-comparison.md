@@ -13,6 +13,8 @@
 - [OpenCode Providers 文档](https://opencode.ai/docs/providers)
 - [OpenCode Agents 文档](https://opencode.ai/docs/agents)
 - [OpenCode Policies 文档](https://opencode.ai/docs/policies)
+- [Magpie 模型网关项目](https://github.com/yetone/magpie)
+- [Apache Magpie Agent Skills 项目](https://github.com/apache/magpie)
 - [历史研究材料](alice.md)、[Mr Day One 研究材料](dayone.md)
 
 ## 结论先行
@@ -25,6 +27,8 @@ Mr Day One 在真实浏览器执行和人机接管方面更强。公开扩展说
 
 OpenCode 在大模型接入和代理运行层更完整。官方资料展示了通过 `/connect` 连接供应商、通过 `/models` 选择模型、接入自定义 OpenAI-compatible provider，以及用 provider/model 元数据管理上下文和能力。它还提供 Build、Plan、Explore 等代理模式、子代理、MCP、插件、SKILL.md 技能、自定义命令、SDK 和按动作/资源匹配的权限策略。[OpenCode Providers](https://opencode.ai/docs/providers)、[OpenCode Agents](https://opencode.ai/docs/agents)、[OpenCode Policies](https://opencode.ai/docs/policies)
 
+Magpie 需要分成两个公开项目理解。yetone/magpie 是跨 Agent 的模型网关，强调把订阅登录、供应商 API Key 和本地端点统一成 Provider，把多个模型组成 routing group，再按 Agent 选择模型或路由组。它支持 OpenAI、Anthropic 和 Gemini 协议转换，也保留流式和工具调用能力。[yetone/magpie](https://github.com/yetone/magpie) Apache Magpie 则是面向 Agent 的开源项目治理技能集合，强调跨 Claude Code、Codex、OpenCode 等 harness 复用 `SKILL.md`，在工具调用前执行确定性 guard，并支持本地 Ollama、llama.cpp 和 vLLM 等运行方式。[Apache Magpie](https://github.com/apache/magpie)、[Apache Magpie 本地模型适配](https://github.com/apache/magpie/blob/main/docs/adapters/harnesses/local-llm.md)
+
 星潮航局当前最强的差异点是工程可信度。任务和 TeamRun 有版本、负责人、复核、退回和终审记录。DVP&R 快照支持版本回放、差异、复验关联和 ZIP/评审包导出。最终验收可以被缺项、失败复验和过期计划阻断。
 
 ## 能力矩阵
@@ -35,6 +39,9 @@ OpenCode 在大模型接入和代理运行层更完整。官方资料展示了�
 | 长期记忆 | 强调偏好、边界、近况和模型切换后的关系连续性 | 重点是任务上下文、工作区和浏览器上下文 | 支持五层记忆、版本历史、墓碑删除、冲突分支和 revision 绑定 | 星潮更适合工程事实，Alice 更适合关系事实 |
 | 多 Agent 协作 | 通过角色和朋友分工承接任务 | 公开资料强调职责拆分、并行子智能体和统一任务视图 | 六名执行器专家真实领取、并行、互审、退回、整改和澜汐验收 | 星潮在工程协作上领先 |
 | 大模型接入与路由 | 公开产品重点不是模型基础设施 | 公开产品重点不是模型供应商编排 | 有内置/自定义模型和外部 Agent 适配，但缺少统一供应商目录、能力元数据、按代理的模型策略和可回放的模型请求账本 | OpenCode 领先，星潮需补齐基础层 |
+| 多 Agent 模型网关 | 不是公开重点 | 不是公开重点 | 已有 Provider、Model、Agent、路由和请求账本合同，尚未形成跨 Agent 的路由组和协议转换层 | Magpie 领先，星潮需吸收网关和适配器边界 |
+| 本地模型与跨 harness 复用 | 不是公开重点 | 不是公开重点 | 支持本地模型配置，但尚未把 Ollama、llama.cpp、vLLM 的健康、能力下限和启动状态纳入统一目录 | Magpie 领先，星潮需补齐本地运行时治理 |
+| Skill 与工具 guard | 角色和朋友是主要扩展方式 | 浏览器操作确认与停止边界 | 有 Skill、MCP、插件和统一策略计划，尚需跨 OpenCode/外部 Agent 复用同一 guard | Apache Magpie 的确定性 guard 值得吸收 |
 | 代理配置与扩展 | 角色和朋友是主要扩展方式 | 任务执行与工具扩展是重点 | 有舰队、技能、内容包和执行器专家，但模型、权限、工具、技能之间还没有统一代理配置合同 | OpenCode 领先，星潮具备工程领域扩展优势 |
 | 工具权限与治理 | 关系边界和内容保护 | 浏览器操作确认与停止边界 | 有主进程权限、执行空间、逐步审批和工程验收门禁，尚需形成统一的动作/资源策略层 | 星潮已具高风险工程基础，OpenCode 的策略模型值得吸收 |
 | 浏览器和桌面执行 | 公开产品页强调陪伴、通话和生活互动 | 支持真实登录态浏览器、可见标签页、停止、确认和闲置释放 | 有继承的浏览器和权限能力，任务中心可见 TeamRun，但缺少统一浏览器任务空间和接管带 | Mr Day One 领先 |
@@ -115,6 +122,28 @@ Mission、TeamRun、任务中心、工程检查和 DVP&R 各自有状态。下�
 ### 目标形态
 
 星潮航局的大模型接入系统应形成“Provider → Model → Agent → Tool/Skill/MCP → Task Policy → Evidence”的可回放链路。汽车执行器研发任务使用专用 Agent 配置和工程策略，通用聊天、浏览器任务和六岗 TeamRun 复用同一接入层，但拥有不同的工具、预算、审批和数据范围。
+
+## Magpie 学习结论与落地边界
+
+### 值得吸收的设计
+
+1. **统一网关而非绑定单一 Agent**。同一 Provider、Model 和 routing group 可以服务 ChatService、OpenCode、ACP、浏览器任务和六岗 TeamRun，但每个 Agent 仍保留独立权限和预算。
+2. **订阅、API Key 和本地端点统一建模**。目录区分登录订阅、供应商密钥、企业网关和本地运行时，认证状态、额度状态和模型能力状态分开记录。
+3. **路由组是一等对象**。把首选模型、备选模型、能力门槛、预算、地区和故障转移策略版本化，路由组变化需要产生重评事件。
+4. **跨 harness 适配器**。OpenCode、ACP、外部 Agent 和本地 CLI 通过适配器接入同一个请求账本，适配器只负责协议和生命周期，不绕过星潮的任务策略。
+5. **技能与 guard 可移植**。同一 `SKILL.md` 可以在不同 Agent 运行时加载，工具调用前经过统一的确定性 guard，拒绝原因写入任务时间线。
+6. **本地模型有能力门槛**。本地模型不能只显示“端口可连接”，还要核验上下文、工具调用、结构化输出、流式和长任务可靠性，再决定是否可用于工程任务。
+
+### 不直接照搬的部分
+
+- 网关不能成为凭证或工程文件的中转黑箱。星潮只保存凭证引用和脱敏请求摘要，原始凭证仍留在受控存储。
+- routing group 不能绕过工程审批。模型自动切换时必须保持任务、工程包、DVP&R 和权限版本一致。
+- 兼容协议转换不能抹平真实差异。Anthropic、OpenAI、Gemini 和本地 OpenAI-compatible 端点的工具、流式、用量和错误字段都要保留来源与可信度。
+- Apache Magpie 的通用项目治理技能不能自动获得 SolidWorks、受控图纸、工程 ZIP 或 Git 发布权限。
+
+### 目标形态
+
+星潮航局的大模型接入应扩展为“Provider → Model → RoutingGroup → AgentAdapter → Tool/Skill/MCP → TaskPolicy → RequestLedger → EngineeringEvidence”。这样既吸收 OpenCode 的模型和代理治理，也吸收 Magpie 的跨 Agent 网关、本地模型和技能 guard，同时继续由工程任务策略决定实际可执行范围。
 
 ## 对标边界
 
