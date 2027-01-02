@@ -4,7 +4,7 @@ This document separates implemented behavior from planned release work. A passin
 
 ## Current source/content preview
 
-The `source-preview-v0.1.0-beta.34` tag targets application source 0.1.0-beta.34, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
+The `source-preview-v0.1.0-beta.35` tag targets application source 0.1.0-beta.35, optional Actuator Design Legion pack 1.0.1 and knowledge binding 1.0.0. Build from source to use this preview. It includes no desktop installer or direct installer upgrade.
 
 Beta.22 records the exact R02 motion-scope and nominal-endpoint gate for real project copies. D17 and D19 candidates are applied only to isolated working copies, then rebuilt, saved, reopened and sampled in SolidWorks across the declared configurations and motion positions. A candidate remains a review input when its final preload target, material force-displacement basis, interface clearance datum or tolerance ownership is missing. A measured improvement does not close the finding by itself. The public source contains the procedure and evidence contract only. Project identifiers, native CAD, source paths, hashes and raw interference data remain local.
 

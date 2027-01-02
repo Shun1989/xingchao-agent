@@ -42,6 +42,10 @@ XC688 至 XC712 检查[原生装配与工程文件验收](../actuator-engineerin
 
 本版把 ChatService generation、OpenCode sidecar、ACP、Claude 和外部 Agent 的真实 prompt 生命周期接入 ModelRequestLedger。运行中、完成、失败和取消均保留摘要哈希、会话、Agent、Provider、Model 和父请求关系，不保存原始 prompt、凭证、绝对路径或 CAD 内容。现有 738 项审查清单继续复用，真实适配器回归与账本状态转换测试作为发布附加证据。多供应商路由、故障转移和完整成本账本仍属于后续 G1 工作。
 
+## beta.35 G1 供应商路由准备
+
+本版延续真实模型请求账本能力，发布基线切换到 beta.35。供应商自动路由、故障转移、额度和成本账本尚未在本版实现，后续将基于 ModelRequestLedger 增加可解释的 route decision、quota/cost ledger 和失败分类事件。
+
 
 
 本版验证桌面任务创建、六岗协作、DVP&R 绑定、样件复验门禁和工程 ZIP 导出链路，任务中心直接显示阻断原因和整改入口。
