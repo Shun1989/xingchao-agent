@@ -98,3 +98,33 @@ test("taskObservation exposes P2 memory explanations, project rhythm, reminders 
   expect(observation.reminders[0]).toMatchObject({ title: "补齐复验", action: "进入整改" })
   expect(observation.relationshipReview).toMatchObject({ period: "本周", sourceCount: 4 })
 })
+
+test("taskObservation exposes model access providers, capabilities, agents and request policy", () => {
+  const observation = taskObservation(
+    task({
+      observability: {
+        modelAccess: {
+          providers: [{ id: "open-code", label: "OpenCode", status: "ready", modelCount: 2 }],
+          models: [
+            {
+              id: "open-code/model-a",
+              providerId: "open-code",
+              label: "Model A",
+              status: "ready",
+              capabilities: ["tools", "vision"],
+              contextWindow: 128000,
+            },
+          ],
+          agents: [
+            { id: "plan", label: "Plan", mode: "readonly", modelId: "open-code/model-a", permissions: ["read"] },
+          ],
+          requests: [{ id: "request-1", status: "completed", policyDecision: "allow", summary: "只读规划" }],
+        },
+      },
+    }),
+  )
+  expect(observation.modelAccess?.providers[0]).toMatchObject({ label: "OpenCode", status: "ready" })
+  expect(observation.modelAccess?.models[0]).toMatchObject({ capabilities: ["tools", "vision"], contextWindow: 128000 })
+  expect(observation.modelAccess?.agents[0]).toMatchObject({ mode: "readonly", permissions: ["read"] })
+  expect(observation.modelAccess?.requests[0]).toMatchObject({ policyDecision: "allow" })
+})

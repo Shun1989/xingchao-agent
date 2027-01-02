@@ -106,6 +106,7 @@ import {
   useTaskObservabilityService,
   useTaskExecutionService,
   useTaskContinuityService,
+  useModelAccessService,
 } from "@/components/AppContext"
 import { useSkillInventoryResource } from "@/components/AppDataHooks"
 import { AppUpdateTitlebarEntry } from "@/components/AppUpdateTitlebarEntry"
@@ -232,6 +233,7 @@ export function AppShell({ auth }: { auth: UseAuth }) {
   const taskObservabilityService = useTaskObservabilityService()
   const taskExecutionService = useTaskExecutionService()
   const taskContinuityService = useTaskContinuityService()
+  const modelAccessService = useModelAccessService()
   const taskLifecycleActions = React.useMemo(
     () =>
       createTaskLifecycleActions(
@@ -240,8 +242,16 @@ export function AppShell({ auth }: { auth: UseAuth }) {
         taskObservabilityService,
         taskExecutionService,
         taskContinuityService,
+        modelAccessService,
       ),
-    [taskCenterService, teamEvidenceDvpService, taskObservabilityService, taskExecutionService, taskContinuityService],
+    [
+      taskCenterService,
+      teamEvidenceDvpService,
+      taskObservabilityService,
+      taskExecutionService,
+      taskContinuityService,
+      modelAccessService,
+    ],
   )
   const readMissionHistory = React.useCallback(() => missionRunService.invoke("list"), [missionRunService])
   const captainLifecycleSource = React.useMemo(

@@ -16,6 +16,7 @@ import { UpdateService } from "../electron/update/common.ts"
 import { ContentPackService } from "../electron/xingchao/common.ts"
 import { MemoryService } from "../electron/xingchao/memory-common.ts"
 import { MissionRunService } from "../electron/xingchao/mission-common.ts"
+import { ModelAccessService } from "../electron/xingchao/model-access-common.ts"
 import { TaskCenterService } from "../electron/xingchao/task-center-common.ts"
 import { TaskContinuityService } from "../electron/xingchao/task-continuity-common.ts"
 import { TaskExecutionService } from "../electron/xingchao/task-execution-common.ts"
@@ -57,6 +58,7 @@ if (!hasElectronConnectionBridge()) {
   const taskObservabilityService = client.use(TaskObservabilityService)
   const taskExecutionService = client.use(TaskExecutionService)
   const taskContinuityService = client.use(TaskContinuityService)
+  const modelAccessService = client.use(ModelAccessService)
   const attentionService = client.use(AttentionService)
   const browserService = client.use(BrowserService)
   const gitService = client.use(GitService)
@@ -83,6 +85,7 @@ if (!hasElectronConnectionBridge()) {
         taskObservabilityService,
         taskExecutionService,
         taskContinuityService,
+        modelAccessService,
         gitService,
         knowledgeService,
         linkRuntimeService,

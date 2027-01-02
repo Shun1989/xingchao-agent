@@ -733,3 +733,7 @@ XC731	P2 记忆引用解释	任务能否解释五层记忆引用的原因、影�
 XC732	P2 项目节奏与主动提醒	项目节奏能否生成可执行待办提醒并保留未决项？	electron/xingchao/task-continuity.test.ts	creates actionable project reminders and a relationship review
 XC733	P2 浏览器任务绑定	浏览器会话能否绑定到任务执行空间并保留绑定证据？	electron/xingchao/task-continuity.test.ts	binds a browser session to a task execution space
 XC734	P2 连续性回顾界面	任务中心能否展示记忆解释、项目节奏、主动提醒和关系回顾？	src/routes/Tasks/task-lifecycle-model.test.ts	taskObservation exposes P2 memory explanations, project rhythm, reminders and relationship review
+XC735	G1 Provider/Model/Agent 合同	能否持久化 Provider、Model 和 Agent Profile 并绑定模型能力？	electron/xingchao/model-access.test.ts	persists provider, model and agent contracts
+XC736	G1 统一策略引擎	策略能否按 action/resource 匹配并保留最后匹配规则？	electron/xingchao/model-access.test.ts	evaluates last matching policy by action and resource
+XC737	G1 模型请求账本	模型请求能否记录状态并拒绝敏感路径和凭证类内容？	electron/xingchao/model-access.test.ts	records a request ledger and keeps sensitive values out
+XC738	G1 任务中心模型接入投影	任务中心能否显示 Provider、Model、Agent、能力和请求策略摘要？	src/routes/Tasks/task-lifecycle-model.test.ts	taskObservation exposes model access providers, capabilities, agents and request policy

@@ -109,6 +109,49 @@ export interface TaskRelationshipReview {
   sourceCount?: number
 }
 
+export interface TaskModelAccessProvider {
+  id: string
+  label: string
+  status?: string
+  modelCount?: number
+}
+
+export interface TaskModelAccessModel {
+  id: string
+  providerId?: string
+  label: string
+  status?: string
+  capabilities: string[]
+  contextWindow?: number
+}
+
+export interface TaskModelAccessAgent {
+  id: string
+  label: string
+  mode?: string
+  modelId?: string
+  status?: string
+  permissions: string[]
+}
+
+export interface TaskModelAccessRequest {
+  id: string
+  status: string
+  policyDecision?: string
+  providerId?: string
+  modelId?: string
+  agentId?: string
+  summary?: string
+  at?: number
+}
+
+export interface TaskModelAccessSnapshot {
+  providers: TaskModelAccessProvider[]
+  models: TaskModelAccessModel[]
+  agents: TaskModelAccessAgent[]
+  requests: TaskModelAccessRequest[]
+}
+
 export interface TaskObservationSnapshot {
   status?: string
   controlState?: string
@@ -124,6 +167,7 @@ export interface TaskObservationSnapshot {
   rhythm?: TaskProjectRhythm
   reminders: TaskProactiveReminder[]
   relationshipReview?: TaskRelationshipReview
+  modelAccess?: TaskModelAccessSnapshot
 }
 
 function observationText(value: unknown): string | undefined {
@@ -304,6 +348,71 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
     ]
   })
   const reviewRaw = recordObject(source.relationshipReview ?? continuity?.relationshipReview ?? source.review)
+  const modelRaw = recordObject(source.modelAccess ?? source.modelAccessSnapshot)
+  const modelAccess = modelRaw
+    ? {
+        providers: (Array.isArray(modelRaw.providers) ? modelRaw.providers : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `provider-${index + 1}`,
+              label: observationText(item.label ?? item.name) ?? "模型供应商",
+              ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
+              ...(typeof item.modelCount === "number" ? { modelCount: item.modelCount } : {}),
+            } satisfies TaskModelAccessProvider,
+          ]
+        }),
+        models: (Array.isArray(modelRaw.models) ? modelRaw.models : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `model-${index + 1}`,
+              ...(observationText(item.providerId) ? { providerId: observationText(item.providerId) } : {}),
+              label: observationText(item.label ?? item.name) ?? "模型",
+              ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
+              capabilities: Array.isArray(item.capabilities)
+                ? item.capabilities.filter((value): value is string => typeof value === "string").slice(0, 12)
+                : [],
+              ...(typeof item.contextWindow === "number" ? { contextWindow: item.contextWindow } : {}),
+            } satisfies TaskModelAccessModel,
+          ]
+        }),
+        agents: (Array.isArray(modelRaw.agents) ? modelRaw.agents : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `agent-${index + 1}`,
+              label: observationText(item.label ?? item.name) ?? "Agent",
+              ...(observationText(item.mode) ? { mode: observationText(item.mode) } : {}),
+              ...(observationText(item.modelId) ? { modelId: observationText(item.modelId) } : {}),
+              ...(observationText(item.status) ? { status: observationText(item.status) } : {}),
+              permissions: Array.isArray(item.permissions)
+                ? item.permissions.filter((value): value is string => typeof value === "string").slice(0, 12)
+                : [],
+            } satisfies TaskModelAccessAgent,
+          ]
+        }),
+        requests: (Array.isArray(modelRaw.requests) ? modelRaw.requests : []).flatMap((value, index) => {
+          const item = recordObject(value)
+          if (!item) return []
+          return [
+            {
+              id: observationText(item.id) ?? `request-${index + 1}`,
+              status: observationText(item.status) ?? "unknown",
+              ...(observationText(item.policyDecision) ? { policyDecision: observationText(item.policyDecision) } : {}),
+              ...(observationText(item.providerId) ? { providerId: observationText(item.providerId) } : {}),
+              ...(observationText(item.modelId) ? { modelId: observationText(item.modelId) } : {}),
+              ...(observationText(item.agentId) ? { agentId: observationText(item.agentId) } : {}),
+              ...(observationText(item.summary) ? { summary: observationText(item.summary) } : {}),
+              ...(typeof item.at === "number" ? { at: item.at } : {}),
+            } satisfies TaskModelAccessRequest,
+          ]
+        }),
+      }
+    : undefined
   const relationshipReview = reviewRaw
     ? {
         period: observationText(reviewRaw.period) ?? "当前阶段",
@@ -355,6 +464,7 @@ export function taskObservation(task: TaskLifecycleRecord): TaskObservationSnaps
     ...(rhythm ? { rhythm } : {}),
     reminders,
     ...(relationshipReview ? { relationshipReview } : {}),
+    ...(modelAccess ? { modelAccess } : {}),
   }
 }
 

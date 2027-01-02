@@ -1,4 +1,5 @@
 import type { ConnectionClientService } from "../../../electron/ipc/connection.ts"
+import type { ModelAccessService } from "../../../electron/xingchao/model-access-common.ts"
 import type { TaskCenterService } from "../../../electron/xingchao/task-center-common.ts"
 import type { TaskContinuityService } from "../../../electron/xingchao/task-continuity-common.ts"
 import type { TaskExecutionService } from "../../../electron/xingchao/task-execution-common.ts"
@@ -15,6 +16,7 @@ export function createTaskLifecycleActions(
   observabilityService: ConnectionClientService<TaskObservabilityService>,
   executionService: ConnectionClientService<TaskExecutionService>,
   continuityService: ConnectionClientService<TaskContinuityService>,
+  modelAccessService: ConnectionClientService<ModelAccessService>,
   actor = "澜汐",
 ): TaskLifecycleActions {
   return {
@@ -108,6 +110,7 @@ export function createTaskLifecycleActions(
       control: await observabilityService.invoke("control", id),
       ...(await executionObservation(executionService, id)),
       ...(await continuityObservation(continuityService, service, id)),
+      modelAccess: await modelAccessObservation(modelAccessService, id),
     }),
     onChanged: (listener) => {
       const offTask = service.serverEvents.on("taskChanged", () => listener({} as TaskLifecycleEvent))
@@ -242,6 +245,51 @@ async function continuityObservation(
         sourceCount: review.memoryCount + review.evidenceCount,
       },
     },
+  }
+}
+
+async function modelAccessObservation(service: ConnectionClientService<ModelAccessService>, taskId: string) {
+  const [state, requests] = await Promise.all([service.invoke("state"), service.invoke("listRequests", taskId)])
+  return {
+    providers: state.providers.map((provider) => ({
+      id: provider.id,
+      label: provider.displayName,
+      status: provider.status,
+      modelCount: state.models.filter((model) => model.providerId === provider.id).length,
+    })),
+    models: state.models.map((model) => ({
+      id: model.id,
+      providerId: model.providerId,
+      label: model.displayName,
+      status: model.status,
+      contextWindow: model.capability.contextWindow,
+      capabilities: [
+        model.capability.toolCalls ? "tools" : undefined,
+        model.capability.images ? "vision" : undefined,
+        model.capability.reasoning ? "reasoning" : undefined,
+        model.capability.streaming ? "streaming" : undefined,
+        model.capability.structuredOutput ? "structured" : undefined,
+      ].filter((value): value is string => Boolean(value)),
+    })),
+    agents: state.agents.map((agent) => ({
+      id: agent.id,
+      label: agent.displayName,
+      mode: agent.mode,
+      modelId: agent.modelProfileId,
+      permissions: [...agent.toolIds, ...agent.skillIds, ...agent.mcpIds],
+    })),
+    requests: requests
+      .slice(-8)
+      .reverse()
+      .map((request) => ({
+        id: request.id,
+        status: request.status,
+        providerId: request.providerId,
+        modelId: request.modelProfileId,
+        agentId: request.agentProfileId,
+        policyDecision: request.blockedByPolicyId ? "deny" : undefined,
+        at: request.requestedAt,
+      })),
   }
 }
 

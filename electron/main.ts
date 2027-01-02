@@ -1,3 +1,4 @@
+import type { AgentProfile, ModelProfile, PolicyRule, ProviderProfile } from "../src/domain/xingchao/model-access.ts"
 import type { AppCommand } from "./app-command.ts"
 import type { AppLocale } from "./app-locale.ts"
 import type { AuthRuntimeAccount } from "./auth/store.ts"
@@ -122,6 +123,7 @@ import { MemoryStore } from "./xingchao/memory-store.ts"
 import { confirmTeamRun, createMissionFileDialogs } from "./xingchao/mission-file-dialogs.ts"
 import { MissionRunServiceImpl, MissionRunQueryService } from "./xingchao/mission-service.ts"
 import { MissionRunStore } from "./xingchao/mission-store.ts"
+import { ModelAccessManager, ModelAccessQuery, modelAccessFiles } from "./xingchao/model-access.ts"
 import { ContentPackServiceImpl } from "./xingchao/node.ts"
 import { ContentPackRuntimeManager } from "./xingchao/runtime-manager.ts"
 import { inspectSolidWorks } from "./xingchao/solidworks-bridge.ts"
@@ -190,6 +192,7 @@ const settingsStore = new SettingsStore(app.getPath("userData"))
 const attentionStore = new AttentionStore(app.getPath("userData"))
 const modelCredentialStore = new ModelCredentialStore(app.getPath("userData"), safeStorage)
 const modelsStore = new ModelsStore(app.getPath("userData"), modelCredentialStore)
+const modelAccess = new ModelAccessManager(modelAccessFiles(app.getPath("userData")))
 const wikiGraphStateDir = path.join(app.getPath("userData"), "wikigraph-state")
 const wikiGraphLibraryDir = path.join(wikiGraphStateDir, "library")
 const wikiGraphCliPath = path.join(dirname, "wanta-wg.js")
@@ -475,6 +478,7 @@ const teamEvidenceDvpService = new TeamEvidenceDvpQuery(teamEvidenceDvpManager, 
 const taskObservabilityService = new TaskObservabilityQuery(taskObservability)
 const taskExecutionService = new TaskExecutionQuery(taskExecution)
 const taskContinuityService = new TaskContinuityQuery(taskContinuity)
+const modelAccessService = new ModelAccessQuery(modelAccess)
 const chatService = new ChatServiceImpl(null, {
   missionRuns,
   resolvePlanningSkill: (id) => skillService.resolvePlanningSkill(id),
@@ -714,6 +718,142 @@ server.registerService(teamEvidenceDvpService)
 server.registerService(taskObservabilityService)
 server.registerService(taskExecutionService)
 server.registerService(taskContinuityService)
+server.registerService(modelAccessService)
+async function syncModelAccessCatalog(): Promise<void> {
+  const catalog = await modelsStore.catalog()
+  const now = Date.now()
+  const providerIds = new Map<string, string>()
+  for (const provider of catalog.providers) {
+    const profile: ProviderProfile = {
+      id: provider.id,
+      displayName: provider.displayName,
+      protocol: "openai-compatible",
+      endpointKind:
+        provider.baseUrl.startsWith("http://127.") || provider.baseUrl.startsWith("http://localhost")
+          ? "local"
+          : "remote",
+      baseUrl: provider.baseUrl,
+      status: "available",
+      revision: 1,
+      updatedAt: now,
+    }
+    providerIds.set(provider.id, profile.id)
+    await modelAccess.upsertProvider(profile)
+  }
+  const profiles: ModelProfile[] = []
+  for (const model of catalog.builtins) {
+    const id = `builtin/${model.id}`
+    profiles.push({
+      id,
+      providerId: `builtin/${model.providerName.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "-")}`,
+      modelId: model.id,
+      displayName: model.displayName,
+      capability: {
+        contextWindow: model.contextWindow,
+        maxOutputTokens: model.maxOutputTokens,
+        toolCalls: model.toolCall,
+        images: model.supportsImages,
+        reasoning: Boolean(model.reasoningVariants?.length),
+        streaming: true,
+        structuredOutput: model.toolCall,
+      },
+      status: "available",
+      revision: 1,
+      updatedAt: now,
+    })
+  }
+  for (const model of catalog.customModels) {
+    profiles.push({
+      id: `custom/${model.id}`,
+      providerId: providerIds.get(model.providerId) ?? model.providerId,
+      modelId: model.modelName,
+      displayName: model.displayName,
+      capability: {
+        contextWindow: model.contextWindow,
+        maxOutputTokens: model.maxOutputTokens,
+        toolCalls: model.supportsToolCalls,
+        images: model.supportsImages,
+        reasoning: Boolean(model.reasoningVariants?.length),
+        streaming: true,
+        structuredOutput: model.supportsToolCalls,
+      },
+      status: model.credentialStatus === "configured" ? "available" : "needs-auth",
+      revision: 1,
+      updatedAt: now,
+    })
+  }
+  for (const profile of profiles) await modelAccess.upsertModel(profile)
+  const state = await modelAccess.state()
+  const defaultModel = profiles[0]?.id
+  if (defaultModel && state.agents.length === 0) {
+    const agents: AgentProfile[] = [
+      {
+        id: "build",
+        displayName: "Build",
+        mode: "primary",
+        modelProfileId: defaultModel,
+        systemRevision: "g1",
+        toolIds: ["read", "edit", "shell"],
+        skillIds: [],
+        mcpIds: [],
+        maxSteps: 64,
+        revision: 1,
+        updatedAt: now,
+      },
+      {
+        id: "plan",
+        displayName: "Plan",
+        mode: "primary",
+        modelProfileId: defaultModel,
+        systemRevision: "g1",
+        toolIds: ["read", "grep"],
+        skillIds: [],
+        mcpIds: [],
+        maxSteps: 32,
+        revision: 1,
+        updatedAt: now,
+      },
+      {
+        id: "explore",
+        displayName: "Explore",
+        mode: "subagent",
+        modelProfileId: defaultModel,
+        systemRevision: "g1",
+        toolIds: ["read", "grep"],
+        skillIds: [],
+        mcpIds: [],
+        maxSteps: 32,
+        revision: 1,
+        updatedAt: now,
+      },
+    ]
+    for (const agent of agents) await modelAccess.upsertAgent(agent)
+  }
+  if (state.policies.length === 0) {
+    const policies: PolicyRule[] = [
+      { id: "deny-git-push", action: "shell", resource: "git push *", effect: "deny", revision: 1, updatedAt: now },
+      { id: "deny-env-read", action: "read", resource: "*.env", effect: "deny", revision: 1, updatedAt: now },
+      {
+        id: "ask-engineering-write",
+        action: "engineering.write",
+        resource: "*",
+        effect: "ask",
+        revision: 1,
+        updatedAt: now,
+      },
+      {
+        id: "ask-browser-high-risk",
+        action: "browser.high-risk",
+        resource: "*",
+        effect: "ask",
+        revision: 1,
+        updatedAt: now,
+      },
+    ]
+    for (const policy of policies) await modelAccess.upsertPolicy(policy)
+  }
+}
+void syncModelAccessCatalog().catch(() => undefined)
 void missionRuns.list().catch((error: unknown) => logMainError("Mission recovery failed; execution unavailable", error))
 settingsService.applyStartupTheme()
 registerAttachmentDialogHandlers(trustedAttachmentPaths, {

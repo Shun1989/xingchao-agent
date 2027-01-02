@@ -1,12 +1,12 @@
-# 星潮航局 0.1.0-beta.32 · 软件行为审查
+# 星潮航局 0.1.0-beta.33 · 软件行为审查
 
-测试开始时间为 2027-01-01T13:45:31.526Z。应有 413 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
+测试开始时间为 2027-01-02T00:15:53.857Z。应有 414 个测试文件，报告缺少 0 个，运行开始后改动 0 个。
 
-逐条核对 734 个问题，覆盖 43 个领域、231 个测试文件。通过 734 项，失败 0 项，未执行或未匹配 0 项。共匹配 740 次测试执行记录，跨适配器的同一问题只计一次。
+逐条核对 738 个问题，覆盖 47 个领域、232 个测试文件。通过 738 项，失败 0 项，未执行或未匹配 0 项。共匹配 744 次测试执行记录，跨适配器的同一问题只计一次。
 
-本次输入的 Vitest 报告通过，全套通过 3334 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
+本次输入的 Vitest 报告通过，全套通过 3338 项，失败 0 项，跳过 22 项。清单与全套成绩分别计算。详见[审查范围、发现与复验方法](README.md)。
 
-审查清单、对应测试声明与结果的 SHA-256 为 `a95f8d0b0ca1982676e810b6f75b2573c2eb1969893c5053677667d3cc6abda1`。该摘要不覆盖全部产品源码或外部运行环境。
+审查清单、对应测试声明与结果的 SHA-256 为 `3da9d335d78774a0cee63db157ed4cd6536f9021f047bec126cb5d08609758b4`。该摘要不覆盖全部产品源码或外部运行环境。
 
 ## 分域结果
 
@@ -53,6 +53,10 @@
 - P2 项目节奏与主动提醒　1 / 1
 - P2 浏览器任务绑定　1 / 1
 - P2 连续性回顾界面　1 / 1
+- G1 Provider/Model/Agent 合同　1 / 1
+- G1 统一策略引擎　1 / 1
+- G1 模型请求账本　1 / 1
+- G1 任务中心模型接入投影　1 / 1
 
 ## 座椅需求、设计与验证
 
@@ -711,7 +715,7 @@
 - **XC593 · 通过**　Windows应用包是否保留Chromium归属说明？ [测试 L20](../../scripts/electron-builder-after-pack.test.ts#L20)　retains Chromium attribution in the Windows application payload
 - **XC594 · 通过**　下载暂时性失败后是否只在限定次数内重试？ [测试 L5](../../scripts/network-download.test.ts#L5)　retries transient HTTP failures with a bounded attempt count
 - **XC595 · 通过**　稳定版本号自动递增时是否忽略测试标签？ [测试 L55](../../scripts/release-version.test.ts#L55)　stable: auto-bump ignores beta tags entirely
-- **XC596 · 通过**　渲染层的传递依赖是否保持主进程隔离？ [测试 L90](../../scripts/renderer-boundary.test.ts#L90)　renderer imports only explicit pure electron modules
+- **XC596 · 通过**　渲染层的传递依赖是否保持主进程隔离？ [测试 L91](../../scripts/renderer-boundary.test.ts#L91)　renderer imports only explicit pure electron modules
 - **XC597 · 通过**　归档清单可解析但内容被改写时能否查出不一致？ [测试 L31](../../scripts/verify-packaged-archive.test.ts#L31)　accepts an intact archive and rejects a modified entry even when the manifest still parses
 - **XC598 · 通过**　测试版暂存区是否包含校验清单和准确的签名说明？ [测试 L71](../../scripts/windows-beta-stage.test.ts#L71)　stages exactly the beta update assets, unsigned status, notices, release notes, and checksums
 - **XC599 · 通过**　未知签名状态能否避免误标为未签名？ [测试 L133](../../scripts/windows-beta-stage.test.ts#L133)　rejects an unknown application signature status instead of mislabeling it unsigned
@@ -916,3 +920,19 @@
 ## P2 连续性回顾界面
 
 - **XC734 · 通过**　任务中心能否展示记忆解释、项目节奏、主动提醒和关系回顾？ [测试 L59](../../src/routes/Tasks/task-lifecycle-model.test.ts#L59)　taskObservation exposes P2 memory explanations, project rhythm, reminders and relationship review
+
+## G1 Provider/Model/Agent 合同
+
+- **XC735 · 通过**　能否持久化 Provider、Model 和 Agent Profile 并绑定模型能力？ [测试 L60](../../electron/xingchao/model-access.test.ts#L60)　persists provider, model and agent contracts
+
+## G1 统一策略引擎
+
+- **XC736 · 通过**　策略能否按 action/resource 匹配并保留最后匹配规则？ [测试 L67](../../electron/xingchao/model-access.test.ts#L67)　evaluates last matching policy by action and resource
+
+## G1 模型请求账本
+
+- **XC737 · 通过**　模型请求能否记录状态并拒绝敏感路径和凭证类内容？ [测试 L81](../../electron/xingchao/model-access.test.ts#L81)　records a request ledger and keeps sensitive values out
+
+## G1 任务中心模型接入投影
+
+- **XC738 · 通过**　任务中心能否显示 Provider、Model、Agent、能力和请求策略摘要？ [测试 L102](../../src/routes/Tasks/task-lifecycle-model.test.ts#L102)　taskObservation exposes model access providers, capabilities, agents and request policy

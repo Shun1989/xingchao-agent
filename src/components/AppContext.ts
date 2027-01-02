@@ -14,6 +14,7 @@ import type { UpdateService } from "../../electron/update/common.ts"
 import type { ContentPackService } from "../../electron/xingchao/common.ts"
 import type { MemoryService } from "../../electron/xingchao/memory-common.ts"
 import type { MissionRunService } from "../../electron/xingchao/mission-common.ts"
+import type { ModelAccessService } from "../../electron/xingchao/model-access-common.ts"
 import type { TaskCenterService } from "../../electron/xingchao/task-center-common.ts"
 import type { TaskContinuityService } from "../../electron/xingchao/task-continuity-common.ts"
 import type { TaskExecutionService } from "../../electron/xingchao/task-execution-common.ts"
@@ -33,6 +34,7 @@ export interface AppContextValue {
   taskObservabilityService?: ConnectionClientService<TaskObservabilityService>
   taskExecutionService?: ConnectionClientService<TaskExecutionService>
   taskContinuityService?: ConnectionClientService<TaskContinuityService>
+  modelAccessService?: ConnectionClientService<ModelAccessService>
   memoryService?: ConnectionClientService<MemoryService>
   gitService: ConnectionClientService<GitService>
   knowledgeService: ConnectionClientService<KnowledgeService>
@@ -100,6 +102,12 @@ export function useTaskExecutionService(): ConnectionClientService<TaskExecution
 export function useTaskContinuityService(): ConnectionClientService<TaskContinuityService> {
   const service = useAppContext().taskContinuityService
   if (!service) throw new Error("Task continuity service is unavailable")
+  return service
+}
+
+export function useModelAccessService(): ConnectionClientService<ModelAccessService> {
+  const service = useAppContext().modelAccessService
+  if (!service) throw new Error("Model access service is unavailable")
   return service
 }
 

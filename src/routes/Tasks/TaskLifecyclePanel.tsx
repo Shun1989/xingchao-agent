@@ -823,8 +823,62 @@ export function TaskLifecyclePanel({ actions, open, onClose }: TaskLifecyclePane
                 {(observation.memoryExplanations.length > 0 ||
                   observation.rhythm ||
                   observation.reminders.length > 0 ||
-                  observation.relationshipReview) && (
+                  observation.relationshipReview ||
+                  observation.modelAccess) && (
                   <section className="mt-4 grid gap-3 lg:grid-cols-2">
+                    {observation.modelAccess && (
+                      <div className="rounded-lg border border-border/70 bg-muted/10 p-3 lg:col-span-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h4 className="mr-auto text-sm font-semibold">模型接入与代理</h4>
+                          <span className="text-xs text-muted-foreground">
+                            {observation.modelAccess.providers.length} 个供应商 ·{" "}
+                            {observation.modelAccess.models.length} 个模型 · {observation.modelAccess.agents.length} 个
+                            Agent
+                          </span>
+                        </div>
+                        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                          <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                            <strong>Provider</strong>
+                            <div className="mt-1 space-y-1 text-muted-foreground">
+                              {observation.modelAccess.providers.slice(0, 4).map((provider) => (
+                                <p key={provider.id} className="flex justify-between gap-2">
+                                  <span>{provider.label}</span>
+                                  <span>{provider.status ?? "unknown"}</span>
+                                </p>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                            <strong>Model</strong>
+                            <div className="mt-1 space-y-1 text-muted-foreground">
+                              {observation.modelAccess.models.slice(0, 4).map((model) => (
+                                <p key={model.id} className="flex flex-wrap justify-between gap-2">
+                                  <span>{model.label}</span>
+                                  <span>{model.status ?? "unknown"}</span>
+                                </p>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="rounded-md border border-border/60 bg-background/60 p-2 text-xs">
+                            <strong>Agent / 最近请求</strong>
+                            <div className="mt-1 space-y-1 text-muted-foreground">
+                              {observation.modelAccess.agents.slice(0, 3).map((agent) => (
+                                <p key={agent.id} className="flex justify-between gap-2">
+                                  <span>{agent.label}</span>
+                                  <span>{agent.mode ?? agent.status ?? "unknown"}</span>
+                                </p>
+                              ))}
+                              {observation.modelAccess.requests.slice(0, 2).map((request) => (
+                                <p key={request.id} className="border-t border-border/40 pt-1">
+                                  请求 · {request.status}
+                                  {request.policyDecision ? ` · ${request.policyDecision}` : ""}
+                                </p>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                     {observation.memoryExplanations.length > 0 && (
                       <div className="rounded-lg border border-border/70 bg-muted/10 p-3">
                         <h4 className="text-sm font-semibold">记忆引用解释</h4>
